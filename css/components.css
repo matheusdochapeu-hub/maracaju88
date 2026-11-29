@@ -2717,6 +2717,16 @@ body.modal-open {
   margin-bottom: 0.85rem;
 }
 
+.marmitas-store-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  font-size: 0.65rem;
+  font-weight: 700;
+  border-radius: var(--radius-full);
+  line-height: 1.2;
+}
+
 .marmitas-cards-grid-core {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));

@@ -1695,3 +1695,45 @@ Revisão completa do app após a entrega de edição de sub-registros de pets (v
    - Todos os inputs de valores financeiros devem utilizar `parseCurrency` e `formatCurrency` de `js/currency.js` para garantir centavos precisos (ex: R$ 264,33).
 5. **Manutenção do MEMORY.md:**
    - Sempre que o comando `/revisar` ou `/autofix` for executado, este arquivo deve ser atualizado na raiz com o histórico fidedigno das correções.
+
+---
+
+## 📅 Registro de Atualização — v2.10.14 (Marmitas: Redesign UX, Organização de Botões, Cálculos e Locais)
+
+### 🎯 Motivação & Solicitação
+- O usuário solicitou na aba marmitas: "corrija UX melhore a apresentação para o usuário final. Deixe mais clean, organize botões e afins. Reveja os calculos e os locais."
+
+### 🛠️ Alterações Implementadas
+1. **Locais Sugeridos de Compra & Consumo:**
+   - Adicionada identificação de local sugerido de compra em todos os alimentos in natura e itens de compra:
+     - 🥩 Açougue / Supermercado (Carnes vermelha, frango e suína)
+     - 🍚 Supermercado (Arroz, Feijão, Macarrão, YoPRO, Whey, Ovos, Leite em pó)
+     - 🥗 Varejão / Hortifrúti (Saladas frescas: Alface, Tomates; Legumes: Cenoura, Beterraba, Chuchu; Frutas e Batata-Doce)
+     - 🥖 Padaria / Supermercado (Pães franceses/integrais, Queijo, Requeijão)
+   - Adicionada distinção explícita de locais de consumo:
+     - 🏢 Almoço (Trabalho): Marmitas congeladas pesadas individualmente (Matheus 320g/pote, Scarlet 300g/pote)
+     - 🏠 Jantar / Noite (Casa): Preparo noturno ou lanches
+   - Na lista de compras do mercado, os itens enviados a partir das marmitas agora salvam `store: item.storeSuggestion` e detalham o local no campo de notas (`📍 Local sugerido: ...`).
+2. **Cálculos Transparentes sem Jargão / Fórmulas:**
+   - Removidos badges crípticos com fórmulas cruas (`x1.67`, `/2.2`, `/2.6`, `0.90x`) que poluíam os cards.
+   - Substituídos por rendimentos diretos e amigáveis ao usuário:
+     - "Rende ~3.78 kg cozida para 7 dias"
+     - "Rende ~1.33 kg cozido (7 dias)"
+     - "Rende ~1.18 kg cozido (7 dias)"
+   - Mantida toda a precisão matemática rigorosa dos fatores de cocção (carne vermelha 60%, frango 72%, suína 68%, arroz 2.2x, macarrão 2.5x, feijão 2.6x, batata-doce 0.90x).
+3. **Limpeza e Reorganização dos Botões:**
+   - **Cartões de Diário Individual (`renderPersonDiaryCard`):**
+     - O acúmulo de 8 botões em uma única linha foi reorganizado em duas seções bem definidas:
+       - Linha 1 (Edição e visualização): `⚡ Editar Gramas` com destaque de tema + `📝 Texto` + `📷 Ver Foto` + `👁️ Ver Texto` + `↩️ Padrão`.
+       - Linha 2 (Prescrição nutricional): agrupamento elegante com selo `Prescrição:` seguido de `📄 PDF`, `📸 Câmera` e `🖼️ Foto`.
+   - **Controles da Calculadora:**
+     - Agrupados em 3 blocos limpos:
+       - Refeição & Consumo: `🌟 Dia Todo (Almoço + Noite)`, `🍱 Só Almoço (Trabalho)`, `🌙 Só Jantar (Casa)`.
+       - Período: `7 dias`, `15 dias`, `30 dias` e stepper `− / +` com 40px de área de toque.
+       - Filtro de Grupos: `✨ Todos`, `🍱 Carne+Arroz+Feijão`, `🥩 Só Carne`, `🍚 Só Arroz`, `🫘 Só Feijão`.
+   - **Cards In Natura:**
+     - Adicionada a tag `.marmitas-store-pill` estilizada no topo de cada card.
+     - Indicador claro de status `✓ Incluído` vs `+ Incluir`.
+4. **Validação & Testes:**
+   - 232 testes automatizados executados e 100% aprovados (`node --test test/**/*.test.js`).
+   - Versão elevada para `v2.10.14` em `package.json`, `js/config.js` e `sw.js`.

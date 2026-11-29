@@ -9022,6 +9022,7 @@ function initMarmitasModule() {
           existing.quantity = item.quantity;
           existing.qty = item.quantity;
           existing.notes = item.notes;
+          if (item.storeSuggestion) existing.store = item.storeSuggestion;
           if (item.title) existing.title = item.title;
           if (item.estimatedUnitPrice) {
             existing.price = item.estimatedUnitPrice;
@@ -9035,6 +9036,7 @@ function initMarmitasModule() {
             name: item.name,
             title: item.title,
             category: item.category || 'mercado',
+            store: item.storeSuggestion || '',
             quantity: item.quantity,
             price: item.estimatedUnitPrice || 0,
             unitPrice: item.estimatedUnitPrice || 0,

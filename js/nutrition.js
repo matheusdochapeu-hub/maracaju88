@@ -1277,8 +1277,9 @@ export function calculateMarmitasPlan(dias = 7, escopo = 'completo', meals = DEF
           title: `Carne Bovina in natura (${meatBreakdown.bovina.cruaKgStr} kg)`,
           name: `Carne Bovina in natura`,
           category: 'carnes',
+          storeSuggestion: 'Açougue / Supermercado',
           quantity: `${meatBreakdown.bovina.cruaKgStr} kg`,
-          notes: buildMeatNotes('bovina', 'carne vermelha', meatBreakdown.bovina),
+          notes: `📍 Açougue / Supermercado • ${buildMeatNotes('bovina', 'carne vermelha', meatBreakdown.bovina)}`,
           estimatedUnitPrice: 42.00
         });
       }
@@ -1288,8 +1289,9 @@ export function calculateMarmitasPlan(dias = 7, escopo = 'completo', meals = DEF
           title: `Peito de Frango in natura (${meatBreakdown.frango.cruaKgStr} kg)`,
           name: `Peito de Frango in natura`,
           category: 'carnes',
+          storeSuggestion: 'Açougue / Supermercado',
           quantity: `${meatBreakdown.frango.cruaKgStr} kg`,
-          notes: buildMeatNotes('frango', 'frango', meatBreakdown.frango),
+          notes: `📍 Açougue / Supermercado • ${buildMeatNotes('frango', 'frango', meatBreakdown.frango)}`,
           estimatedUnitPrice: 22.00
         });
       }
@@ -1299,8 +1301,9 @@ export function calculateMarmitasPlan(dias = 7, escopo = 'completo', meals = DEF
           title: `Carne Suína in natura (${meatBreakdown.suina.cruaKgStr} kg)`,
           name: `Carne Suína in natura`,
           category: 'carnes',
+          storeSuggestion: 'Açougue / Supermercado',
           quantity: `${meatBreakdown.suina.cruaKgStr} kg`,
-          notes: buildMeatNotes('suina', 'carne suína', meatBreakdown.suina),
+          notes: `📍 Açougue / Supermercado • ${buildMeatNotes('suina', 'carne suína', meatBreakdown.suina)}`,
           estimatedUnitPrice: 24.00
         });
       }
@@ -1311,8 +1314,9 @@ export function calculateMarmitasPlan(dias = 7, escopo = 'completo', meals = DEF
         title: `Carne / Frango in natura (${carneCruaKg} kg)`,
         name: `Carne / Frango in natura`,
         category: 'carnes',
+        storeSuggestion: 'Açougue / Supermercado',
         quantity: `${carneCruaKg} kg`,
-        notes: `Para ${safeDias} ${safeDias === 1 ? 'dia' : 'dias'} (${mealScopeDesc}). Rende ~${(carneProntaG / 1000).toFixed(2)} kg pronto.`,
+        notes: `📍 Açougue / Supermercado • Para ${safeDias} ${safeDias === 1 ? 'dia' : 'dias'} (${mealScopeDesc}). Rende ~${(carneProntaG / 1000).toFixed(2)} kg pronto.`,
         estimatedUnitPrice: 38.00
       });
     }
@@ -1325,8 +1329,9 @@ export function calculateMarmitasPlan(dias = 7, escopo = 'completo', meals = DEF
       title: `Arroz in natura (${arrozPacotes1Kg} pct de 1kg)`,
       name: `Arroz in natura`,
       category: 'mercado',
+      storeSuggestion: 'Supermercado',
       quantity: `${arrozPacotes1Kg} kg`,
-      notes: `Consumo exato: ${arrozCruG}g cru para ${arrozDiasVal} ${arrozDiasVal === 1 ? 'dia' : 'dias'} de marmita (${arrozProntoG}g pronto).`,
+      notes: `📍 Supermercado (Mercearia) • Consumo exato: ${arrozCruG}g cru para ${arrozDiasVal} ${arrozDiasVal === 1 ? 'dia' : 'dias'} de marmita (${arrozProntoG}g pronto).`,
       estimatedUnitPrice: 6.50
     });
   }
@@ -1339,8 +1344,9 @@ export function calculateMarmitasPlan(dias = 7, escopo = 'completo', meals = DEF
       title: `Macarrão in natura (${macarraoCruG}g / ~${pct500} pct 500g)`,
       name: `Macarrão in natura`,
       category: 'mercado',
+      storeSuggestion: 'Supermercado',
       quantity: `${pct500} pct`,
-      notes: `Consumo exato: ${macarraoCruG}g cru para ${macDiasVal} ${macDiasVal === 1 ? 'dia' : 'dias'} (${macarraoProntoG}g cozido).`,
+      notes: `📍 Supermercado (Mercearia) • Consumo exato: ${macarraoCruG}g cru para ${macDiasVal} ${macDiasVal === 1 ? 'dia' : 'dias'} (${macarraoProntoG}g cozido).`,
       estimatedUnitPrice: 5.50
     });
   }
@@ -1353,8 +1359,9 @@ export function calculateMarmitasPlan(dias = 7, escopo = 'completo', meals = DEF
       title: `Batata-Doce in natura (${batKg} kg)`,
       name: `Batata-Doce in natura`,
       category: 'hortifruti',
+      storeSuggestion: 'Varejão / Hortifrúti',
       quantity: `${batKg} kg`,
-      notes: `Compra com casca: ${batataDoceCruaG}g para render ${batataDoceProntaG}g cozida em ${batDiasVal} ${batDiasVal === 1 ? 'dia' : 'dias'}.`,
+      notes: `📍 Varejão / Hortifrúti • Compra com casca: ${batataDoceCruaG}g para render ${batataDoceProntaG}g cozida em ${batDiasVal} ${batDiasVal === 1 ? 'dia' : 'dias'}.`,
       estimatedUnitPrice: 6.00
     });
   }
@@ -1365,8 +1372,9 @@ export function calculateMarmitasPlan(dias = 7, escopo = 'completo', meals = DEF
       title: `Feijão in natura (${feijaoPacotes1Kg} pct de 1kg)`,
       name: `Feijão in natura`,
       category: 'mercado',
+      storeSuggestion: 'Supermercado',
       quantity: `${feijaoPacotes1Kg} kg`,
-      notes: `Consumo exato: ${feijaoCruG}g cru para ${safeDias} ${safeDias === 1 ? 'dia' : 'dias'} de marmita (${feijaoProntoG}g pronto).`,
+      notes: `📍 Supermercado (Mercearia) • Consumo exato: ${feijaoCruG}g cru para ${safeDias} ${safeDias === 1 ? 'dia' : 'dias'} de marmita (${feijaoProntoG}g pronto).`,
       estimatedUnitPrice: 8.90
     });
   }
@@ -1394,8 +1402,9 @@ export function calculateMarmitasPlan(dias = 7, escopo = 'completo', meals = DEF
         title: `Pães franceses / forma (${paes} un)`,
         name: `Pão`,
         category: 'padaria',
+        storeSuggestion: 'Padaria / Supermercado',
         quantity: `${paes} un`,
-        notes: breadDetailNotes,
+        notes: `📍 Padaria / Supermercado • ${breadDetailNotes}`,
         estimatedUnitPrice: 0.90
       });
     }
@@ -1410,8 +1419,9 @@ export function calculateMarmitasPlan(dias = 7, escopo = 'completo', meals = DEF
           title: fr.label,
           name: fr.name,
           category: 'hortifruti',
+          storeSuggestion: 'Varejão / Hortifrúti',
           quantity: fr.qtyText,
-          notes: `${fr.notes} (${safeDias} ${safeDias === 1 ? 'dia' : 'dias'}).`,
+          notes: `📍 Varejão / Hortifrúti • ${fr.notes} (${safeDias} ${safeDias === 1 ? 'dia' : 'dias'}).`,
           estimatedUnitPrice: fr.unitPrice
         });
       });
@@ -1421,8 +1431,9 @@ export function calculateMarmitasPlan(dias = 7, escopo = 'completo', meals = DEF
         title: `Frutas da semana (banana, maçã) (${frutas} un)`,
         name: `Frutas variadas`,
         category: 'hortifruti',
+        storeSuggestion: 'Varejão / Hortifrúti',
         quantity: `${frutas} un`,
-        notes: `${daily.prontoDiario.frutasTotal} frutas ao dia ${targetLabel}.`,
+        notes: `📍 Varejão / Hortifrúti • ${daily.prontoDiario.frutasTotal} frutas ao dia ${targetLabel}.`,
         estimatedUnitPrice: 1.20
       });
     }
@@ -1433,8 +1444,9 @@ export function calculateMarmitasPlan(dias = 7, escopo = 'completo', meals = DEF
         title: `YoPRO Piracanjuba Líquido 15-22g (${yopro} caixinhas)`,
         name: `YoPRO Piracanjuba Líquido`,
         category: 'bebidas',
+        storeSuggestion: 'Supermercado',
         quantity: `${yopro} un`,
-        notes: `${daily.prontoDiario.yoproTotal} por dia ${targetLabel} à tarde.`,
+        notes: `📍 Supermercado (Laticínios) • ${daily.prontoDiario.yoproTotal} por dia ${targetLabel} à tarde.`,
         estimatedUnitPrice: 9.90
       });
     }
@@ -1445,8 +1457,9 @@ export function calculateMarmitasPlan(dias = 7, escopo = 'completo', meals = DEF
         title: `Whey Protein em Pó (${wheyG}g)`,
         name: `Whey Protein`,
         category: 'mercado',
+        storeSuggestion: 'Supermercado / Suplementos',
         quantity: `${Math.ceil(wheyG)}g`,
-        notes: `${daily.prontoDiario.wheyTotalG}g/dia ${targetLabel} à tarde.`,
+        notes: `📍 Supermercado / Suplementos • ${daily.prontoDiario.wheyTotalG}g/dia ${targetLabel} à tarde.`,
         estimatedUnitPrice: 0.12
       });
     }
@@ -1458,8 +1471,9 @@ export function calculateMarmitasPlan(dias = 7, escopo = 'completo', meals = DEF
         title: `Ovos (${ovos} un / ~${cartelas} cartela)`,
         name: `Ovos`,
         category: 'mercado',
+        storeSuggestion: 'Supermercado / Varejão',
         quantity: `${ovos} un`,
-        notes: `Café da manhã ${targetLabel}.`,
+        notes: `📍 Supermercado / Varejão • Café da manhã ${targetLabel}.`,
         estimatedUnitPrice: 0.80
       });
     }
@@ -1471,8 +1485,9 @@ export function calculateMarmitasPlan(dias = 7, escopo = 'completo', meals = DEF
         title: `Requeijão cremoso (${potes} pote${potes > 1 ? 's' : ''} de 200g)`,
         name: `Requeijão`,
         category: 'frios',
+        storeSuggestion: 'Supermercado',
         quantity: `${potes} un`,
-        notes: `Consumo: ${requeijaoG}g em ${safeDias} ${safeDias === 1 ? 'dia' : 'dias'}.`,
+        notes: `📍 Supermercado (Frios) • Consumo: ${requeijaoG}g em ${safeDias} ${safeDias === 1 ? 'dia' : 'dias'}.`,
         estimatedUnitPrice: 8.50
       });
     }
@@ -1483,8 +1498,9 @@ export function calculateMarmitasPlan(dias = 7, escopo = 'completo', meals = DEF
         title: `Queijo fatiado (${queijoG}g)`,
         name: `Queijo fatiado`,
         category: 'frios',
+        storeSuggestion: 'Supermercado',
         quantity: `${queijoG}g`,
-        notes: `Café da manhã ${targetLabel}.`,
+        notes: `📍 Supermercado (Frios) • Café da manhã ${targetLabel}.`,
         estimatedUnitPrice: 0.05
       });
     }
@@ -1498,8 +1514,9 @@ export function calculateMarmitasPlan(dias = 7, escopo = 'completo', meals = DEF
         title: vg.label,
         name: vg.name,
         category: 'hortifruti',
+        storeSuggestion: 'Varejão / Hortifrúti',
         quantity: vg.qtyText,
-        notes: `${vg.notes} (${safeDias} ${safeDias === 1 ? 'dia' : 'dias'}).`,
+        notes: `📍 Varejão / Hortifrúti • ${vg.notes} (${safeDias} ${safeDias === 1 ? 'dia' : 'dias'}).`,
         estimatedUnitPrice: vg.unitPrice
       });
     });
@@ -1510,8 +1527,9 @@ export function calculateMarmitasPlan(dias = 7, escopo = 'completo', meals = DEF
         title: `Pães para o jantar (${paes} un)`,
         name: `Pão`,
         category: 'padaria',
+        storeSuggestion: 'Padaria / Supermercado',
         quantity: `${paes} un`,
-        notes: `Pães do jantar: Matheus ${breadBreakdown.matheusPaes} un • Scarlet ${breadBreakdown.scarletPaes} un (${safeDias} ${safeDias === 1 ? 'noite' : 'noites'}).`,
+        notes: `📍 Padaria / Supermercado • Pães do jantar: Matheus ${breadBreakdown.matheusPaes} un • Scarlet ${breadBreakdown.scarletPaes} un (${safeDias} ${safeDias === 1 ? 'noite' : 'noites'}).`,
         estimatedUnitPrice: 0.90
       });
     }
@@ -1525,8 +1543,9 @@ export function calculateMarmitasPlan(dias = 7, escopo = 'completo', meals = DEF
         title: vg.label,
         name: vg.name,
         category: 'hortifruti',
+        storeSuggestion: 'Varejão / Hortifrúti',
         quantity: vg.qtyText,
-        notes: `${vg.notes} (${safeDias} ${safeDias === 1 ? 'dia' : 'dias'} de marmita).`,
+        notes: `📍 Varejão / Hortifrúti • ${vg.notes} (${safeDias} ${safeDias === 1 ? 'dia' : 'dias'} de marmita).`,
         estimatedUnitPrice: vg.unitPrice
       });
     });
@@ -1933,8 +1952,9 @@ export function calculateCustomQuantityConversion({
       title: `${info.label} in natura (${cruG >= 1000 ? `${cruKgStr} kg` : `${cruG}g`})`,
       name: `${info.label} in natura`,
       category: info.category,
+      storeSuggestion: info.category === 'carnes' ? 'Açougue / Supermercado' : (info.category === 'hortifruti' ? 'Varejão / Hortifrúti' : 'Supermercado'),
       quantity: shoppingQty,
-      notes: `Cálculo específico (${info.factorLabel}): ${cruG}g in natura rendem ~${prontoG}g pronto (~${almocosEquivalentes} almoços).`,
+      notes: `📍 ${info.category === 'carnes' ? 'Açougue / Supermercado' : (info.category === 'hortifruti' ? 'Varejão / Hortifrúti' : 'Supermercado')} • Cálculo específico (${info.factorLabel}): ${cruG}g in natura rendem ~${prontoG}g pronto (~${almocosEquivalentes} almoços).`,
       estimatedUnitPrice: info.unitPrice
     }
   };
