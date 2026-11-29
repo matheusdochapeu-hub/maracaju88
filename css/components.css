@@ -287,6 +287,20 @@
   border-radius: var(--radius-sm);
 }
 
+.btn-xs {
+  min-height: 32px;
+  padding: 0.28rem 0.65rem;
+  font-size: 0.75rem;
+  font-weight: 700;
+  line-height: 1.2;
+  border-radius: var(--radius-sm);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.3rem;
+  white-space: nowrap;
+}
+
 .btn-icon {
   width: 36px;
   height: 36px;
@@ -2633,8 +2647,113 @@ body.modal-open {
 }
 
 /* ============================================================
-   ABA MARMITAS: CALCULADORA & CARDS IN NATURA (UX POLIDO)
+   ABA MARMITAS: CALCULADORA, CARDS IN NATURA & DIÁRIOS (UX ALINHADO)
    ============================================================ */
+
+/* 1. Cabeçalho / Hero da Aba Marmitas */
+.marmitas-hero-card {
+  background: linear-gradient(135deg, rgba(22, 163, 74, 0.08), rgba(13, 148, 136, 0.08));
+  border: 1px solid rgba(22, 163, 74, 0.25);
+  margin-bottom: 1rem;
+  padding: 1rem 1.1rem;
+}
+
+.marmitas-hero-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.marmitas-hero-brand {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  min-width: 0;
+}
+
+.marmitas-hero-icon {
+  font-size: 1.65rem;
+  line-height: 1;
+  flex-shrink: 0;
+}
+
+.marmitas-hero-title {
+  font-size: 1.125rem;
+  font-weight: 800;
+  color: var(--brand-forest);
+  margin: 0;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+}
+
+.marmitas-hero-subtitle {
+  font-size: 0.75rem;
+  color: var(--text-secondary);
+  margin: 0.15rem 0 0 0;
+  line-height: 1.3;
+}
+
+.marmitas-person-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  background: var(--bg-card);
+  padding: 0.25rem;
+  border-radius: var(--radius-md);
+  border: 1px solid rgba(22, 163, 74, 0.22);
+  flex-wrap: wrap;
+}
+
+.marmitas-person-switch .btn-xs {
+  min-height: 32px;
+  padding: 0.3rem 0.75rem;
+  font-size: 0.76rem;
+  border-radius: var(--radius-sm);
+}
+
+.marmitas-daily-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.65rem;
+  margin-top: 0.85rem;
+  align-items: stretch;
+}
+
+@media (max-width: 720px) {
+  .marmitas-daily-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.marmitas-daily-box {
+  background: var(--bg-card);
+  border: 1px solid rgba(22, 163, 74, 0.2);
+  border-radius: var(--radius-md);
+  padding: 0.6rem 0.8rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.2rem;
+  min-height: 62px;
+}
+
+.marmitas-daily-label {
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  line-height: 1.25;
+}
+
+.marmitas-daily-value {
+  font-size: 0.82rem;
+  font-weight: 800;
+  color: var(--text-primary);
+  line-height: 1.35;
+}
+
+/* 2. Cabeçalho da Calculadora e Alternador de Modo */
 .marmitas-calc-header {
   display: flex;
   justify-content: space-between;
@@ -2645,13 +2764,14 @@ body.modal-open {
 }
 
 .marmitas-calc-title {
-  font-size: 0.98rem;
+  font-size: 1rem;
   font-weight: 800;
   color: var(--text-primary);
   margin: 0;
   display: flex;
   align-items: center;
   gap: 0.45rem;
+  line-height: 1.25;
 }
 
 .marmitas-mode-switch {
@@ -2659,10 +2779,54 @@ body.modal-open {
   grid-template-columns: 1fr 1fr;
   gap: 0.4rem;
   background: var(--bg-surface);
-  padding: 0.35rem;
+  padding: 0.3rem;
   border-radius: var(--radius-md);
   border: 1px solid var(--border-subtle);
   margin-bottom: 0.85rem;
+}
+
+.marmitas-mode-switch .btn-xs {
+  min-height: 34px;
+  font-size: 0.76rem;
+  justify-content: center;
+}
+
+/* 3. Painel de Controles Alinhado em Grade (Refeição / Período / Filtrar) */
+.marmitas-controls-panel {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  padding: 0.75rem 0.9rem;
+  margin-bottom: 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.marmitas-control-row {
+  display: grid;
+  grid-template-columns: 84px 1fr;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.marmitas-control-row + .marmitas-control-row {
+  border-top: 1px dashed var(--border-subtle);
+  padding-top: 0.6rem;
+}
+
+.marmitas-control-label {
+  font-size: 0.75rem;
+  font-weight: 800;
+  color: var(--text-secondary);
+  line-height: 1.2;
+}
+
+@media (max-width: 560px) {
+  .marmitas-control-row {
+    grid-template-columns: 1fr;
+    gap: 0.35rem;
+  }
 }
 
 .marmitas-period-bar {
@@ -2678,35 +2842,81 @@ body.modal-open {
   display: flex;
   gap: 0.35rem;
   flex-wrap: wrap;
+  align-items: center;
 }
 
-.marmitas-custom-days {
+/* Stepper inline de dias e pães: input e botões − / + com exatamente a mesma altura */
+.marmitas-custom-days,
+.marmitas-inline-stepper {
   display: inline-flex;
   align-items: center;
-  gap: 0.35rem;
-  background: var(--bg-surface);
-  border: 1px solid var(--border-subtle);
-  border-radius: var(--radius-md);
-  padding: 0.25rem 0.45rem;
+  gap: 0.3rem;
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-sm);
+  padding: 0.18rem 0.3rem;
+  min-height: 34px;
 }
 
-.marmitas-custom-days .marmitas-days-input {
-  width: 58px;
+/* Neutraliza height: 44px do .form-control dentro dos steppers e grades compactas */
+input.form-control.marmitas-days-input,
+input.form-control.marmitas-num-input {
+  width: 56px;
+  height: 28px !important;
+  min-height: 28px !important;
+  padding: 0.1rem 0.25rem !important;
   text-align: center;
-  padding: 0.28rem 0.35rem;
+  font-size: 0.82rem !important;
   font-weight: 800;
-  min-height: 32px;
+  line-height: 1.1;
+  border-radius: 6px;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  display: inline-block;
+  appearance: textfield;
+  -moz-appearance: textfield;
 }
 
-/* Botões − / + alinhados ao input (antes ficavam ~30px contra 44px). */
-.marmitas-custom-days .btn {
-  min-width: 40px;
-  min-height: 40px;
+input.form-control.marmitas-days-input::-webkit-outer-spin-button,
+input.form-control.marmitas-days-input::-webkit-inner-spin-button,
+input.form-control.marmitas-num-input::-webkit-outer-spin-button,
+input.form-control.marmitas-num-input::-webkit-inner-spin-button,
+.marmitas-quick-grid input[type="number"].form-control::-webkit-outer-spin-button,
+.marmitas-quick-grid input[type="number"].form-control::-webkit-inner-spin-button,
+.nutrition-diary-modal-content input[type="number"].form-control::-webkit-outer-spin-button,
+.nutrition-diary-modal-content input[type="number"].form-control::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+.marmitas-quick-grid input[type="number"].form-control,
+.nutrition-diary-modal-content input[type="number"].form-control {
+  appearance: textfield;
+  -moz-appearance: textfield;
+}
+
+.marmitas-custom-days .btn,
+.marmitas-inline-stepper .btn {
+  width: 28px;
+  height: 28px;
+  min-width: 28px;
+  min-height: 28px;
   padding: 0;
+  font-size: 0.9rem;
+  font-weight: 800;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   line-height: 1;
+  border-radius: 6px;
+}
+
+.marmitas-inline-unit {
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  padding: 0 0.15rem;
 }
 
 .marmitas-filter-pills {
@@ -2721,12 +2931,15 @@ body.modal-open {
   display: inline-flex;
   align-items: center;
   gap: 0.25rem;
-  font-size: 0.65rem;
+  font-size: 0.68rem;
   font-weight: 700;
+  padding: 0.14rem 0.5rem;
   border-radius: var(--radius-full);
-  line-height: 1.2;
+  line-height: 1.25;
+  white-space: nowrap;
 }
 
+/* 4. Grade de Cartões In Natura (Alinhados no Topo, Centro e Rodapé) */
 .marmitas-cards-grid-core {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -2748,119 +2961,22 @@ body.modal-open {
   }
 }
 
-.marmitas-toolbar-row {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-  gap: 0.65rem;
-  align-items: center;
-  margin-bottom: 0.75rem;
-}
-
-.marmitas-config-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
-  gap: 0.75rem;
-  margin-top: 0.85rem;
-  align-items: stretch;
-}
-
-.marmitas-config-box {
-  background: var(--bg-surface);
-  border: 1px solid var(--border-subtle);
-  border-radius: var(--radius-md);
-  padding: 0.75rem;
-  display: flex;
-  flex-direction: column;
-  gap: 0.55rem;
-}
-
-.marmitas-config-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 0.45rem;
-  flex-wrap: wrap;
-}
-
-.marmitas-preset-row {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.3rem;
-  align-items: center;
-}
-
-.marmitas-preset-row .btn-xs {
-  min-height: 30px;
-  padding: 0.22rem 0.55rem;
-  font-size: 0.71rem;
-  font-weight: 700;
-  border-radius: var(--radius-sm);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.marmitas-stepper-list {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
-  gap: 0.45rem;
-}
-
-.marmitas-stepper-card {
-  background: var(--bg-card);
-  border: 1px solid var(--border-subtle);
-  border-radius: var(--radius-sm);
-  padding: 0.45rem 0.55rem;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 0.4rem;
-  min-height: 48px;
-}
-
-.marmitas-stepper-controls {
-  display: inline-flex;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 0.25rem;
-  flex-shrink: 0;
-}
-
-.marmitas-stepper-controls .btn-xs {
-  width: 28px;
-  height: 28px;
-  min-width: 28px;
-  min-height: 28px;
-  padding: 0;
-  font-weight: 800;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.marmitas-stepper-val {
-  font-size: 0.78rem;
-  font-weight: 800;
-  min-width: 36px;
-  text-align: center;
-}
-
 .marmitas-nutri-card {
   background: var(--bg-card);
   border: 1.5px solid var(--card-accent-border, var(--border-subtle));
   border-radius: var(--radius-md);
-  padding: 0.85rem 0.9rem;
+  padding: 0.9rem 1rem;
   box-shadow: 0 2px 6px rgba(0, 0, 0, 0.03);
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
-  gap: 0.4rem;
+  justify-content: flex-start;
+  gap: 0.45rem;
   min-width: 0;
   height: 100%;
   cursor: pointer;
   text-align: left;
   width: 100%;
-  transition: transform 0.14s ease, box-shadow 0.14s ease, opacity 0.14s ease, border-color 0.14s ease;
+  transition: transform 0.14s ease, box-shadow 0.14s ease, border-color 0.14s ease;
 }
 
 .marmitas-nutri-card:hover {
@@ -2869,9 +2985,6 @@ body.modal-open {
 }
 
 .marmitas-nutri-card.is-muted {
-  /* Antes era opacity: .46 no card inteiro — os números ficavam com ~2:1 de
-     contraste e não dava para ler "Rende ~3.78 kg" antes de incluir. O estado
-     agora é indicado pelo fundo, borda tracejada e selo "+ Incluir". */
   background: var(--bg-surface);
   border-style: dashed;
   box-shadow: none;
@@ -2885,14 +2998,22 @@ body.modal-open {
 
 .marmitas-card-top {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   justify-content: space-between;
   gap: 0.5rem;
   min-width: 0;
 }
 
+.marmitas-card-subtop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem;
+  flex-wrap: wrap;
+}
+
 .marmitas-card-title {
-  font-size: 0.82rem;
+  font-size: 0.88rem;
   font-weight: 800;
   line-height: 1.25;
   display: flex;
@@ -2910,9 +3031,9 @@ body.modal-open {
 }
 
 .marmitas-card-badge {
-  font-size: 0.67rem;
+  font-size: 0.68rem;
   font-weight: 700;
-  padding: 0.15rem 0.48rem;
+  padding: 0.14rem 0.48rem;
   border-radius: var(--radius-full);
   background: var(--bg-surface);
   color: var(--text-muted);
@@ -2921,17 +3042,18 @@ body.modal-open {
 }
 
 .marmitas-card-check {
-  font-size: 0.67rem;
+  font-size: 0.68rem;
   font-weight: 800;
-  padding: 0.15rem 0.45rem;
+  padding: 0.16rem 0.5rem;
   border-radius: var(--radius-full);
   background: rgba(22, 163, 74, 0.14);
   color: #15803d;
   white-space: nowrap;
+  flex-shrink: 0;
 }
 
 .marmitas-nutri-card.is-muted .marmitas-card-check {
-  background: var(--bg-surface);
+  background: var(--bg-tertiary);
   color: var(--text-muted);
 }
 
@@ -2944,63 +3066,406 @@ body.modal-open {
   align-items: baseline;
   gap: 0.35rem;
   flex-wrap: wrap;
+  margin-top: 0.1rem;
   color: var(--card-accent-color, var(--brand-forest));
 }
 
 .marmitas-card-unit {
-  font-size: 0.76rem;
-  font-weight: 600;
+  font-size: 0.78rem;
+  font-weight: 700;
   color: var(--text-muted);
 }
 
 .marmitas-card-meta {
-  font-size: 0.74rem;
+  font-size: 0.78rem;
   color: var(--text-secondary);
+  line-height: 1.4;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  flex: 1;
+}
+
+.marmitas-card-breakdown {
+  margin-top: auto;
+  padding-top: 0.4rem;
+  border-top: 1px dashed var(--border-subtle);
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--text-muted);
   line-height: 1.35;
 }
 
+/* 5. Painéis de Personalização (1. Carnes | 2. Carboidrato | 3. Pães | 4. Hortifrúti) */
+.marmitas-toolbar-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 0.65rem;
+  align-items: center;
+  margin-bottom: 0.75rem;
+}
+
+.marmitas-config-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: 0.85rem;
+  margin-top: 0.9rem;
+  align-items: stretch;
+}
+
+.marmitas-config-box {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  padding: 0.85rem 0.95rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.marmitas-config-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.marmitas-config-title {
+  font-size: 0.84rem;
+  font-weight: 800;
+  line-height: 1.25;
+  margin: 0;
+}
+
+.marmitas-preset-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  align-items: center;
+}
+
+.marmitas-preset-row .btn-xs {
+  min-height: 32px;
+  padding: 0.26rem 0.62rem;
+  font-size: 0.74rem;
+  font-weight: 700;
+  border-radius: var(--radius-sm);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.marmitas-stepper-list {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.5rem;
+  align-items: stretch;
+}
+
+@media (max-width: 620px) {
+  .marmitas-stepper-list {
+    grid-template-columns: 1fr;
+  }
+}
+
+.marmitas-stepper-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  padding: 0.5rem 0.65rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 54px;
+}
+
+.marmitas-stepper-info {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+}
+
+.marmitas-stepper-name {
+  font-size: 0.78rem;
+  font-weight: 800;
+  line-height: 1.2;
+}
+
+.marmitas-stepper-sub {
+  font-size: 0.73rem;
+  color: var(--text-secondary);
+  line-height: 1.2;
+}
+
+.marmitas-stepper-controls {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.25rem;
+  flex-shrink: 0;
+}
+
+.marmitas-stepper-controls .btn-xs {
+  width: 30px;
+  height: 30px;
+  min-width: 30px;
+  min-height: 30px;
+  padding: 0;
+  font-size: 0.9rem;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 6px;
+}
+
+.marmitas-stepper-val {
+  font-size: 0.8rem;
+  font-weight: 800;
+  min-width: 38px;
+  text-align: center;
+  color: var(--text-primary);
+}
+
+.marmitas-horti-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.65rem;
+  align-items: stretch;
+}
+
+@media (max-width: 780px) {
+  .marmitas-horti-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.marmitas-horti-col {
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  padding: 0.65rem 0.75rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.marmitas-horti-col-title {
+  font-size: 0.76rem;
+  font-weight: 800;
+  line-height: 1.2;
+}
+
+/* 6. Modo Quantidade Específica Avulsa */
 .marmitas-specific-box {
   background: var(--bg-surface);
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-md);
-  padding: 0.9rem;
+  padding: 0.95rem;
   display: flex;
   flex-direction: column;
-  gap: 0.75rem;
+  gap: 0.8rem;
 }
 
 .marmitas-spec-items-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(122px, 1fr));
-  gap: 0.4rem;
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  gap: 0.45rem;
+}
+
+.marmitas-spec-items-grid .btn-xs {
+  min-height: 36px;
+  font-size: 0.76rem;
+  justify-content: center;
+}
+
+.marmitas-spec-input-row {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  padding: 0.55rem 0.75rem;
+}
+
+.marmitas-spec-input-row input.form-control {
+  width: 96px;
+  height: 34px !important;
+  min-height: 34px !important;
+  padding: 0.25rem 0.45rem !important;
+  font-size: 0.88rem !important;
+  font-weight: 800;
+  text-align: center;
 }
 
 .marmitas-specific-result {
   background: var(--bg-card);
   border: 1.5px solid rgba(22, 163, 74, 0.35);
   border-radius: var(--radius-md);
-  padding: 0.9rem;
+  padding: 0.95rem 1rem;
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
-  gap: 0.75rem;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 0.85rem;
   align-items: center;
 }
 
-.marmitas-quick-grid {
+/* 7. Planejador de Produção & Montagem de Potes */
+.marmitas-prod-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(88px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+  gap: 0.75rem;
+  margin-bottom: 0.85rem;
+  align-items: stretch;
+}
+
+.marmitas-prod-card {
+  border-radius: var(--radius-md);
+  padding: 0.75rem 0.9rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 0.45rem;
+}
+
+.marmitas-prep-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 0.5rem;
+  align-items: stretch;
+}
+
+.marmitas-prep-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.6rem;
+  padding: 0.55rem 0.7rem;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.marmitas-prep-item.is-done {
+  border-color: rgba(22, 163, 74, 0.38);
+  background: rgba(22, 163, 74, 0.04);
+}
+
+/* 8. Cartões de Diário Individual & Edição Rápida de Gramas */
+.marmitas-diary-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
+  gap: 0.85rem;
+  align-items: stretch;
+}
+
+.marmitas-diary-card {
+  background: var(--bg-card);
+  border-radius: var(--radius-md);
+  padding: 1rem;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.03);
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  height: 100%;
+}
+
+.marmitas-diary-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+  border-bottom: 1px solid var(--border-subtle);
+  padding-bottom: 0.6rem;
+}
+
+.marmitas-meals-table {
+  display: flex;
+  flex-direction: column;
   gap: 0.4rem;
 }
 
-.marmitas-quick-grid .form-control {
-  padding: 0.3rem 0.45rem;
+.marmitas-meal-row {
+  display: grid;
+  grid-template-columns: 112px 1fr;
+  align-items: baseline;
+  gap: 0.5rem;
+  padding: 0.42rem 0.6rem;
+  border-radius: var(--radius-sm);
+  background: var(--bg-surface);
+  border: 1px solid transparent;
+  font-size: 0.8rem;
+  line-height: 1.4;
+}
+
+.marmitas-meal-row.is-highlight {
+  border-left-width: 3px;
+  border-left-style: solid;
+}
+
+.marmitas-meal-label {
+  font-weight: 800;
+  color: var(--text-primary);
+  white-space: nowrap;
+}
+
+.marmitas-meal-desc {
+  color: var(--text-secondary);
+  min-width: 0;
+}
+
+@media (max-width: 440px) {
+  .marmitas-meal-row {
+    grid-template-columns: 1fr;
+    gap: 0.15rem;
+  }
+}
+
+/* Grade de Caixas de Texto da Edição Rápida e do Modal do Diário */
+.marmitas-quick-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(96px, 1fr));
+  gap: 0.5rem;
+  align-items: end;
+}
+
+.marmitas-quick-grid > div {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  min-width: 0;
+}
+
+.marmitas-quick-grid .form-label {
+  font-size: 0.73rem;
   font-weight: 700;
+  color: var(--text-secondary);
+  margin-bottom: 0.25rem;
+  line-height: 1.2;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.marmitas-quick-grid .form-control {
+  height: 38px !important;
+  min-height: 38px !important;
+  padding: 0.3rem 0.45rem !important;
+  font-size: 0.86rem !important;
+  font-weight: 800;
   text-align: center;
-  min-height: 36px;
+  border-radius: var(--radius-sm);
+  background: #ffffff;
 }
 
 /* ============================================================
-   MODAL DO DIÁRIO ALIMENTAR: RODAPÉ VISÍVEL & FEEDBACK COM ESTADO
+   MODAL DO DIÁRIO ALIMENTAR: RODAPÉ VISÍVEL, INPUTS ALINHADOS & FEEDBACK
    ============================================================ */
 .nutrition-diary-modal-content {
   max-height: 88dvh;
@@ -3014,6 +3479,32 @@ body.modal-open {
   background: #ffffff;
   padding: 0.35rem 0 0.6rem;
   margin-top: -0.35rem;
+}
+
+.nutrition-diary-modal-content .form-label {
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: var(--text-secondary);
+  margin-bottom: 0.25rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.nutrition-diary-modal-content input[type="number"].form-control {
+  height: 38px;
+  min-height: 38px;
+  padding: 0.35rem 0.5rem;
+  font-size: 0.88rem;
+  font-weight: 800;
+  text-align: center;
+}
+
+.nutrition-diary-modal-content input[type="text"].form-control {
+  height: 40px;
+  min-height: 40px;
+  padding: 0.45rem 0.75rem;
+  font-size: 0.85rem;
 }
 
 /* Salvar/Cancelar sempre acessíveis, sem rolar duas telas. */

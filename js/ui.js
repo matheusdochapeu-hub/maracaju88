@@ -4091,25 +4091,24 @@ function renderPersonDiaryCard(personKey, personData, theme, expandedRaw = {}) {
   const noi = m.noite || {};
 
   return `
-    <div class="marmitas-diary-card" style="background: var(--bg-card); border: 1px solid ${theme.border}; border-radius: var(--radius-md); padding: 0.95rem; box-shadow: 0 1px 4px rgba(0,0,0,0.03); display: flex; flex-direction: column; gap: 0.75rem;">
-      <div style="display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; flex-wrap: wrap; border-bottom: 1px solid var(--border-subtle); padding-bottom: 0.55rem;">
-        <div style="display: flex; align-items: center; gap: 0.45rem;">
-          <span style="font-size: 1.35rem; line-height: 1;">${theme.avatar}</span>
-          <div>
-            <strong style="color: ${theme.accent}; font-size: 0.96rem; display: block;">Diário ${theme.label}</strong>
-            <span style="font-size: 0.67rem; color: var(--text-muted);">Cardápio & Prescrição</span>
+    <div class="marmitas-diary-card" style="border: 1px solid ${theme.border};">
+      <div class="marmitas-diary-header">
+        <div style="display: flex; align-items: center; gap: 0.55rem; min-width: 0;">
+          <span style="font-size: 1.45rem; line-height: 1; flex-shrink: 0;">${theme.avatar}</span>
+          <div style="min-width: 0;">
+            <strong style="color: ${theme.accent}; font-size: 0.96rem; display: block; line-height: 1.2;">Diário ${theme.label}</strong>
+            <span style="font-size: 0.72rem; color: var(--text-muted); line-height: 1.2;">Cardápio & Prescrição</span>
           </div>
         </div>
-        <span style="font-size: 0.68rem; font-weight: 700; color: ${theme.accent}; background: ${theme.softBg}; padding: 0.2rem 0.55rem; border-radius: var(--radius-full); max-width: 230px; white-space: normal; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; line-height: 1.2;" title="${escapeNutritionHtml(sourceBadge)}">
+        <span style="font-size: 0.72rem; font-weight: 700; color: ${theme.accent}; background: ${theme.softBg}; border: 1px solid ${theme.border}; padding: 0.22rem 0.6rem; border-radius: var(--radius-full); max-width: 220px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 1.2;" title="${escapeNutritionHtml(sourceBadge)}">
           ${personData.isCustom ? '📄' : '📋'} ${sourceBadge}
         </span>
       </div>
 
-      <!-- Ações do Diário Organizadas em 2 Linhas: 1. Edição & Visualização | 2. Importação da Nutri -->
+      <!-- Barra de Ações Alinhada em 2 Grupos Simétricos -->
       <div style="display: flex; flex-direction: column; gap: 0.45rem;">
-        <!-- Linha 1: Ajuste rápido e leitura -->
         <div class="marmitas-preset-row">
-          <button type="button" class="btn btn-xs ${isQuickEditOpen ? 'btn-primary' : 'btn-secondary'}" data-marmitas-quick-edit="${personKey}" style="font-weight: 800; border-color: ${theme.border};">
+          <button type="button" class="btn btn-xs ${isQuickEditOpen ? 'btn-primary' : 'btn-secondary'}" data-marmitas-quick-edit="${personKey}" style="border-color: ${theme.border};">
             ⚡ ${isQuickEditOpen ? 'Fechar Ajuste' : 'Editar Gramas'}
           </button>
           <button type="button" class="btn btn-xs btn-secondary" data-marmitas-edit-diary="${personKey}">
@@ -4132,171 +4131,180 @@ function renderPersonDiaryCard(personKey, personData, theme, expandedRaw = {}) {
           ` : ''}
         </div>
 
-        <!-- Linha 2: Importar Prescrição Nutricional (PDF, Câmera, Galeria) -->
-        <div style="display: flex; align-items: center; gap: 0.35rem; flex-wrap: wrap; background: var(--bg-surface); padding: 0.3rem 0.45rem; border-radius: var(--radius-sm); border: 1px solid var(--border-subtle);">
-          <span style="font-size: 0.67rem; font-weight: 800; color: var(--text-muted); margin-right: 0.15rem;">Prescrição:</span>
-          <button type="button" class="btn btn-xs btn-secondary" data-pick-file="input-nutrition-pdf-${personKey}" style="font-size: 0.69rem; padding: 0.18rem 0.45rem;">
+        <div class="marmitas-preset-row" style="background: var(--bg-surface); padding: 0.35rem 0.55rem; border-radius: var(--radius-sm); border: 1px solid var(--border-subtle);">
+          <span style="font-size: 0.72rem; font-weight: 800; color: var(--text-secondary); margin-right: 0.2rem;">Importar:</span>
+          <button type="button" class="btn btn-xs btn-secondary" data-pick-file="input-nutrition-pdf-${personKey}">
             📄 PDF
           </button>
-          <button type="button" class="btn btn-xs btn-secondary" data-pick-file="input-nutrition-photo-camera-${personKey}" style="font-size: 0.69rem; padding: 0.18rem 0.45rem;">
+          <button type="button" class="btn btn-xs btn-secondary" data-pick-file="input-nutrition-photo-camera-${personKey}">
             📸 Câmera
           </button>
-          <button type="button" class="btn btn-xs btn-secondary" data-pick-file="input-nutrition-photo-gallery-${personKey}" style="font-size: 0.69rem; padding: 0.18rem 0.45rem;">
+          <button type="button" class="btn btn-xs btn-secondary" data-pick-file="input-nutrition-photo-gallery-${personKey}">
             🖼️ Foto
           </button>
         </div>
       </div>
 
       ${personData.photo ? `
-        <button type="button" data-marmitas-view-photo="${personKey}" style="display: flex; align-items: center; gap: 0.6rem; background: var(--bg-surface); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); padding: 0.4rem 0.55rem; cursor: pointer; text-align: left; width: 100%;">
-          <img src="${personData.photo}" alt="Foto do diário de ${theme.label}" style="width: 40px; height: 40px; object-fit: cover; border-radius: var(--radius-sm); border: 1px solid var(--border-subtle); flex-shrink: 0;" />
+        <button type="button" data-marmitas-view-photo="${personKey}" style="display: flex; align-items: center; gap: 0.65rem; background: var(--bg-surface); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); padding: 0.45rem 0.65rem; cursor: pointer; text-align: left; width: 100%;">
+          <img src="${personData.photo}" alt="Foto do diário de ${theme.label}" style="width: 42px; height: 42px; object-fit: cover; border-radius: var(--radius-sm); border: 1px solid var(--border-subtle); flex-shrink: 0;" />
           <div style="min-width: 0;">
-            <div style="font-size: 0.75rem; font-weight: 700; color: ${theme.accent};">📷 Foto do diário anexada</div>
-            <div style="font-size: 0.68rem; color: var(--text-muted);">Toque para ampliar</div>
+            <div style="font-size: 0.78rem; font-weight: 700; color: ${theme.accent};">📷 Foto do diário anexada</div>
+            <div style="font-size: 0.72rem; color: var(--text-muted);">Toque para ampliar</div>
           </div>
         </button>
       ` : ''}
 
-      <!-- Resumo Visual Limpo das 4 Refeições -->
-      <div style="display: flex; flex-direction: column; gap: 0.4rem; font-size: 0.78rem;">
-        <div><strong>🌅 Manhã:</strong> <span style="color: var(--text-secondary);">${escapeNutritionHtml(man.descricao)}</span></div>
-        <div style="background: ${theme.softBg}; padding: 0.4rem 0.55rem; border-radius: var(--radius-sm); border-left: 3px solid ${theme.solid};">
-          <strong>🍽️ Almoço (Trabalho):</strong> <span style="color: ${theme.accent}; font-weight: 700;">${escapeNutritionHtml(alm.descricao)}</span>
+      <!-- Tabela Alinhada das 4 Refeições -->
+      <div class="marmitas-meals-table">
+        <div class="marmitas-meal-row">
+          <span class="marmitas-meal-label">🌅 Manhã</span>
+          <span class="marmitas-meal-desc">${escapeNutritionHtml(man.descricao)}</span>
         </div>
-        <div><strong>☕ Tarde:</strong> <span style="color: var(--text-secondary);">${escapeNutritionHtml(tar.descricao)}</span></div>
-        <div><strong>🌙 Noite (Casa):</strong> <span style="color: var(--text-secondary);">${escapeNutritionHtml(noi.descricao)}</span></div>
+        <div class="marmitas-meal-row is-highlight" style="background: ${theme.softBg}; border-color: ${theme.border}; border-left-color: ${theme.solid};">
+          <span class="marmitas-meal-label" style="color: ${theme.accent};">🍽️ Almoço</span>
+          <span class="marmitas-meal-desc" style="color: ${theme.accent}; font-weight: 700;">${escapeNutritionHtml(alm.descricao)}</span>
+        </div>
+        <div class="marmitas-meal-row">
+          <span class="marmitas-meal-label">☕ Tarde</span>
+          <span class="marmitas-meal-desc">${escapeNutritionHtml(tar.descricao)}</span>
+        </div>
+        <div class="marmitas-meal-row">
+          <span class="marmitas-meal-label">🌙 Noite</span>
+          <span class="marmitas-meal-desc">${escapeNutritionHtml(noi.descricao)}</span>
+        </div>
       </div>
 
       ${isQuickEditOpen ? `
-        <!-- Painel de Edição Rápida Inline Direto no Card (Sem precisar abrir modal ou subir PDF) -->
-        <div class="marmitas-quick-edit-panel" data-quick-edit-box="${personKey}" style="background: var(--bg-surface); border: 1.5px solid ${theme.border}; border-radius: var(--radius-md); padding: 0.75rem; display: flex; flex-direction: column; gap: 0.6rem;">
-          <div style="display: flex; justify-content: space-between; align-items: center; gap: 0.4rem; flex-wrap: wrap;">
-            <strong style="font-size: 0.8rem; color: ${theme.accent};">⚡ Ajuste Rápido de Gramas & Substituições (${theme.label})</strong>
-            <span style="font-size: 0.68rem; color: var(--text-muted);">Atualiza a calculadora na hora</span>
+        <!-- Painel de Edição Rápida Inline Direto no Card -->
+        <div class="marmitas-quick-edit-panel" data-quick-edit-box="${personKey}" style="background: var(--bg-surface); border: 1.5px solid ${theme.border}; border-radius: var(--radius-md); padding: 0.85rem; display: flex; flex-direction: column; gap: 0.7rem;">
+          <div style="display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; flex-wrap: wrap;">
+            <strong style="font-size: 0.84rem; color: ${theme.accent};">⚡ Ajuste Rápido de Gramas & Substituições (${theme.label})</strong>
+            <span style="font-size: 0.72rem; color: var(--text-muted);">Atualiza a calculadora na hora</span>
           </div>
 
           <!-- Atalhos de Substituição em 1 Toque -->
-          <div style="display: flex; gap: 0.3rem; flex-wrap: wrap;">
-            <span style="font-size: 0.68rem; font-weight: 700; color: var(--text-muted); width: 100%;">Substituições rápidas:</span>
-            <button type="button" class="btn btn-xs btn-secondary" data-marmitas-quick-preset="${personKey}:arroz_padrao" style="font-size: 0.7rem; font-weight: 700;">
+          <div class="marmitas-preset-row">
+            <span style="font-size: 0.73rem; font-weight: 700; color: var(--text-secondary); width: 100%; margin-bottom: 0.1rem;">Substituições rápidas:</span>
+            <button type="button" class="btn btn-xs btn-secondary" data-marmitas-quick-preset="${personKey}:arroz_padrao">
               🍚 Arroz tradicional
             </button>
-            <button type="button" class="btn btn-xs btn-secondary" data-marmitas-quick-preset="${personKey}:trocar_macarrao" style="font-size: 0.7rem; font-weight: 700;">
+            <button type="button" class="btn btn-xs btn-secondary" data-marmitas-quick-preset="${personKey}:trocar_macarrao">
               🍝 Trocar Arroz p/ Macarrão
             </button>
-            <button type="button" class="btn btn-xs btn-secondary" data-marmitas-quick-preset="${personKey}:trocar_batata" style="font-size: 0.7rem; font-weight: 700;">
+            <button type="button" class="btn btn-xs btn-secondary" data-marmitas-quick-preset="${personKey}:trocar_batata">
               🍠 Trocar Arroz p/ Batata-Doce
             </button>
-            <button type="button" class="btn btn-xs btn-secondary" data-marmitas-quick-preset="${personKey}:manha_ovos" style="font-size: 0.7rem; font-weight: 700;">
+            <button type="button" class="btn btn-xs btn-secondary" data-marmitas-quick-preset="${personKey}:manha_ovos">
               🥚 Manhã c/ 2 Ovos
             </button>
-            <button type="button" class="btn btn-xs btn-secondary" data-marmitas-quick-preset="${personKey}:manha_queijo" style="font-size: 0.7rem; font-weight: 700;">
+            <button type="button" class="btn btn-xs btn-secondary" data-marmitas-quick-preset="${personKey}:manha_queijo">
               🧀 Manhã c/ Queijo (40g)
             </button>
           </div>
 
           <!-- 1. Almoço (Marmita) -->
-          <div style="background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); padding: 0.55rem;">
-            <div style="font-size: 0.74rem; font-weight: 800; color: ${theme.accent}; margin-bottom: 0.35rem;">🍽️ Almoço (Por Pote de Marmita — gramas prontas)</div>
+          <div style="background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); padding: 0.65rem;">
+            <div style="font-size: 0.78rem; font-weight: 800; color: ${theme.accent}; margin-bottom: 0.45rem;">🍽️ Almoço (Por Pote de Marmita — gramas prontas)</div>
             <div class="marmitas-quick-grid">
               <div>
-                <label class="form-label" style="font-size: 0.68rem;">🍚 Arroz (g)</label>
+                <label class="form-label">🍚 Arroz (g)</label>
                 <input type="number" class="form-control" data-qe-field="${personKey}:almoco:arrozProntoG" min="0" step="5" value="${alm.arrozProntoG ?? 0}" />
               </div>
               <div>
-                <label class="form-label" style="font-size: 0.68rem;">🫘 Feijão (g)</label>
+                <label class="form-label">🫘 Feijão (g)</label>
                 <input type="number" class="form-control" data-qe-field="${personKey}:almoco:feijaoProntoG" min="0" step="5" value="${alm.feijaoProntoG ?? 0}" />
               </div>
               <div>
-                <label class="form-label" style="font-size: 0.68rem;">🥩 Carne (g)</label>
+                <label class="form-label">🥩 Carne (g)</label>
                 <input type="number" class="form-control" data-qe-field="${personKey}:almoco:carneProntaG" min="0" step="5" value="${alm.carneProntaG ?? 0}" />
               </div>
               <div>
-                <label class="form-label" style="font-size: 0.68rem;">🍝 Macarrão (g)</label>
+                <label class="form-label">🍝 Macarrão (g)</label>
                 <input type="number" class="form-control" data-qe-field="${personKey}:almoco:macarraoProntoG" min="0" step="5" value="${alm.macarraoProntoG ?? 0}" />
               </div>
               <div>
-                <label class="form-label" style="font-size: 0.68rem;">🍠 Batata-Doce (g)</label>
+                <label class="form-label">🍠 Batata-Doce (g)</label>
                 <input type="number" class="form-control" data-qe-field="${personKey}:almoco:batataDoceProntaG" min="0" step="5" value="${alm.batataDoceProntaG ?? 0}" />
               </div>
               <div>
-                <label class="form-label" style="font-size: 0.68rem;">🥕 Legumes (g)</label>
-                <input type="number" class="form-control" data-qe-field="${personKey}:almoco:legumesProntoG" min="0" step="10" value="${alm.legumesProntoG ?? 0}" placeholder="Ex: 100" />
+                <label class="form-label">🥕 Legumes (g)</label>
+                <input type="number" class="form-control" data-qe-field="${personKey}:almoco:legumesProntoG" min="0" step="10" value="${alm.legumesProntoG ?? 0}" placeholder="100" />
               </div>
             </div>
           </div>
 
           <!-- 2. Manhã -->
-          <div style="background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); padding: 0.55rem;">
-            <div style="font-size: 0.74rem; font-weight: 800; margin-bottom: 0.35rem;">🌅 Café da Manhã</div>
+          <div style="background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); padding: 0.65rem;">
+            <div style="font-size: 0.78rem; font-weight: 800; margin-bottom: 0.45rem;">🌅 Café da Manhã</div>
             <div class="marmitas-quick-grid">
               <div>
-                <label class="form-label" style="font-size: 0.68rem;">🥖 Pães (un)</label>
+                <label class="form-label">🥖 Pães (un)</label>
                 <input type="number" class="form-control" data-qe-field="${personKey}:manha:paes" min="0" step="1" value="${man.paes ?? 0}" />
               </div>
               <div>
-                <label class="form-label" style="font-size: 0.68rem;">🍎 Frutas (un)</label>
+                <label class="form-label">🍎 Frutas (un)</label>
                 <input type="number" class="form-control" data-qe-field="${personKey}:manha:frutas" min="0" step="1" value="${man.frutas ?? 0}" />
               </div>
               <div>
-                <label class="form-label" style="font-size: 0.68rem;">🥚 Ovos (un)</label>
+                <label class="form-label">🥚 Ovos (un)</label>
                 <input type="number" class="form-control" data-qe-field="${personKey}:manha:ovos" min="0" step="1" value="${man.ovos ?? 0}" />
               </div>
               <div>
-                <label class="form-label" style="font-size: 0.68rem;">🧀 Queijo (g)</label>
+                <label class="form-label">🧀 Queijo (g)</label>
                 <input type="number" class="form-control" data-qe-field="${personKey}:manha:queijoG" min="0" step="5" value="${man.queijoG ?? 0}" />
               </div>
               <div>
-                <label class="form-label" style="font-size: 0.68rem;">🥄 Requeijão (g)</label>
+                <label class="form-label">🥄 Requeijão (g)</label>
                 <input type="number" class="form-control" data-qe-field="${personKey}:manha:requeijaoG" min="0" step="5" value="${man.requeijaoG ?? 0}" />
               </div>
             </div>
           </div>
 
           <!-- 3. Tarde & 4. Noite -->
-          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 0.5rem;">
-            <div style="background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); padding: 0.55rem;">
-              <div style="font-size: 0.74rem; font-weight: 800; margin-bottom: 0.35rem;">☕ Lanche da Tarde</div>
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 0.6rem;">
+            <div style="background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); padding: 0.65rem;">
+              <div style="font-size: 0.78rem; font-weight: 800; margin-bottom: 0.45rem;">☕ Lanche da Tarde</div>
               <div class="marmitas-quick-grid">
                 <div>
-                  <label class="form-label" style="font-size: 0.68rem;">🍌 Frutas (un)</label>
+                  <label class="form-label">🍌 Frutas (un)</label>
                   <input type="number" class="form-control" data-qe-field="${personKey}:tarde:frutas" min="0" step="1" value="${tar.frutas ?? 0}" />
                 </div>
                 <div>
-                  <label class="form-label" style="font-size: 0.68rem;">🥤 YoPRO (un)</label>
+                  <label class="form-label">🥤 YoPRO (un)</label>
                   <input type="number" class="form-control" data-qe-field="${personKey}:tarde:yopro" min="0" step="1" value="${tar.yopro ?? 0}" />
                 </div>
                 <div>
-                  <label class="form-label" style="font-size: 0.68rem;">💪 Whey (g)</label>
+                  <label class="form-label">💪 Whey (g)</label>
                   <input type="number" class="form-control" data-qe-field="${personKey}:tarde:wheyG" min="0" step="5" value="${tar.wheyG ?? 0}" />
                 </div>
                 <div>
-                  <label class="form-label" style="font-size: 0.68rem;">🥛 Leite Pó (g)</label>
+                  <label class="form-label">🥛 Leite Pó (g)</label>
                   <input type="number" class="form-control" data-qe-field="${personKey}:tarde:leiteEmPoG" min="0" step="5" value="${tar.leiteEmPoG ?? 0}" />
                 </div>
               </div>
             </div>
 
-            <div style="background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); padding: 0.55rem;">
-              <div style="font-size: 0.74rem; font-weight: 800; margin-bottom: 0.35rem;">🌙 Noite / Jantar</div>
+            <div style="background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); padding: 0.65rem;">
+              <div style="font-size: 0.78rem; font-weight: 800; margin-bottom: 0.45rem;">🌙 Noite / Jantar</div>
               <div class="marmitas-quick-grid">
                 <div>
-                  <label class="form-label" style="font-size: 0.68rem;">🥖 Pães (un)</label>
+                  <label class="form-label">🥖 Pães (un)</label>
                   <input type="number" class="form-control" data-qe-field="${personKey}:noite:paes" min="0" step="1" value="${noi.paes ?? 0}" />
                 </div>
                 <div>
-                  <label class="form-label" style="font-size: 0.68rem;">🥩 Carne (g)</label>
+                  <label class="form-label">🥩 Carne (g)</label>
                   <input type="number" class="form-control" data-qe-field="${personKey}:noite:carneProntaG" min="0" step="5" value="${noi.carneProntaG ?? 0}" />
                 </div>
               </div>
             </div>
           </div>
 
-          <div style="display: flex; gap: 0.45rem; justify-content: flex-end;">
-            <button type="button" class="btn btn-secondary btn-xs" data-marmitas-quick-edit="${personKey}" style="font-weight: 700;">
+          <div class="marmitas-preset-row" style="justify-content: flex-end; padding-top: 0.2rem;">
+            <button type="button" class="btn btn-secondary btn-xs" data-marmitas-quick-edit="${personKey}">
               Cancelar
             </button>
-            <button type="button" class="btn btn-primary btn-xs" data-marmitas-quick-save="${personKey}" style="font-weight: 800; padding: 0.38rem 0.85rem;">
+            <button type="button" class="btn btn-primary btn-xs" data-marmitas-quick-save="${personKey}" style="padding: 0.35rem 0.9rem;">
               💾 Salvar Cardápio de ${theme.label}
             </button>
           </div>
@@ -4304,9 +4312,9 @@ function renderPersonDiaryCard(personKey, personData, theme, expandedRaw = {}) {
       ` : ''}
 
       ${(isRawOpen && personData.rawText) ? `
-        <div style="background: var(--bg-surface); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); padding: 0.65rem; max-height: 220px; overflow-y: auto;">
-          <div style="font-size: 0.7rem; font-weight: 700; color: var(--text-muted); margin-bottom: 0.35rem;">Texto importado da nutricionista (${theme.label}):</div>
-          <pre style="margin: 0; white-space: pre-wrap; word-break: break-word; font-family: inherit; font-size: 0.74rem; color: var(--text-secondary); line-height: 1.4;">${escapeNutritionHtml(personData.rawText)}</pre>
+        <div style="background: var(--bg-surface); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); padding: 0.75rem; max-height: 220px; overflow-y: auto;">
+          <div style="font-size: 0.73rem; font-weight: 700; color: var(--text-muted); margin-bottom: 0.35rem;">Texto importado da nutricionista (${theme.label}):</div>
+          <pre style="margin: 0; white-space: pre-wrap; word-break: break-word; font-family: inherit; font-size: 0.78rem; color: var(--text-secondary); line-height: 1.45;">${escapeNutritionHtml(personData.rawText)}</pre>
         </div>
       ` : ''}
     </div>
@@ -4385,16 +4393,18 @@ export function renderMarmitasTab(state, activePerson = 'casal', period = 7, sco
   const prepPct = prepTotalCount > 0 ? Math.round((prepDoneCount / prepTotalCount) * 100) : 0;
 
   container.innerHTML = `
-    <!-- Cabeçalho Compacto & Alinhado: Título + Seletor de Pessoa + Resumo Diário -->
-    <div class="dash-card" style="background: linear-gradient(135deg, rgba(22, 163, 74, 0.07), rgba(13, 148, 136, 0.07)); border: 1px solid rgba(22, 163, 74, 0.25); margin-bottom: 0.9rem; padding: 0.85rem 1rem;">
-      <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.65rem;">
-        <div style="display: flex; align-items: center; gap: 0.5rem;">
-          <span style="font-size: 1.55rem; line-height: 1;">🍱</span>
-          <h2 style="font-size: 1.08rem; font-weight: 800; color: var(--brand-forest); margin: 0;">Cardápio & Marmitas da Nutri</h2>
+    <!-- Cabeçalho Alinhado: Título + Seletor de Pessoa + Grade de Metas Diárias -->
+    <div class="dash-card marmitas-hero-card">
+      <div class="marmitas-hero-top">
+        <div class="marmitas-hero-brand">
+          <span class="marmitas-hero-icon">🍱</span>
+          <div>
+            <h2 class="marmitas-hero-title">Cardápio & Marmitas da Nutri</h2>
+            <p class="marmitas-hero-subtitle">Planejamento in natura, preparo de potes e locais sugeridos de compra</p>
+          </div>
         </div>
 
-        <!-- Alternador de Pessoa Alinhado (1. Casal -> 2. Matheus -> 3. Scarlet) -->
-        <div class="marmitas-preset-row">
+        <div class="marmitas-person-switch">
           <button type="button" class="btn btn-xs ${activePerson === 'casal' ? 'btn-primary' : 'btn-secondary'}" data-marmitas-person="casal">
             👥 Casal
           </button>
@@ -4407,37 +4417,35 @@ export function renderMarmitasTab(state, activePerson = 'casal', period = 7, sco
         </div>
       </div>
 
-      <!-- Faixa de Meta Diária Simétrica (3 colunas de mesma altura) -->
-      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 0.5rem; margin-top: 0.65rem;">
-        <div style="background: var(--bg-card); border: 1px solid rgba(22, 163, 74, 0.2); border-radius: var(--radius-sm); padding: 0.45rem 0.65rem;">
-          <div style="font-size: 0.67rem; font-weight: 700; color: var(--text-muted);">🍽️ Almoço Pronto / Dia (${personScopeLabel})</div>
-          <div style="font-size: 0.79rem; font-weight: 800; color: var(--brand-forest);">
+      <div class="marmitas-daily-grid">
+        <div class="marmitas-daily-box">
+          <div class="marmitas-daily-label">🍽️ Almoço Pronto / Dia (${personScopeLabel})</div>
+          <div class="marmitas-daily-value" style="color: var(--brand-forest);">
             ${daily.prontoDiario.arrozAlmocoProntoG}g arroz • ${daily.prontoDiario.feijaoAlmocoProntoG}g feijão • ${daily.prontoDiario.carneAlmocoProntaG}g carne
           </div>
         </div>
-        <div style="background: var(--bg-card); border: 1px solid rgba(22, 163, 74, 0.2); border-radius: var(--radius-sm); padding: 0.45rem 0.65rem;">
-          <div style="font-size: 0.67rem; font-weight: 700; color: var(--text-muted);">🌙 Jantar & Pães / Dia</div>
-          <div style="font-size: 0.79rem; font-weight: 800; color: var(--text-primary);">
+        <div class="marmitas-daily-box">
+          <div class="marmitas-daily-label">🌙 Jantar & Pães / Dia (Casa)</div>
+          <div class="marmitas-daily-value">
             ${daily.prontoDiario.carneNoiteProntaG}g carne noite • ${daily.prontoDiario.paesTotal} pães/dia
           </div>
         </div>
-        <div style="background: var(--bg-card); border: 1px solid rgba(22, 163, 74, 0.2); border-radius: var(--radius-sm); padding: 0.45rem 0.65rem;">
-          <div style="font-size: 0.67rem; font-weight: 700; color: var(--text-muted);">🌾 In Natura / Dia</div>
-          <div style="font-size: 0.79rem; font-weight: 800; color: #b91c1c;">
+        <div class="marmitas-daily-box">
+          <div class="marmitas-daily-label">🌾 Total In Natura / Dia (Cru)</div>
+          <div class="marmitas-daily-value" style="color: #b91c1c;">
             ${daily.inNaturaDiario.carneTotalCruaG}g carne • ${daily.inNaturaDiario.arrozCruG}g arroz • ${daily.inNaturaDiario.feijaoCruG}g feijão
           </div>
         </div>
       </div>
     </div>
 
-    <!-- Seção 1: Calculadora In Natura Organizada -->
-    <div class="dash-card" style="padding: 1rem; border: 1px solid var(--border-subtle); margin-bottom: 1rem;">
-      <!-- Topo da Calculadora: Título à esquerda + Modo à direita -->
-      <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.6rem; margin-bottom: 0.75rem;">
-        <h3 class="marmitas-calc-title" style="margin: 0;">
+    <!-- Seção 1: Calculadora In Natura Alinhada -->
+    <div class="dash-card" style="padding: 1.05rem; border: 1px solid var(--border-subtle); margin-bottom: 1rem;">
+      <div class="marmitas-calc-header">
+        <h3 class="marmitas-calc-title">
           <span>⚖️</span> Calculadora In Natura (${personScopeLabel})
         </h3>
-        <div class="marmitas-preset-row">
+        <div class="marmitas-person-switch">
           <button type="button" class="btn btn-xs ${calcMode === 'periodo' ? 'btn-primary' : 'btn-secondary'}" data-marmitas-calc-mode="periodo">
             📅 Por Período (Dias)
           </button>
@@ -4448,12 +4456,12 @@ export function renderMarmitasTab(state, activePerson = 'casal', period = 7, sco
       </div>
 
       ${calcMode === 'periodo' ? `
-        <!-- Barra de Controles Organizada: 1. Refeição / Consumo | 2. Período | 3. Filtro de Itens -->
-        <div style="background: var(--bg-surface); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); padding: 0.75rem 0.85rem; margin-bottom: 0.95rem; display: flex; flex-direction: column; gap: 0.65rem;">
-          <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.65rem;">
-            <!-- 1. Escopo de Refeição & Locais de Consumo -->
+        <!-- Painel de Controles Alinhado em 3 Linhas com Coluna de Rótulo Fixa -->
+        <div class="marmitas-controls-panel">
+          <!-- 1. Escopo de Refeição -->
+          <div class="marmitas-control-row">
+            <span class="marmitas-control-label">Refeição:</span>
             <div class="marmitas-preset-row">
-              <span style="font-size: 0.72rem; font-weight: 800; color: var(--text-muted); margin-right: 0.15rem;">Refeição:</span>
               <button type="button" class="btn btn-xs ${scope === 'completo' ? 'btn-primary' : 'btn-secondary'}" data-marmitas-scope="completo" title="Almoço no trabalho + Jantar em casa">
                 🌟 Dia Todo (Almoço + Noite)
               </button>
@@ -4464,55 +4472,57 @@ export function renderMarmitasTab(state, activePerson = 'casal', period = 7, sco
                 🌙 Só Jantar (Casa)
               </button>
             </div>
+          </div>
 
-            <!-- 2. Período (7d -> 15d -> 30d -> Personalizado) -->
-            <div style="display: flex; align-items: center; gap: 0.35rem; flex-wrap: wrap;">
-              <span style="font-size: 0.72rem; font-weight: 800; color: var(--text-muted); margin-right: 0.15rem;">Período:</span>
-              <button type="button" class="btn btn-xs ${safePeriod === 7 ? 'btn-primary' : 'btn-secondary'}" data-marmitas-period="7" style="font-weight: 700;">7 dias</button>
-              <button type="button" class="btn btn-xs ${safePeriod === 15 ? 'btn-primary' : 'btn-secondary'}" data-marmitas-period="15" style="font-weight: 700;">15 dias</button>
-              <button type="button" class="btn btn-xs ${safePeriod === 30 ? 'btn-primary' : 'btn-secondary'}" data-marmitas-period="30" style="font-weight: 700;">30 dias</button>
-              <div style="display: inline-flex; align-items: center; gap: 0.25rem; background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); padding: 0.12rem 0.35rem;">
-                <button type="button" class="btn btn-xs btn-secondary" data-marmitas-days-step="-1" title="Diminuir 1 dia" style="min-width: 26px; min-height: 26px; padding: 0; font-weight: 800;">−</button>
-                <input type="number" id="input-marmitas-custom-days" class="form-control" min="1" max="365" value="${safePeriod}" aria-label="Quantidade de dias personalizada" style="width: 52px; min-height: 26px; padding: 0.1rem 0.25rem; text-align: center; font-weight: 800;" />
-                <span style="font-size: 0.71rem; font-weight: 700; color: var(--text-muted);">${safePeriod === 1 ? 'dia' : 'dias'}</span>
-                <button type="button" class="btn btn-xs btn-secondary" data-marmitas-days-step="1" title="Aumentar 1 dia" style="min-width: 26px; min-height: 26px; padding: 0; font-weight: 800;">+</button>
+          <!-- 2. Período -->
+          <div class="marmitas-control-row">
+            <span class="marmitas-control-label">Período:</span>
+            <div class="marmitas-preset-row">
+              <button type="button" class="btn btn-xs ${safePeriod === 7 ? 'btn-primary' : 'btn-secondary'}" data-marmitas-period="7">7 dias</button>
+              <button type="button" class="btn btn-xs ${safePeriod === 15 ? 'btn-primary' : 'btn-secondary'}" data-marmitas-period="15">15 dias</button>
+              <button type="button" class="btn btn-xs ${safePeriod === 30 ? 'btn-primary' : 'btn-secondary'}" data-marmitas-period="30">30 dias</button>
+              <div class="marmitas-inline-stepper" aria-label="Dias personalizados">
+                <button type="button" class="btn btn-xs btn-secondary" data-marmitas-days-step="-1" title="Diminuir 1 dia">−</button>
+                <input type="number" id="input-marmitas-custom-days" class="form-control marmitas-days-input" min="1" max="365" value="${safePeriod}" aria-label="Quantidade de dias personalizada" />
+                <span class="marmitas-inline-unit">${safePeriod === 1 ? 'dia' : 'dias'}</span>
+                <button type="button" class="btn btn-xs btn-secondary" data-marmitas-days-step="1" title="Aumentar 1 dia">+</button>
               </div>
             </div>
           </div>
 
-          <!-- 3. Filtro de Grupos (Todos -> Trio Marmita -> Só Carne -> Só Arroz -> Só Feijão) -->
-          <div class="marmitas-preset-row" style="border-top: 1px dashed var(--border-subtle); padding-top: 0.55rem;">
-            <span style="font-size: 0.72rem; font-weight: 800; color: var(--text-muted); margin-right: 0.15rem;">Filtrar grupos:</span>
-            <button type="button" class="btn btn-xs ${isAllSelected ? 'btn-primary' : 'btn-secondary'}" data-marmitas-preset="todos">✨ Todos</button>
-            <button type="button" class="btn btn-xs ${isMarmitaTrio ? 'btn-primary' : 'btn-secondary'}" data-marmitas-preset="marmita">🍱 Carne+Arroz+Feijão</button>
-            <button type="button" class="btn btn-xs ${isOnlyCarne ? 'btn-primary' : 'btn-secondary'}" data-marmitas-preset="carne">🥩 Só Carne</button>
-            <button type="button" class="btn btn-xs ${isOnlyArroz ? 'btn-primary' : 'btn-secondary'}" data-marmitas-preset="arroz">🍚 Só Arroz</button>
-            <button type="button" class="btn btn-xs ${isOnlyFeijao ? 'btn-primary' : 'btn-secondary'}" data-marmitas-preset="feijao">🫘 Só Feijão</button>
+          <!-- 3. Filtro de Grupos -->
+          <div class="marmitas-control-row">
+            <span class="marmitas-control-label">Incluir:</span>
+            <div class="marmitas-preset-row">
+              <button type="button" class="btn btn-xs ${isAllSelected ? 'btn-primary' : 'btn-secondary'}" data-marmitas-preset="todos">✨ Todos</button>
+              <button type="button" class="btn btn-xs ${isMarmitaTrio ? 'btn-primary' : 'btn-secondary'}" data-marmitas-preset="marmita">🍱 Carne+Arroz+Feijão</button>
+              <button type="button" class="btn btn-xs ${isOnlyCarne ? 'btn-primary' : 'btn-secondary'}" data-marmitas-preset="carne">🥩 Só Carne</button>
+              <button type="button" class="btn btn-xs ${isOnlyArroz ? 'btn-primary' : 'btn-secondary'}" data-marmitas-preset="arroz">🍚 Só Arroz</button>
+              <button type="button" class="btn btn-xs ${isOnlyFeijao ? 'btn-primary' : 'btn-secondary'}" data-marmitas-preset="feijao">🫘 Só Feijão</button>
+            </div>
           </div>
         </div>
 
-        <!-- Cartões de Resultado em Destaque no Topo (3 Base + 2 Complementos Simétricos com Locais Sugeridos) -->
+        <!-- Cartões de Resultado In Natura Alinhados (Topo, Número e Rodapé) -->
         <div class="marmitas-cards-grid-core">
           <button type="button" class="marmitas-nutri-card ${cardStateCls('carne')}" data-marmitas-toggle-group="carne" style="--card-accent-color: #b91c1c; --card-accent-border: rgba(220, 38, 38, 0.35);">
             <div class="marmitas-card-top">
-              <div>
-                <span class="marmitas-card-title"><span>🥩</span> Carnes / Frango${scope === 'jantar' ? ' (Jantar)' : ''}</span>
-                <span class="marmitas-store-pill" style="display: inline-block; font-size: 0.65rem; font-weight: 700; color: #b91c1c; background: rgba(185, 28, 28, 0.08); padding: 0.1rem 0.4rem; border-radius: var(--radius-full); margin-top: 0.2rem;">
-                  📍 Açougue / Supermercado
-                </span>
-              </div>
-              <span class="marmitas-card-badges">
-                <span class="marmitas-card-badge">${mb.splitByMeal ? 'Almoço ≠ Janta' : (mb.isSplitActive ? 'Dividido' : 'Crua → Cozida')}</span>
-                <span class="marmitas-card-check">${cardCheckLabel('carne')}</span>
+              <span class="marmitas-card-title"><span>🥩</span> Carnes / Frango${scope === 'jantar' ? ' (Jantar)' : ''}</span>
+              <span class="marmitas-card-check">${cardCheckLabel('carne')}</span>
+            </div>
+            <div class="marmitas-card-subtop">
+              <span class="marmitas-store-pill" style="color: #b91c1c; background: rgba(185, 28, 28, 0.08);">
+                📍 Açougue / Supermercado
               </span>
+              <span class="marmitas-card-badge">${mb.splitByMeal ? 'Almoço ≠ Janta' : (mb.isSplitActive ? 'Dividido' : 'Crua → Cozida')}</span>
             </div>
             <div class="marmitas-card-value">
               <span>${Number(plan.totaisInNatura.carneCruaKg).toFixed(2)} kg</span>
               <span class="marmitas-card-unit">crua</span>
             </div>
             <div class="marmitas-card-meta">
-              Rende ~<strong>${(plan.totaisProntos.carneProntaG / 1000).toFixed(2)} kg</strong> cozida (${mb.totalDays}d).
-              <div style="font-size: 0.68rem; color: var(--text-muted); margin-top: 0.18rem;">
+              <div>Rende ~<strong>${(plan.totaisProntos.carneProntaG / 1000).toFixed(2)} kg</strong> cozida (${mb.totalDays}d).</div>
+              <div class="marmitas-card-breakdown">
                 ${mb.isSplitActive
                   ? [
                       mb.bovina.cruaG > 0 ? `🥩 Bovina ${mb.bovina.cruaKgStr}kg${mb.splitByMeal ? ` (Alm:${mb.almoco.bovina.cruaKgStr}kg/Jan:${mb.jantar.bovina.cruaKgStr}kg)` : ` (${mb.bovina.days}d)`}` : '',
@@ -4526,19 +4536,17 @@ export function renderMarmitasTab(state, activePerson = 'casal', period = 7, sco
 
           <button type="button" class="marmitas-nutri-card ${cardStateCls('arroz')}" data-marmitas-toggle-group="arroz" style="--card-accent-color: #a16207; --card-accent-border: rgba(234, 179, 8, 0.45);">
             <div class="marmitas-card-top">
-              <div>
-                <span class="marmitas-card-title">
-                  <span>${cb.mode === 'so_macarrao' ? '🍝' : (cb.mode === 'so_batata_doce' ? '🍠' : '🍚')}</span>
-                  ${cb.mode === 'so_macarrao' ? 'Macarrão Cru' : (cb.mode === 'so_batata_doce' ? 'Batata-Doce' : (cb.isSplitActive ? 'Arroz / Carbo' : 'Arroz Cru'))}
-                </span>
-                <span class="marmitas-store-pill" style="display: inline-block; font-size: 0.65rem; font-weight: 700; color: #a16207; background: rgba(161, 98, 7, 0.08); padding: 0.1rem 0.4rem; border-radius: var(--radius-full); margin-top: 0.2rem;">
-                  📍 Supermercado
-                </span>
-              </div>
-              <span class="marmitas-card-badges">
-                <span class="marmitas-card-badge">${cb.mode === 'so_macarrao' ? 'Macarrão' : (cb.mode === 'so_batata_doce' ? 'Batata-Doce' : (cb.isSplitActive ? 'Dividido' : 'Arroz'))}</span>
-                <span class="marmitas-card-check">${cardCheckLabel('arroz')}</span>
+              <span class="marmitas-card-title">
+                <span>${cb.mode === 'so_macarrao' ? '🍝' : (cb.mode === 'so_batata_doce' ? '🍠' : '🍚')}</span>
+                ${cb.mode === 'so_macarrao' ? 'Macarrão Cru' : (cb.mode === 'so_batata_doce' ? 'Batata-Doce' : (cb.isSplitActive ? 'Arroz / Carbo' : 'Arroz Cru'))}
               </span>
+              <span class="marmitas-card-check">${cardCheckLabel('arroz')}</span>
+            </div>
+            <div class="marmitas-card-subtop">
+              <span class="marmitas-store-pill" style="color: #a16207; background: rgba(161, 98, 7, 0.08);">
+                📍 Supermercado
+              </span>
+              <span class="marmitas-card-badge">${cb.mode === 'so_macarrao' ? 'Macarrão' : (cb.mode === 'so_batata_doce' ? 'Batata-Doce' : (cb.isSplitActive ? 'Dividido' : 'Arroz'))}</span>
             </div>
             <div class="marmitas-card-value">
               ${cb.mode === 'so_macarrao' ? `
@@ -4556,8 +4564,8 @@ export function renderMarmitasTab(state, activePerson = 'casal', period = 7, sco
               `))}
             </div>
             <div class="marmitas-card-meta">
-              Rende ~<strong>${cb.totalProntoG}g</strong> cozido (${cb.totalDays}d).
-              <div style="font-size: 0.68rem; color: var(--text-muted); margin-top: 0.18rem;">
+              <div>Rende ~<strong>${cb.totalProntoG}g</strong> cozido (${cb.totalDays}d).</div>
+              <div class="marmitas-card-breakdown">
                 ${cb.isSplitActive
                   ? [
                       cb.arroz.days > 0 ? `🍚 Arroz ${cb.arroz.cruG}g (${cb.arroz.days}d)` : '',
@@ -4571,24 +4579,22 @@ export function renderMarmitasTab(state, activePerson = 'casal', period = 7, sco
 
           <button type="button" class="marmitas-nutri-card ${cardStateCls('feijao')}" data-marmitas-toggle-group="feijao" style="--card-accent-color: #6d28d9; --card-accent-border: rgba(139, 92, 246, 0.4);">
             <div class="marmitas-card-top">
-              <div>
-                <span class="marmitas-card-title"><span>🫘</span> Feijão Cru</span>
-                <span class="marmitas-store-pill" style="display: inline-block; font-size: 0.65rem; font-weight: 700; color: #6d28d9; background: rgba(109, 40, 217, 0.08); padding: 0.1rem 0.4rem; border-radius: var(--radius-full); margin-top: 0.2rem;">
-                  📍 Supermercado
-                </span>
-              </div>
-              <span class="marmitas-card-badges">
-                <span class="marmitas-card-badge">Rende ~2.6x</span>
-                <span class="marmitas-card-check">${cardCheckLabel('feijao')}</span>
+              <span class="marmitas-card-title"><span>🫘</span> Feijão Cru</span>
+              <span class="marmitas-card-check">${cardCheckLabel('feijao')}</span>
+            </div>
+            <div class="marmitas-card-subtop">
+              <span class="marmitas-store-pill" style="color: #6d28d9; background: rgba(109, 40, 217, 0.08);">
+                📍 Supermercado
               </span>
+              <span class="marmitas-card-badge">Rende ~2.6x</span>
             </div>
             <div class="marmitas-card-value">
               <span>${plan.totaisInNatura.feijaoCruG}g</span>
               <span class="marmitas-card-unit">(~${plan.totaisInNatura.feijaoPacotes1Kg} pct 1kg)</span>
             </div>
             <div class="marmitas-card-meta">
-              Rende ~<strong>${plan.totaisProntos.feijaoProntoG}g</strong> cozido (${safePeriod}d).
-              <div style="font-size: 0.68rem; color: var(--text-muted); margin-top: 0.18rem;">
+              <div>Rende ~<strong>${plan.totaisProntos.feijaoProntoG}g</strong> cozido (${safePeriod}d).</div>
+              <div class="marmitas-card-breakdown">
                 🫘 ${daily.prontoDiario.feijaoAlmocoProntoG}g cozido/dia (${daily.inNaturaDiario.feijaoCruG}g cru/dia)
               </div>
             </div>
@@ -4599,25 +4605,25 @@ export function renderMarmitasTab(state, activePerson = 'casal', period = 7, sco
           <div class="marmitas-cards-grid-extras">
             <button type="button" class="marmitas-nutri-card ${cardStateCls('paes_frutas')}" data-marmitas-toggle-group="paes_frutas" style="--card-accent-color: var(--brand-forest); --card-accent-border: rgba(22, 163, 74, 0.25);">
               <div class="marmitas-card-top">
-                <div>
-                  <span class="marmitas-card-title"><span>🥖</span> ${scope === 'jantar' ? 'Pães do Jantar' : 'Pães, Frutas & Saladas'}</span>
-                  <span class="marmitas-store-pill" style="display: inline-block; font-size: 0.65rem; font-weight: 700; color: var(--brand-forest); background: rgba(22, 163, 74, 0.08); padding: 0.1rem 0.4rem; border-radius: var(--radius-full); margin-top: 0.2rem;">
-                    📍 ${scope === 'jantar' ? 'Padaria / Supermercado' : 'Varejão & Padaria'}
-                  </span>
-                </div>
-                <span class="marmitas-card-badges">
-                  <span class="marmitas-card-badge">${bb.effectivePerDay}p${scope === 'jantar' ? '/noite' : ` • ${daily.prontoDiario.frutasTotal}f/dia`}</span>
-                  <span class="marmitas-card-check">${cardCheckLabel('paes_frutas')}</span>
+                <span class="marmitas-card-title"><span>🥖</span> ${scope === 'jantar' ? 'Pães do Jantar' : 'Pães, Frutas & Saladas'}</span>
+                <span class="marmitas-card-check">${cardCheckLabel('paes_frutas')}</span>
+              </div>
+              <div class="marmitas-card-subtop">
+                <span class="marmitas-store-pill" style="color: var(--brand-forest); background: rgba(22, 163, 74, 0.08);">
+                  📍 ${scope === 'jantar' ? 'Padaria / Supermercado' : 'Varejão & Padaria'}
                 </span>
+                <span class="marmitas-card-badge">${bb.effectivePerDay}p${scope === 'jantar' ? '/noite' : ` • ${daily.prontoDiario.frutasTotal}f/dia`}</span>
               </div>
               <div class="marmitas-card-value">
                 <span>${plan.totaisProntos.paes} ${plan.totaisProntos.paes === 1 ? 'pão' : 'pães'}${scope === 'jantar' ? ' (noite)' : ` • ${plan.totaisProntos.frutas} frutas`}</span>
               </div>
               <div class="marmitas-card-meta">
-                ${scope === 'jantar'
-                  ? `Lanche/jantar da noite (${safePeriod}d).`
-                  : `Ovos (${plan.totaisProntos.ovos} un) + ${selectedHortiCount} itens de hortifrúti selecionados.`}
-                <div style="font-size: 0.68rem; color: var(--brand-forest); font-weight: 700; margin-top: 0.18rem;">
+                <div>
+                  ${scope === 'jantar'
+                    ? `Lanche/jantar da noite (${safePeriod}d).`
+                    : `Ovos (${plan.totaisProntos.ovos} un) + ${selectedHortiCount} itens de hortifrúti selecionados.`}
+                </div>
+                <div class="marmitas-card-breakdown" style="color: var(--brand-forest); font-weight: 700;">
                   🥖 Matheus ${bb.matheusPaes} un • Scarlet ${bb.scarletPaes} un${bb.scarletPaes === 0 ? ' (sem pão)' : ''}
                 </div>
               </div>
@@ -4626,23 +4632,21 @@ export function renderMarmitasTab(state, activePerson = 'casal', period = 7, sco
             ${scope === 'completo' ? `
               <button type="button" class="marmitas-nutri-card ${cardStateCls('laticinios')}" data-marmitas-toggle-group="laticinios" style="--card-accent-color: #0f766e; --card-accent-border: rgba(13, 148, 136, 0.28);">
                 <div class="marmitas-card-top">
-                  <div>
-                    <span class="marmitas-card-title"><span>🥛</span> YoPRO & Whey</span>
-                    <span class="marmitas-store-pill" style="display: inline-block; font-size: 0.65rem; font-weight: 700; color: #0f766e; background: rgba(13, 148, 136, 0.08); padding: 0.1rem 0.4rem; border-radius: var(--radius-full); margin-top: 0.2rem;">
-                      📍 Supermercado / Farmácia
-                    </span>
-                  </div>
-                  <span class="marmitas-card-badges">
-                    <span class="marmitas-card-badge">Lanches & Frios</span>
-                    <span class="marmitas-card-check">${cardCheckLabel('laticinios')}</span>
+                  <span class="marmitas-card-title"><span>🥛</span> YoPRO & Whey</span>
+                  <span class="marmitas-card-check">${cardCheckLabel('laticinios')}</span>
+                </div>
+                <div class="marmitas-card-subtop">
+                  <span class="marmitas-store-pill" style="color: #0f766e; background: rgba(13, 148, 136, 0.08);">
+                    📍 Supermercado / Farmácia
                   </span>
+                  <span class="marmitas-card-badge">Lanches & Frios</span>
                 </div>
                 <div class="marmitas-card-value">
                   <span>${plan.totaisProntos.yopro} YoPROs • ${plan.totaisProntos.wheyG}g Whey</span>
                 </div>
                 <div class="marmitas-card-meta">
-                  Leite em pó (+${plan.totaisProntos.leiteEmPoG}g).
-                  <div style="font-size: 0.68rem; color: var(--text-muted); margin-top: 0.18rem;">
+                  <div>Leite em pó (+${plan.totaisProntos.leiteEmPoG}g).</div>
+                  <div class="marmitas-card-breakdown">
                     🧀 Queijo ${plan.totaisProntos.queijoG}g • 🥄 Requeijão ${plan.totaisProntos.requeijaoG}g
                   </div>
                 </div>
@@ -4656,26 +4660,27 @@ export function renderMarmitasTab(state, activePerson = 'casal', period = 7, sco
           <!-- 1. Dividir Carnes -->
           <div class="marmitas-config-box" style="border-color: rgba(220, 38, 38, 0.24);">
             <div class="marmitas-config-header">
-              <strong style="font-size: 0.8rem; color: #b91c1c;">🥩 1. Carnes (${safePeriod}d${scope === 'almoco' ? ' • Almoço' : (scope === 'jantar' ? ' • Jantar' : '')})</strong>
-              <div class="marmitas-preset-row">
-                <button type="button" class="btn btn-xs ${mb.mode === 'padrao' ? 'btn-primary' : 'btn-secondary'}" data-marmitas-meat-mode="padrao">🥩 100% Bovina</button>
-                <button type="button" class="btn btn-xs ${mb.mode === 'so_frango' ? 'btn-primary' : 'btn-secondary'}" data-marmitas-meat-mode="so_frango">🍗 100% Frango</button>
-                <button type="button" class="btn btn-xs ${mb.mode === 'bovina_frango' ? 'btn-primary' : 'btn-secondary'}" data-marmitas-meat-mode="bovina_frango">🥩🍗 Meio a Meio</button>
-                <button type="button" class="btn btn-xs ${mb.mode === 'misto' ? 'btn-primary' : 'btn-secondary'}" data-marmitas-meat-mode="misto">⚖️ Misto</button>
-                ${scope === 'completo' ? `
-                  <button type="button" class="btn btn-xs ${mb.mode === 'almoco_frango_janta_bovina' ? 'btn-primary' : 'btn-secondary'}" data-marmitas-meat-mode="almoco_frango_janta_bovina">🍗 Alm. Frango + 🥩 Janta Bov</button>
-                  <button type="button" class="btn btn-xs ${mb.mode === 'almoco_bovina_janta_frango' ? 'btn-primary' : 'btn-secondary'}" data-marmitas-meat-mode="almoco_bovina_janta_frango">🥩 Alm. Bov + 🍗 Janta Frango</button>
-                  <button type="button" class="btn btn-xs ${mb.mode === 'split_meal' ? 'btn-primary' : 'btn-secondary'}" data-marmitas-meat-mode="split_meal">🔀 Separar Almoço/Jantar</button>
-                ` : ''}
-              </div>
+              <h4 class="marmitas-config-title" style="color: #b91c1c;">🥩 1. Carnes (${safePeriod}d${scope === 'almoco' ? ' • Almoço' : (scope === 'jantar' ? ' • Jantar' : '')})</h4>
+              <span class="marmitas-store-pill" style="color: #b91c1c; background: rgba(185, 28, 28, 0.08);">📍 Açougue</span>
+            </div>
+            <div class="marmitas-preset-row">
+              <button type="button" class="btn btn-xs ${mb.mode === 'padrao' ? 'btn-primary' : 'btn-secondary'}" data-marmitas-meat-mode="padrao">🥩 100% Bovina</button>
+              <button type="button" class="btn btn-xs ${mb.mode === 'so_frango' ? 'btn-primary' : 'btn-secondary'}" data-marmitas-meat-mode="so_frango">🍗 100% Frango</button>
+              <button type="button" class="btn btn-xs ${mb.mode === 'bovina_frango' ? 'btn-primary' : 'btn-secondary'}" data-marmitas-meat-mode="bovina_frango">🥩🍗 Meio a Meio</button>
+              <button type="button" class="btn btn-xs ${mb.mode === 'misto' ? 'btn-primary' : 'btn-secondary'}" data-marmitas-meat-mode="misto">⚖️ Misto</button>
+              ${scope === 'completo' ? `
+                <button type="button" class="btn btn-xs ${mb.mode === 'almoco_frango_janta_bovina' ? 'btn-primary' : 'btn-secondary'}" data-marmitas-meat-mode="almoco_frango_janta_bovina">🍗 Alm. Frango + 🥩 Janta Bov</button>
+                <button type="button" class="btn btn-xs ${mb.mode === 'almoco_bovina_janta_frango' ? 'btn-primary' : 'btn-secondary'}" data-marmitas-meat-mode="almoco_bovina_janta_frango">🥩 Alm. Bov + 🍗 Janta Frango</button>
+                <button type="button" class="btn btn-xs ${mb.mode === 'split_meal' ? 'btn-primary' : 'btn-secondary'}" data-marmitas-meat-mode="split_meal">🔀 Separar Almoço/Jantar</button>
+              ` : ''}
             </div>
 
             ${(scope === 'completo' && mb.splitByMeal && mb.almoco && mb.jantar) ? `
-              <div style="display: flex; flex-direction: column; gap: 0.5rem;">
+              <div style="display: flex; flex-direction: column; gap: 0.6rem;">
                 <!-- Almoço -->
-                <div style="background: rgba(217, 119, 6, 0.05); border: 1px dashed rgba(217, 119, 6, 0.35); border-radius: var(--radius-sm); padding: 0.5rem;">
-                  <div class="marmitas-config-header" style="margin-bottom: 0.35rem;">
-                    <strong style="font-size: 0.74rem; color: #b45309;">🍱 Carnes do Almoço (${daily.prontoDiario.carneAlmocoProntaG}g/dia)</strong>
+                <div style="background: rgba(217, 119, 6, 0.05); border: 1px dashed rgba(217, 119, 6, 0.35); border-radius: var(--radius-sm); padding: 0.6rem;">
+                  <div class="marmitas-config-header" style="margin-bottom: 0.45rem;">
+                    <strong style="font-size: 0.78rem; color: #b45309;">🍱 Carnes do Almoço (${daily.prontoDiario.carneAlmocoProntaG}g/dia)</strong>
                     <div class="marmitas-preset-row">
                       <button type="button" class="btn btn-xs ${mb.almoco.bovina.days === safePeriod ? 'btn-primary' : 'btn-secondary'}" data-marmitas-meal-meat-preset="almoco:so_bovina">🥩 Bovina</button>
                       <button type="button" class="btn btn-xs ${mb.almoco.frango.days === safePeriod ? 'btn-primary' : 'btn-secondary'}" data-marmitas-meal-meat-preset="almoco:so_frango">🍗 Frango</button>
@@ -4690,9 +4695,9 @@ export function renderMarmitasTab(state, activePerson = 'casal', period = 7, sco
                       { key: 'suina', label: '🐷 Suína', color: '#9d174d', data: mb.almoco.suina }
                     ].map(mItem => `
                       <div class="marmitas-stepper-card" style="border-color: ${mItem.data.days > 0 ? 'rgba(217, 119, 6, 0.4)' : 'var(--border-subtle)'};">
-                        <div>
-                          <div style="font-size: 0.72rem; font-weight: 800; color: ${mItem.color};">${mItem.label}</div>
-                          <div style="font-size: 0.7rem; color: var(--text-secondary);"><strong>${mItem.data.cruaKgStr} kg</strong></div>
+                        <div class="marmitas-stepper-info">
+                          <div class="marmitas-stepper-name" style="color: ${mItem.color};">${mItem.label}</div>
+                          <div class="marmitas-stepper-sub"><strong>${mItem.data.cruaKgStr} kg</strong></div>
                         </div>
                         <div class="marmitas-stepper-controls">
                           <button type="button" class="btn btn-xs btn-secondary" data-marmitas-meal-meat-step="almoco:${mItem.key}:-1">−</button>
@@ -4705,9 +4710,9 @@ export function renderMarmitasTab(state, activePerson = 'casal', period = 7, sco
                 </div>
 
                 <!-- Jantar -->
-                <div style="background: rgba(220, 38, 38, 0.04); border: 1px dashed rgba(220, 38, 38, 0.32); border-radius: var(--radius-sm); padding: 0.5rem;">
-                  <div class="marmitas-config-header" style="margin-bottom: 0.35rem;">
-                    <strong style="font-size: 0.74rem; color: #b91c1c;">🌙 Carnes do Jantar (${daily.prontoDiario.carneNoiteProntaG}g/noite)</strong>
+                <div style="background: rgba(220, 38, 38, 0.04); border: 1px dashed rgba(220, 38, 38, 0.32); border-radius: var(--radius-sm); padding: 0.6rem;">
+                  <div class="marmitas-config-header" style="margin-bottom: 0.45rem;">
+                    <strong style="font-size: 0.78rem; color: #b91c1c;">🌙 Carnes do Jantar (${daily.prontoDiario.carneNoiteProntaG}g/noite)</strong>
                     <div class="marmitas-preset-row">
                       <button type="button" class="btn btn-xs ${mb.jantar.bovina.days === safePeriod ? 'btn-primary' : 'btn-secondary'}" data-marmitas-meal-meat-preset="jantar:so_bovina">🥩 Bovina</button>
                       <button type="button" class="btn btn-xs ${mb.jantar.frango.days === safePeriod ? 'btn-primary' : 'btn-secondary'}" data-marmitas-meal-meat-preset="jantar:so_frango">🍗 Frango</button>
@@ -4722,9 +4727,9 @@ export function renderMarmitasTab(state, activePerson = 'casal', period = 7, sco
                       { key: 'suina', label: '🐷 Suína', color: '#9d174d', data: mb.jantar.suina }
                     ].map(mItem => `
                       <div class="marmitas-stepper-card" style="border-color: ${mItem.data.days > 0 ? 'rgba(220, 38, 38, 0.35)' : 'var(--border-subtle)'};">
-                        <div>
-                          <div style="font-size: 0.72rem; font-weight: 800; color: ${mItem.color};">${mItem.label}</div>
-                          <div style="font-size: 0.7rem; color: var(--text-secondary);"><strong>${mItem.data.cruaKgStr} kg</strong></div>
+                        <div class="marmitas-stepper-info">
+                          <div class="marmitas-stepper-name" style="color: ${mItem.color};">${mItem.label}</div>
+                          <div class="marmitas-stepper-sub"><strong>${mItem.data.cruaKgStr} kg</strong></div>
                         </div>
                         <div class="marmitas-stepper-controls">
                           <button type="button" class="btn btn-xs btn-secondary" data-marmitas-meal-meat-step="jantar:${mItem.key}:-1">−</button>
@@ -4739,9 +4744,9 @@ export function renderMarmitasTab(state, activePerson = 'casal', period = 7, sco
             ` : `
               <div class="marmitas-stepper-list">
                 <div class="marmitas-stepper-card" style="border-color: ${mb.bovina.days > 0 ? 'rgba(220, 38, 38, 0.35)' : 'var(--border-subtle)'};">
-                  <div>
-                    <div style="font-size: 0.73rem; font-weight: 800; color: #b91c1c;">🥩 Bovina</div>
-                    <div style="font-size: 0.71rem; color: var(--text-secondary);"><strong>${mb.bovina.cruaKgStr} kg</strong> <span style="color: var(--text-muted);">(x1.67)</span></div>
+                  <div class="marmitas-stepper-info">
+                    <div class="marmitas-stepper-name" style="color: #b91c1c;">🥩 Bovina</div>
+                    <div class="marmitas-stepper-sub"><strong>${mb.bovina.cruaKgStr} kg</strong> crua</div>
                   </div>
                   <div class="marmitas-stepper-controls">
                     <button type="button" class="btn btn-xs btn-secondary" data-marmitas-meat-step="bovina:-1" aria-label="Menos 1 dia de carne vermelha">−</button>
@@ -4751,9 +4756,9 @@ export function renderMarmitasTab(state, activePerson = 'casal', period = 7, sco
                 </div>
 
                 <div class="marmitas-stepper-card" style="border-color: ${mb.frango.days > 0 ? 'rgba(217, 119, 6, 0.4)' : 'var(--border-subtle)'};">
-                  <div>
-                    <div style="font-size: 0.73rem; font-weight: 800; color: #b45309;">🍗 Frango</div>
-                    <div style="font-size: 0.71rem; color: var(--text-secondary);"><strong>${mb.frango.cruaKgStr} kg</strong> <span style="color: var(--text-muted);">(x1.39)</span></div>
+                  <div class="marmitas-stepper-info">
+                    <div class="marmitas-stepper-name" style="color: #b45309;">🍗 Frango</div>
+                    <div class="marmitas-stepper-sub"><strong>${mb.frango.cruaKgStr} kg</strong> cru</div>
                   </div>
                   <div class="marmitas-stepper-controls">
                     <button type="button" class="btn btn-xs btn-secondary" data-marmitas-meat-step="frango:-1" aria-label="Menos 1 dia de frango">−</button>
@@ -4763,9 +4768,9 @@ export function renderMarmitasTab(state, activePerson = 'casal', period = 7, sco
                 </div>
 
                 <div class="marmitas-stepper-card" style="border-color: ${mb.suina.days > 0 ? 'rgba(190, 24, 93, 0.35)' : 'var(--border-subtle)'};">
-                  <div>
-                    <div style="font-size: 0.73rem; font-weight: 800; color: #9d174d;">🐷 Suína</div>
-                    <div style="font-size: 0.71rem; color: var(--text-secondary);"><strong>${mb.suina.cruaKgStr} kg</strong> <span style="color: var(--text-muted);">(x1.47)</span></div>
+                  <div class="marmitas-stepper-info">
+                    <div class="marmitas-stepper-name" style="color: #9d174d;">🐷 Suína</div>
+                    <div class="marmitas-stepper-sub"><strong>${mb.suina.cruaKgStr} kg</strong> crua</div>
                   </div>
                   <div class="marmitas-stepper-controls">
                     <button type="button" class="btn btn-xs btn-secondary" data-marmitas-meat-step="suina:-1" aria-label="Menos 1 dia de carne suína">−</button>
@@ -4781,21 +4786,22 @@ export function renderMarmitasTab(state, activePerson = 'casal', period = 7, sco
             <!-- 2. Substituir Carboidrato -->
             <div class="marmitas-config-box" style="border-color: rgba(234, 179, 8, 0.35);">
               <div class="marmitas-config-header">
-                <strong style="font-size: 0.8rem; color: #a16207;">🍚 2. Carboidrato (${safePeriod}d)</strong>
-                <div class="marmitas-preset-row">
-                  <button type="button" class="btn btn-xs ${cb.mode === 'padrao' ? 'btn-primary' : 'btn-secondary'}" data-marmitas-carb-mode="padrao">🍚 100% Arroz</button>
-                  <button type="button" class="btn btn-xs ${cb.mode === 'so_macarrao' ? 'btn-primary' : 'btn-secondary'}" data-marmitas-carb-mode="so_macarrao">🍝 100% Macarrão</button>
-                  <button type="button" class="btn btn-xs ${cb.mode === 'so_batata_doce' ? 'btn-primary' : 'btn-secondary'}" data-marmitas-carb-mode="so_batata_doce">🍠 100% Batata-Doce</button>
-                  <button type="button" class="btn btn-xs ${cb.mode === 'arroz_macarrao' ? 'btn-primary' : 'btn-secondary'}" data-marmitas-carb-mode="arroz_macarrao">🍚🍝 Meio a Meio</button>
-                  <button type="button" class="btn btn-xs ${cb.mode === 'misto' ? 'btn-primary' : 'btn-secondary'}" data-marmitas-carb-mode="misto">⚖️ Misto</button>
-                </div>
+                <h4 class="marmitas-config-title" style="color: #a16207;">🍚 2. Carboidrato (${safePeriod}d)</h4>
+                <span class="marmitas-store-pill" style="color: #a16207; background: rgba(161, 98, 7, 0.08);">📍 Supermercado</span>
+              </div>
+              <div class="marmitas-preset-row">
+                <button type="button" class="btn btn-xs ${cb.mode === 'padrao' ? 'btn-primary' : 'btn-secondary'}" data-marmitas-carb-mode="padrao">🍚 100% Arroz</button>
+                <button type="button" class="btn btn-xs ${cb.mode === 'so_macarrao' ? 'btn-primary' : 'btn-secondary'}" data-marmitas-carb-mode="so_macarrao">🍝 100% Macarrão</button>
+                <button type="button" class="btn btn-xs ${cb.mode === 'so_batata_doce' ? 'btn-primary' : 'btn-secondary'}" data-marmitas-carb-mode="so_batata_doce">🍠 100% Batata-Doce</button>
+                <button type="button" class="btn btn-xs ${cb.mode === 'arroz_macarrao' ? 'btn-primary' : 'btn-secondary'}" data-marmitas-carb-mode="arroz_macarrao">🍚🍝 Meio a Meio</button>
+                <button type="button" class="btn btn-xs ${cb.mode === 'misto' ? 'btn-primary' : 'btn-secondary'}" data-marmitas-carb-mode="misto">⚖️ Misto</button>
               </div>
 
               <div class="marmitas-stepper-list">
                 <div class="marmitas-stepper-card" style="border-color: ${cb.arroz.days > 0 ? 'rgba(234, 179, 8, 0.45)' : 'var(--border-subtle)'};">
-                  <div>
-                    <div style="font-size: 0.73rem; font-weight: 800; color: #a16207;">🍚 Arroz</div>
-                    <div style="font-size: 0.71rem; color: var(--text-secondary);"><strong>${cb.arroz.cruG}g</strong> <span style="color: var(--text-muted);">(/2.2)</span></div>
+                  <div class="marmitas-stepper-info">
+                    <div class="marmitas-stepper-name" style="color: #a16207;">🍚 Arroz</div>
+                    <div class="marmitas-stepper-sub"><strong>${cb.arroz.cruG}g</strong> cru</div>
                   </div>
                   <div class="marmitas-stepper-controls">
                     <button type="button" class="btn btn-xs btn-secondary" data-marmitas-carb-step="arroz:-1" aria-label="Menos 1 dia de arroz">−</button>
@@ -4805,9 +4811,9 @@ export function renderMarmitasTab(state, activePerson = 'casal', period = 7, sco
                 </div>
 
                 <div class="marmitas-stepper-card" style="border-color: ${cb.macarrao.days > 0 ? 'rgba(217, 119, 6, 0.45)' : 'var(--border-subtle)'};">
-                  <div>
-                    <div style="font-size: 0.73rem; font-weight: 800; color: #b45309;">🍝 Macarrão</div>
-                    <div style="font-size: 0.71rem; color: var(--text-secondary);"><strong>${cb.macarrao.cruG}g</strong> <span style="color: var(--text-muted);">(/2.5)</span></div>
+                  <div class="marmitas-stepper-info">
+                    <div class="marmitas-stepper-name" style="color: #b45309;">🍝 Macarrão</div>
+                    <div class="marmitas-stepper-sub"><strong>${cb.macarrao.cruG}g</strong> cru</div>
                   </div>
                   <div class="marmitas-stepper-controls">
                     <button type="button" class="btn btn-xs btn-secondary" data-marmitas-carb-step="macarrao:-1" aria-label="Menos 1 dia de macarrão">−</button>
@@ -4817,9 +4823,9 @@ export function renderMarmitasTab(state, activePerson = 'casal', period = 7, sco
                 </div>
 
                 <div class="marmitas-stepper-card" style="border-color: ${cb.batataDoce.days > 0 ? 'rgba(180, 83, 9, 0.4)' : 'var(--border-subtle)'};">
-                  <div>
-                    <div style="font-size: 0.73rem; font-weight: 800; color: #9a3412;">🍠 Batata-Doce</div>
-                    <div style="font-size: 0.71rem; color: var(--text-secondary);"><strong>${cb.batataDoce.cruaKgStr} kg</strong> <span style="color: var(--text-muted);">(0.90x)</span></div>
+                  <div class="marmitas-stepper-info">
+                    <div class="marmitas-stepper-name" style="color: #9a3412;">🍠 Batata-Doce</div>
+                    <div class="marmitas-stepper-sub"><strong>${cb.batataDoce.cruaKgStr} kg</strong> crua</div>
                   </div>
                   <div class="marmitas-stepper-controls">
                     <button type="button" class="btn btn-xs btn-secondary" data-marmitas-carb-step="batata_doce:-1" aria-label="Menos 1 dia de batata-doce">−</button>
@@ -4833,23 +4839,24 @@ export function renderMarmitasTab(state, activePerson = 'casal', period = 7, sco
         </div>
 
         ${(scope === 'completo' || scope === 'jantar') ? `
-          <!-- 3. Quantidade de Pães (Ordem: Padrão -> Scarlet 1/dia -> Scarlet sem pão -> Sem pão) -->
-          <div class="marmitas-config-box" style="border-color: rgba(22, 163, 74, 0.28); margin-top: 0.75rem;">
+          <!-- 3. Quantidade de Pães -->
+          <div class="marmitas-config-box" style="border-color: rgba(22, 163, 74, 0.28); margin-top: 0.85rem;">
             <div class="marmitas-config-header">
-              <strong style="font-size: 0.8rem; color: var(--brand-forest);">🥖 ${scope === 'jantar' ? '2.' : '3.'} Quantidade de Pães (${safePeriod}d)</strong>
-              <div class="marmitas-preset-row">
-                <button type="button" class="btn btn-xs ${bb.mode === 'padrao' ? 'btn-primary' : 'btn-secondary'}" data-marmitas-bread-mode="padrao">🥖 Padrão (${bb.defaultTotalPaes} un)</button>
-                <button type="button" class="btn btn-xs ${bb.mode === 'scarlet_1_pao' ? 'btn-primary' : 'btn-secondary'}" data-marmitas-bread-mode="scarlet_1_pao">👩‍💼½ Scarlet 1/dia (${bb.defaultMatheusPaes + (activePerson === 'matheus' ? 0 : safePeriod)} un)</button>
-                <button type="button" class="btn btn-xs ${bb.mode === 'scarlet_sem_pao' ? 'btn-primary' : 'btn-secondary'}" data-marmitas-bread-mode="scarlet_sem_pao">👩‍💼🚫 Scarlet sem pão (${bb.defaultMatheusPaes} un)</button>
-                <button type="button" class="btn btn-xs ${bb.mode === 'sem_pao' ? 'btn-primary' : 'btn-secondary'}" data-marmitas-bread-mode="sem_pao">🚫 Sem pão (0 un)</button>
-              </div>
+              <h4 class="marmitas-config-title" style="color: var(--brand-forest);">🥖 ${scope === 'jantar' ? '2.' : '3.'} Quantidade de Pães (${safePeriod}d)</h4>
+              <span class="marmitas-store-pill" style="color: var(--brand-forest); background: rgba(22, 163, 74, 0.08);">📍 Padaria / Supermercado</span>
+            </div>
+            <div class="marmitas-preset-row">
+              <button type="button" class="btn btn-xs ${bb.mode === 'padrao' ? 'btn-primary' : 'btn-secondary'}" data-marmitas-bread-mode="padrao">🥖 Padrão (${bb.defaultTotalPaes} un)</button>
+              <button type="button" class="btn btn-xs ${bb.mode === 'scarlet_1_pao' ? 'btn-primary' : 'btn-secondary'}" data-marmitas-bread-mode="scarlet_1_pao">👩‍💼½ Scarlet 1/dia (${bb.defaultMatheusPaes + (activePerson === 'matheus' ? 0 : safePeriod)} un)</button>
+              <button type="button" class="btn btn-xs ${bb.mode === 'scarlet_sem_pao' ? 'btn-primary' : 'btn-secondary'}" data-marmitas-bread-mode="scarlet_sem_pao">👩‍💼🚫 Scarlet sem pão (${bb.defaultMatheusPaes} un)</button>
+              <button type="button" class="btn btn-xs ${bb.mode === 'sem_pao' ? 'btn-primary' : 'btn-secondary'}" data-marmitas-bread-mode="sem_pao">🚫 Sem pão (0 un)</button>
             </div>
 
             <div class="marmitas-stepper-list">
               <div class="marmitas-stepper-card" style="border-color: ${bb.matheusPaes > 0 ? 'rgba(22, 163, 74, 0.4)' : 'var(--border-subtle)'};">
-                <div>
-                  <div style="font-size: 0.73rem; font-weight: 800; color: var(--brand-forest);">👨‍💻 Matheus</div>
-                  <div style="font-size: 0.7rem; color: var(--text-muted);">${bb.matheusPaes === 0 ? 'Sem pão' : `~${+(bb.matheusPaes / safePeriod).toFixed(1)}/dia`}</div>
+                <div class="marmitas-stepper-info">
+                  <div class="marmitas-stepper-name" style="color: var(--brand-forest);">👨‍💻 Matheus</div>
+                  <div class="marmitas-stepper-sub">${bb.matheusPaes === 0 ? 'Sem pão' : `~${+(bb.matheusPaes / safePeriod).toFixed(1)}/dia`}</div>
                 </div>
                 <div class="marmitas-stepper-controls">
                   <button type="button" class="btn btn-xs btn-secondary" data-marmitas-bread-step="matheus:-1" aria-label="Menos 1 pão para Matheus">−</button>
@@ -4859,9 +4866,9 @@ export function renderMarmitasTab(state, activePerson = 'casal', period = 7, sco
               </div>
 
               <div class="marmitas-stepper-card" style="border-color: ${bb.scarletPaes > 0 ? 'rgba(13, 148, 136, 0.4)' : 'var(--border-subtle)'};">
-                <div>
-                  <div style="font-size: 0.73rem; font-weight: 800; color: #0f766e;">👩‍💼 Scarlet</div>
-                  <div style="font-size: 0.7rem; color: var(--text-muted);">${bb.scarletPaes === 0 ? 'Sem pão' : `~${+(bb.scarletPaes / safePeriod).toFixed(1)}/dia`}</div>
+                <div class="marmitas-stepper-info">
+                  <div class="marmitas-stepper-name" style="color: #0f766e;">👩‍💼 Scarlet</div>
+                  <div class="marmitas-stepper-sub">${bb.scarletPaes === 0 ? 'Sem pão' : `~${+(bb.scarletPaes / safePeriod).toFixed(1)}/dia`}</div>
                 </div>
                 <div class="marmitas-stepper-controls">
                   <button type="button" class="btn btn-xs btn-secondary" data-marmitas-bread-step="scarlet:-1" aria-label="Menos 1 pão para Scarlet">−</button>
@@ -4871,10 +4878,13 @@ export function renderMarmitasTab(state, activePerson = 'casal', period = 7, sco
               </div>
 
               <div class="marmitas-stepper-card">
-                <label for="input-marmitas-custom-bread" style="font-size: 0.73rem; font-weight: 800; color: var(--text-primary); margin: 0;">🔢 Total Livre</label>
+                <div class="marmitas-stepper-info">
+                  <label for="input-marmitas-custom-bread" class="marmitas-stepper-name" style="color: var(--text-primary); margin: 0; cursor: pointer;">🔢 Total Livre</label>
+                  <div class="marmitas-stepper-sub">Digitar total</div>
+                </div>
                 <div class="marmitas-stepper-controls">
-                  <input type="number" id="input-marmitas-custom-bread" class="form-control" min="0" max="500" value="${bb.totalPaes}" aria-label="Digitar quantidade total de pães" style="width: 66px; min-height: 28px; font-weight: 800; text-align: center; padding: 0.15rem 0.3rem;" />
-                  <span style="font-size: 0.72rem; font-weight: 700; color: var(--text-muted);">un</span>
+                  <input type="number" id="input-marmitas-custom-bread" class="form-control marmitas-num-input" min="0" max="500" value="${bb.totalPaes}" aria-label="Digitar quantidade total de pães" />
+                  <span class="marmitas-inline-unit">un</span>
                 </div>
               </div>
             </div>
@@ -4883,17 +4893,20 @@ export function renderMarmitasTab(state, activePerson = 'casal', period = 7, sco
 
         ${scope !== 'jantar' ? `
           <!-- 4. Hortifrúti da Semana (Saladas -> Legumes -> Frutas) -->
-          <div class="marmitas-config-box" style="border-color: rgba(22, 163, 74, 0.28); margin-top: 0.75rem;">
+          <div class="marmitas-config-box" style="border-color: rgba(22, 163, 74, 0.28); margin-top: 0.85rem;">
             <div class="marmitas-config-header">
-              <strong style="font-size: 0.8rem; color: var(--brand-forest);">🥗 ${scope === 'completo' ? '4.' : '3.'} Hortifrúti da Semana (${selectedHortiCount} selecionados)</strong>
-              <button type="button" class="btn btn-xs btn-secondary" id="btn-send-hortifruti-to-market" style="font-weight: 800; color: var(--brand-forest); border-color: rgba(22, 163, 74, 0.35);">
+              <div style="display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap;">
+                <h4 class="marmitas-config-title" style="color: var(--brand-forest);">🥗 ${scope === 'completo' ? '4.' : '3.'} Hortifrúti da Semana (${selectedHortiCount} selecionados)</h4>
+                <span class="marmitas-store-pill" style="color: var(--brand-forest); background: rgba(22, 163, 74, 0.08);">📍 Varejão / Hortifrúti</span>
+              </div>
+              <button type="button" class="btn btn-xs btn-secondary" id="btn-send-hortifruti-to-market" style="color: var(--brand-forest); border-color: rgba(22, 163, 74, 0.35);">
                 🥗 Enviar Só Hortifrúti (${selectedHortiCount})
               </button>
             </div>
 
-            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(225px, 1fr)); gap: 0.55rem;">
-              <div style="background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); padding: 0.5rem;">
-                <div style="font-size: 0.71rem; font-weight: 800; color: var(--brand-forest); margin-bottom: 0.35rem;">🥬 Saladas Frescas</div>
+            <div class="marmitas-horti-grid">
+              <div class="marmitas-horti-col">
+                <div class="marmitas-horti-col-title" style="color: var(--brand-forest);">🥬 Saladas Frescas</div>
                 <div class="marmitas-preset-row">
                   ${hortiSaladas.map(it => `
                     <button type="button" class="btn btn-xs ${it.selected ? 'btn-primary' : 'btn-secondary'}" data-marmitas-horti-toggle="${it.id}">
@@ -4903,8 +4916,8 @@ export function renderMarmitasTab(state, activePerson = 'casal', period = 7, sco
                 </div>
               </div>
 
-              <div style="background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); padding: 0.5rem;">
-                <div style="font-size: 0.71rem; font-weight: 800; color: #b45309; margin-bottom: 0.35rem;">🥕 Legumes p/ Cozinhar</div>
+              <div class="marmitas-horti-col">
+                <div class="marmitas-horti-col-title" style="color: #b45309;">🥕 Legumes p/ Cozinhar</div>
                 <div class="marmitas-preset-row">
                   ${hortiLegumes.map(it => `
                     <button type="button" class="btn btn-xs ${it.selected ? 'btn-primary' : 'btn-secondary'}" data-marmitas-horti-toggle="${it.id}">
@@ -4914,8 +4927,8 @@ export function renderMarmitasTab(state, activePerson = 'casal', period = 7, sco
                 </div>
               </div>
 
-              <div style="background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); padding: 0.5rem;">
-                <div style="font-size: 0.71rem; font-weight: 800; color: #0f766e; margin-bottom: 0.35rem;">🍌 Frutas da Semana</div>
+              <div class="marmitas-horti-col">
+                <div class="marmitas-horti-col-title" style="color: #0f766e;">🍌 Frutas da Semana</div>
                 <div class="marmitas-preset-row">
                   ${hortiFrutas.map(it => `
                     <button type="button" class="btn btn-xs ${it.selected ? 'btn-primary' : 'btn-secondary'}" data-marmitas-horti-toggle="${it.id}" style="${it.optional && !it.selected ? 'border-style: dashed;' : ''}" title="${escapeNutritionHtml(it.notes)}">
@@ -4928,8 +4941,8 @@ export function renderMarmitasTab(state, activePerson = 'casal', period = 7, sco
           </div>
         ` : ''}
 
-        <div style="margin-top: 0.9rem;">
-          <button type="button" class="btn btn-primary" id="btn-send-marmitas-to-market" ${plan.shoppingItems.length === 0 ? 'disabled' : ''} style="width: 100%; justify-content: center; font-size: 0.94rem; padding: 0.8rem 1rem; font-weight: 800; background: linear-gradient(135deg, #15803d, #166534); box-shadow: 0 4px 12px rgba(21, 128, 61, 0.28);">
+        <div style="margin-top: 1rem;">
+          <button type="button" class="btn btn-primary" id="btn-send-marmitas-to-market" ${plan.shoppingItems.length === 0 ? 'disabled' : ''} style="width: 100%; justify-content: center; font-size: 0.94rem; padding: 0.85rem 1rem; font-weight: 800; background: linear-gradient(135deg, #15803d, #166534); box-shadow: 0 4px 12px rgba(21, 128, 61, 0.28);">
             <span>🛒</span> ${plan.shoppingItems.length > 0
               ? `Adicionar ${plan.shoppingItems.length} ${plan.shoppingItems.length === 1 ? 'Item Selecionado' : 'Itens Selecionados'} à Lista de Mercado`
               : 'Toque nos cartões acima para selecionar itens'}
@@ -4939,29 +4952,29 @@ export function renderMarmitasTab(state, activePerson = 'casal', period = 7, sco
         <!-- Modo Quantidade Específica Avulsa (Ordem: Carnes -> Carboidratos -> Feijão) -->
         <div class="marmitas-specific-box">
           <div class="marmitas-spec-items-grid">
-            <button type="button" class="btn btn-xs ${specificItem === 'carne_vermelha' ? 'btn-primary' : 'btn-secondary'}" data-marmitas-spec-item="carne_vermelha" style="font-weight: 700; justify-content: center;">🥩 Carne Vermelha</button>
-            <button type="button" class="btn btn-xs ${specificItem === 'frango' ? 'btn-primary' : 'btn-secondary'}" data-marmitas-spec-item="frango" style="font-weight: 700; justify-content: center;">🍗 Frango</button>
-            <button type="button" class="btn btn-xs ${specificItem === 'suina' ? 'btn-primary' : 'btn-secondary'}" data-marmitas-spec-item="suina" style="font-weight: 700; justify-content: center;">🐷 Carne Suína</button>
-            <button type="button" class="btn btn-xs ${specificItem === 'arroz' ? 'btn-primary' : 'btn-secondary'}" data-marmitas-spec-item="arroz" style="font-weight: 700; justify-content: center;">🍚 Arroz</button>
-            <button type="button" class="btn btn-xs ${specificItem === 'macarrao' ? 'btn-primary' : 'btn-secondary'}" data-marmitas-spec-item="macarrao" style="font-weight: 700; justify-content: center;">🍝 Macarrão</button>
-            <button type="button" class="btn btn-xs ${specificItem === 'batata_doce' ? 'btn-primary' : 'btn-secondary'}" data-marmitas-spec-item="batata_doce" style="font-weight: 700; justify-content: center;">🍠 Batata-Doce</button>
-            <button type="button" class="btn btn-xs ${specificItem === 'feijao' ? 'btn-primary' : 'btn-secondary'}" data-marmitas-spec-item="feijao" style="font-weight: 700; justify-content: center;">🫘 Feijão</button>
+            <button type="button" class="btn btn-xs ${specificItem === 'carne_vermelha' ? 'btn-primary' : 'btn-secondary'}" data-marmitas-spec-item="carne_vermelha">🥩 Carne Vermelha</button>
+            <button type="button" class="btn btn-xs ${specificItem === 'frango' ? 'btn-primary' : 'btn-secondary'}" data-marmitas-spec-item="frango">🍗 Frango</button>
+            <button type="button" class="btn btn-xs ${specificItem === 'suina' ? 'btn-primary' : 'btn-secondary'}" data-marmitas-spec-item="suina">🐷 Carne Suína</button>
+            <button type="button" class="btn btn-xs ${specificItem === 'arroz' ? 'btn-primary' : 'btn-secondary'}" data-marmitas-spec-item="arroz">🍚 Arroz</button>
+            <button type="button" class="btn btn-xs ${specificItem === 'macarrao' ? 'btn-primary' : 'btn-secondary'}" data-marmitas-spec-item="macarrao">🍝 Macarrão</button>
+            <button type="button" class="btn btn-xs ${specificItem === 'batata_doce' ? 'btn-primary' : 'btn-secondary'}" data-marmitas-spec-item="batata_doce">🍠 Batata-Doce</button>
+            <button type="button" class="btn btn-xs ${specificItem === 'feijao' ? 'btn-primary' : 'btn-secondary'}" data-marmitas-spec-item="feijao">🫘 Feijão</button>
           </div>
 
-          <div class="marmitas-mode-switch" style="margin-bottom: 0;">
-            <button type="button" class="btn btn-xs ${specificDirection === 'pronto_para_cru' ? 'btn-primary' : 'btn-secondary'}" data-marmitas-spec-dir="pronto_para_cru" style="justify-content: center; font-weight: 700;">
+          <div class="marmitas-mode-switch" style="margin-bottom: 0; background: var(--bg-card);">
+            <button type="button" class="btn btn-xs ${specificDirection === 'pronto_para_cru' ? 'btn-primary' : 'btn-secondary'}" data-marmitas-spec-dir="pronto_para_cru">
               🍽️ Pronto → Comprar Cru
             </button>
-            <button type="button" class="btn btn-xs ${specificDirection === 'cru_para_pronto' ? 'btn-primary' : 'btn-secondary'}" data-marmitas-spec-dir="cru_para_pronto" style="justify-content: center; font-weight: 700;">
+            <button type="button" class="btn btn-xs ${specificDirection === 'cru_para_pronto' ? 'btn-primary' : 'btn-secondary'}" data-marmitas-spec-dir="cru_para_pronto">
               🌾 Cru → Quanto Rende
             </button>
           </div>
 
-          <div style="display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap;">
-            <label for="input-marmitas-specific-grams" style="font-size: 0.78rem; font-weight: 700; color: var(--text-secondary);">
+          <div class="marmitas-spec-input-row">
+            <label for="input-marmitas-specific-grams" style="font-size: 0.8rem; font-weight: 800; color: var(--text-primary); margin: 0;">
               ${specificDirection === 'pronto_para_cru' ? 'Peso pronto (g):' : 'Peso cru (g):'}
             </label>
-            <input type="number" id="input-marmitas-specific-grams" class="form-control" min="1" max="50000" step="10" value="${specificGrams}" style="width: 105px; font-weight: 800; text-align: center;" />
+            <input type="number" id="input-marmitas-specific-grams" class="form-control marmitas-num-input" min="1" max="50000" step="10" value="${specificGrams}" />
             <div class="marmitas-preset-row">
               ${[100, 250, 500, 1000, 2000].map(g => `
                 <button type="button" class="btn btn-xs ${specificGrams === g ? 'btn-primary' : 'btn-secondary'}" data-marmitas-spec-preset="${g}">
@@ -4973,22 +4986,22 @@ export function renderMarmitasTab(state, activePerson = 'casal', period = 7, sco
 
           <div class="marmitas-specific-result">
             <div>
-              <div style="font-size: 0.72rem; font-weight: 700; color: var(--text-muted);">🌾 Peso In Natura (Cru)</div>
-              <div style="font-size: 1.35rem; font-weight: 800; color: var(--brand-forest);">
+              <div style="font-size: 0.74rem; font-weight: 700; color: var(--text-muted);">🌾 Peso In Natura (Cru)</div>
+              <div style="font-size: 1.4rem; font-weight: 800; color: var(--brand-forest); line-height: 1.2; margin: 0.15rem 0;">
                 ${specificResult.cruG >= 1000 ? `${specificResult.cruKgStr} kg` : `${specificResult.cruG}g`}
               </div>
-              <div style="font-size: 0.7rem; color: var(--text-secondary);">${specificResult.cruG}g • ${specificResult.factorLabel}</div>
+              <div style="font-size: 0.74rem; color: var(--text-secondary);">${specificResult.cruG}g • ${specificResult.factorLabel}</div>
             </div>
             <div>
-              <div style="font-size: 0.72rem; font-weight: 700; color: var(--text-muted);">🍽️ Rendimento Pronto (Cozido)</div>
-              <div style="font-size: 1.35rem; font-weight: 800; color: #0f766e;">
+              <div style="font-size: 0.74rem; font-weight: 700; color: var(--text-muted);">🍽️ Rendimento Pronto (Cozido)</div>
+              <div style="font-size: 1.4rem; font-weight: 800; color: #0f766e; line-height: 1.2; margin: 0.15rem 0;">
                 ${specificResult.prontoG >= 1000 ? `${specificResult.prontoKgStr} kg` : `${specificResult.prontoG}g`}
               </div>
-              <div style="font-size: 0.7rem; color: var(--text-secondary);">~<strong>${specificResult.almocosEquivalentes}</strong> almoços de ${personScopeLabel}</div>
+              <div style="font-size: 0.74rem; color: var(--text-secondary);">~<strong>${specificResult.almocosEquivalentes}</strong> almoços de ${personScopeLabel}</div>
             </div>
           </div>
 
-          <button type="button" class="btn btn-primary" id="btn-send-specific-to-market" style="width: 100%; justify-content: center; font-size: 0.94rem; padding: 0.8rem 1rem; font-weight: 800; background: linear-gradient(135deg, #15803d, #166534);">
+          <button type="button" class="btn btn-primary" id="btn-send-specific-to-market" style="width: 100%; justify-content: center; font-size: 0.94rem; padding: 0.85rem 1rem; font-weight: 800; background: linear-gradient(135deg, #15803d, #166534);">
             <span>🛒</span> Enviar ${specificResult.icon} ${specificResult.label} (${specificResult.cruG >= 1000 ? `${specificResult.cruKgStr} kg` : `${specificResult.cruG}g`}) para a Lista
           </button>
         </div>
@@ -4996,15 +5009,15 @@ export function renderMarmitasTab(state, activePerson = 'casal', period = 7, sco
     </div>
 
     <!-- Seção 2: Planejador de Produção & Montagem de Potes -->
-    <div class="dash-card" style="padding: 1rem; border: 1px solid rgba(13, 148, 136, 0.28); margin-bottom: 1rem;">
-      <div style="display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 0.7rem;">
-        <h3 style="font-size: 0.95rem; font-weight: 800; color: var(--text-primary); margin: 0; display: flex; align-items: center; gap: 0.4rem;">
+    <div class="dash-card" style="padding: 1.05rem; border: 1px solid rgba(13, 148, 136, 0.28); margin-bottom: 1rem;">
+      <div class="marmitas-calc-header" style="margin-bottom: 0.8rem;">
+        <h3 class="marmitas-calc-title">
           <span>🍱</span> Planejador de Produção & Montagem (${prodPlan.totalPotes} Potes • ${prodPlan.dias} ${prodPlan.dias === 1 ? 'dia' : 'dias'})
         </h3>
-        <div style="display: flex; align-items: center; gap: 0.4rem;">
+        <div style="display: flex; align-items: center; gap: 0.45rem;">
           <span class="checklist-metric-pill">${prepDoneCount}/${prepTotalCount} (${prepPct}%)</span>
           ${prepDoneCount > 0 ? `
-            <button type="button" class="btn btn-xs btn-secondary" id="btn-marmitas-reset-prep" style="font-size: 0.7rem; font-weight: 700;">
+            <button type="button" class="btn btn-xs btn-secondary" id="btn-marmitas-reset-prep">
               🔄 Nova Fornada
             </button>
           ` : ''}
@@ -5012,19 +5025,19 @@ export function renderMarmitasTab(state, activePerson = 'casal', period = 7, sco
       </div>
 
       <!-- Guia de Pesagem na Balança por Pote (Matheus vs Scarlet) -->
-      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 0.65rem; margin-bottom: 0.75rem;">
+      <div class="marmitas-prod-grid">
         ${(activePerson === 'casal' || activePerson === 'matheus') ? `
-          <div style="background: rgba(22, 163, 74, 0.05); border: 1px solid rgba(22, 163, 74, 0.25); border-radius: var(--radius-md); padding: 0.65rem 0.75rem;">
-            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.3rem;">
-              <strong style="font-size: 0.83rem; color: var(--brand-forest);">👨‍💻 Matheus (${prodPlan.matheus.potesCount} potes)</strong>
-              <span style="font-size: 0.71rem; font-weight: 800; background: rgba(22, 163, 74, 0.14); color: var(--brand-forest); padding: 0.12rem 0.48rem; border-radius: var(--radius-full);">
+          <div class="marmitas-prod-card" style="background: rgba(22, 163, 74, 0.05); border: 1px solid rgba(22, 163, 74, 0.25);">
+            <div style="display: flex; justify-content: space-between; align-items: center; gap: 0.5rem;">
+              <strong style="font-size: 0.88rem; color: var(--brand-forest);">👨‍💻 Matheus (${prodPlan.matheus.potesCount} potes)</strong>
+              <span style="font-size: 0.74rem; font-weight: 800; background: rgba(22, 163, 74, 0.14); color: var(--brand-forest); padding: 0.16rem 0.55rem; border-radius: var(--radius-full);">
                 ⚖️ ${prodPlan.matheus.porPote.totalPoteG}g / pote
               </span>
             </div>
-            <div style="font-size: 0.75rem; color: var(--text-secondary);">
+            <div style="font-size: 0.8rem; color: var(--text-secondary); line-height: 1.4;">
               <strong>Por pote:</strong> ${prodPlan.matheus.porPote.carboBaseG}g carbo • ${prodPlan.matheus.porPote.feijaoG}g feijão • <strong>${prodPlan.matheus.porPote.carneG}g carne</strong>${prodPlan.matheus.porPote.legumesG > 0 ? ` • ${prodPlan.matheus.porPote.legumesG}g legumes` : ''}
             </div>
-            <div style="font-size: 0.69rem; color: var(--text-muted); margin-top: 0.3rem; border-top: 1px dashed rgba(22, 163, 74, 0.25); padding-top: 0.28rem;">
+            <div style="font-size: 0.73rem; color: var(--text-muted); border-top: 1px dashed rgba(22, 163, 74, 0.25); padding-top: 0.35rem;">
               📦 Carnes: ${[
                 prodPlan.matheus.potesPorCarne.bovina > 0 ? `🥩 ${prodPlan.matheus.potesPorCarne.bovina} Bov` : '',
                 prodPlan.matheus.potesPorCarne.frango > 0 ? `🍗 ${prodPlan.matheus.potesPorCarne.frango} Fra` : '',
@@ -5039,17 +5052,17 @@ export function renderMarmitasTab(state, activePerson = 'casal', period = 7, sco
         ` : ''}
 
         ${(activePerson === 'casal' || activePerson === 'scarlet') ? `
-          <div style="background: rgba(13, 148, 136, 0.05); border: 1px solid rgba(13, 148, 136, 0.25); border-radius: var(--radius-md); padding: 0.65rem 0.75rem;">
-            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.3rem;">
-              <strong style="font-size: 0.83rem; color: #0f766e;">👩‍💼 Scarlet (${prodPlan.scarlet.potesCount} potes)</strong>
-              <span style="font-size: 0.71rem; font-weight: 800; background: rgba(13, 148, 136, 0.14); color: #0f766e; padding: 0.12rem 0.48rem; border-radius: var(--radius-full);">
+          <div class="marmitas-prod-card" style="background: rgba(13, 148, 136, 0.05); border: 1px solid rgba(13, 148, 136, 0.25);">
+            <div style="display: flex; justify-content: space-between; align-items: center; gap: 0.5rem;">
+              <strong style="font-size: 0.88rem; color: #0f766e;">👩‍💼 Scarlet (${prodPlan.scarlet.potesCount} potes)</strong>
+              <span style="font-size: 0.74rem; font-weight: 800; background: rgba(13, 148, 136, 0.14); color: #0f766e; padding: 0.16rem 0.55rem; border-radius: var(--radius-full);">
                 ⚖️ ${prodPlan.scarlet.porPote.totalPoteG}g / pote
               </span>
             </div>
-            <div style="font-size: 0.75rem; color: var(--text-secondary);">
+            <div style="font-size: 0.8rem; color: var(--text-secondary); line-height: 1.4;">
               <strong>Por pote:</strong> ${prodPlan.scarlet.porPote.carboBaseG}g carbo • ${prodPlan.scarlet.porPote.feijaoG}g feijão • <strong>${prodPlan.scarlet.porPote.carneG}g carne</strong>${prodPlan.scarlet.porPote.legumesG > 0 ? ` • ${prodPlan.scarlet.porPote.legumesG}g legumes` : ''}
             </div>
-            <div style="font-size: 0.69rem; color: var(--text-muted); margin-top: 0.3rem; border-top: 1px dashed rgba(13, 148, 136, 0.25); padding-top: 0.28rem;">
+            <div style="font-size: 0.73rem; color: var(--text-muted); border-top: 1px dashed rgba(13, 148, 136, 0.25); padding-top: 0.35rem;">
               📦 Carnes: ${[
                 prodPlan.scarlet.potesPorCarne.bovina > 0 ? `🥩 ${prodPlan.scarlet.potesPorCarne.bovina} Bov` : '',
                 prodPlan.scarlet.potesPorCarne.frango > 0 ? `🍗 ${prodPlan.scarlet.potesPorCarne.frango} Fra` : '',
@@ -5065,17 +5078,17 @@ export function renderMarmitasTab(state, activePerson = 'casal', period = 7, sco
       </div>
 
       <!-- Checklist Passo a Passo da Fornada -->
-      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 0.4rem;">
+      <div class="marmitas-prep-grid">
         ${prodPlan.checklistSteps.map(step => {
           const done = !!prepChecks[step.id];
           return `
-            <label style="display: flex; align-items: flex-start; gap: 0.55rem; padding: 0.45rem 0.55rem; background: var(--bg-surface); border: 1px solid ${done ? 'rgba(22, 163, 74, 0.35)' : 'var(--border-subtle)'}; border-radius: var(--radius-sm); cursor: pointer;">
-              <input type="checkbox" data-marmitas-prep-check="${step.id}" ${done ? 'checked' : ''} style="width: 17px; height: 17px; margin-top: 2px; accent-color: var(--brand-forest); flex-shrink: 0;" />
+            <label class="marmitas-prep-item ${done ? 'is-done' : ''}">
+              <input type="checkbox" data-marmitas-prep-check="${step.id}" ${done ? 'checked' : ''} style="width: 18px; height: 18px; margin-top: 2px; accent-color: var(--brand-forest); flex-shrink: 0;" />
               <div style="min-width: 0; flex: 1;">
-                <div style="font-size: 0.76rem; font-weight: 700; ${done ? 'text-decoration: line-through; color: var(--text-muted);' : 'color: var(--text-primary);'}">
+                <div style="font-size: 0.8rem; font-weight: 700; line-height: 1.3; ${done ? 'text-decoration: line-through; color: var(--text-muted);' : 'color: var(--text-primary);'}">
                   ${step.icon} ${step.title}
                 </div>
-                <div style="font-size: 0.69rem; color: var(--text-muted); margin-top: 1px;">
+                <div style="font-size: 0.73rem; color: var(--text-muted); margin-top: 0.15rem; line-height: 1.35;">
                   ${step.detail}
                 </div>
               </div>
@@ -5087,13 +5100,13 @@ export function renderMarmitasTab(state, activePerson = 'casal', period = 7, sco
 
     <!-- Seção 3: Cardápio Individual & Edição Rápida -->
     <div style="margin-bottom: 1.5rem;">
-      <div style="display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 0.5rem;">
-        <h3 style="font-size: 0.95rem; font-weight: 800; color: var(--text-primary); margin: 0; display: flex; align-items: center; gap: 0.4rem;">
+      <div class="marmitas-calc-header" style="margin-bottom: 0.65rem;">
+        <h3 class="marmitas-calc-title">
           <span>📋</span> Cardápio Individual & Edição Rápida
         </h3>
       </div>
 
-      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 0.75rem;">
+      <div class="marmitas-diary-grid">
         ${(activePerson === 'casal' || activePerson === 'matheus') ? renderPersonDiaryCard('matheus', nutritionState.matheus, {
           label: 'Matheus',
           avatar: '👨‍💻',

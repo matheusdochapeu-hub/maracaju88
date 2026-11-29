@@ -1737,3 +1737,31 @@ Revisão completa do app após a entrega de edição de sub-registros de pets (v
 4. **Validação & Testes:**
    - 232 testes automatizados executados e 100% aprovados (`node --test test/**/*.test.js`).
    - Versão elevada para `v2.10.14` em `package.json`, `js/config.js` e `sw.js`.
+
+---
+
+## 📅 Registro de Atualização — v2.10.15 (Marmitas: Alinhamento Total, Tipografia, Caixas de Texto e Variáveis CSS)
+
+### 🎯 Motivação & Solicitação
+- O usuário solicitou: "refaça o ux da aba marmitas. Alinhe tudo, conserte fontes e caixas de texto. aplique no github."
+
+### 🔍 Causas-Raiz Diagnosticadas
+1. **Variável `--bg-surface` indefinida em `css/variables.css`:**
+   - Utilizada 18 vezes na aba Marmitas (`css/components.css`, `js/ui.js`, `index.html`), deixando todos os painéis internos, barras de controle e cards não-incluídos com fundo transparente (`unset`).
+2. **Classe `.btn-xs` inexistente no escopo global (`css/components.css`):**
+   - Apenas `.marmitas-preset-row .btn-xs` existia; botões `.btn.btn-xs` fora desse seletor herdavam o tamanho grande de `.btn` (`0.875rem` / `0.55rem 1rem`), desalinhando barras de botões lado a lado.
+3. **Caixas de texto (`input.form-control`) com `height: 44px` fixo e setas nativas de número:**
+   - Os inputs de dias personalizados (`#input-marmitas-custom-days`), total livre de pães (`#input-marmitas-custom-bread`), gramas específicas (`#input-marmitas-specific-grams`) e campos da Edição Rápida/Modal sofriam com `height: 44px` fixo de `.form-control` (que não era sobrescrito por `min-height: 26px` inline) e com os spin-buttons nativos espremendo os dígitos em larguras de 52–88px.
+   - Rótulos que quebravam em 2 linhas acima dos inputs em `.marmitas-quick-grid` empurravam as caixas de texto para baixo em alturas diferentes.
+
+### 🛠️ Correções Implementadas
+- **`css/variables.css`:** Definidas `--bg-surface: #f3f6f0`, `--font-mono`, `--primary`, `--accent`, `--border-color`, `--brand-teal-dark`, `--brand-emerald`, `--brand-sage` e `--accent-danger` (0 variáveis CSS indefinidas no projeto).
+- **`css/components.css`:**
+  - Criada regra global `.btn-xs` (`min-height: 32px`, `font-size: 0.75rem`, `font-weight: 700`).
+  - Criadas classes `.marmitas-days-input` e `.marmitas-num-input` (`height: 28px !important`, sem spin-buttons nativos) perfeitamente niveladas aos botões `−` / `+` de `28px` dentro de `.marmitas-inline-stepper`.
+  - `.marmitas-quick-grid` com `align-items: end`, rótulos de linha única (`white-space: nowrap; text-overflow: ellipsis`) e caixas `.form-control` de `38px` centralizadas e sem setas nativas.
+  - `.marmitas-control-row` em grade (`84px 1fr`) para alinhar os botões de `Refeição`, `Período` e `Incluir` no mesmo eixo vertical.
+  - `.marmitas-meal-row` em grade (`112px 1fr`) para alinhar `Manhã`, `Almoço`, `Tarde` e `Noite` nos cartões do diário.
+  - `.marmitas-nutri-card` com `.marmitas-card-top` (título + check), `.marmitas-card-subtop` (local sugerido + badge) e `.marmitas-card-breakdown` com `margin-top: auto`.
+- **`js/ui.js` & `index.html`:** Refatorados `renderPersonDiaryCard`, `renderMarmitasTab`, `#marmitas-main-view` e `#modal-nutrition-diary`, atualizando cache-busting para `?v=2.10.15`.
+- **Testes:** 233/233 testes passando (`npm test`).

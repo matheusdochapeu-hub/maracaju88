@@ -86,3 +86,16 @@ test('Exportar lista: botão na Lista de Mercado, modal e envio pelo WhatsApp', 
   assert.match(appJs, /navigator\.share/);
   assert.match(read('js/shopping.js'), /export function buildShoppingListExportText/);
 });
+
+test('UX Marmitas: --bg-surface, .btn-xs global, caixas de texto compactas e grade de alinhamento existem', () => {
+  assert.match(variablesCss, /--bg-surface:\s*#[0-9a-f]{6}/i);
+  assert.match(componentsCss, /\n\.btn-xs\s*\{/);
+  assert.match(componentsCss, /input\.form-control\.marmitas-days-input[\s\S]{0,180}height:\s*28px\s*!important/);
+  assert.match(componentsCss, /\.marmitas-quick-grid\s+\.form-control[\s\S]{0,180}height:\s*38px\s*!important/);
+  assert.match(componentsCss, /\.marmitas-control-row\s*\{[\s\S]{0,120}grid-template-columns:\s*84px\s+1fr/);
+  assert.match(componentsCss, /\.marmitas-meal-row\s*\{[\s\S]{0,120}grid-template-columns:\s*112px\s+1fr/);
+  assert.match(uiJs, /class="marmitas-controls-panel"/);
+  assert.match(uiJs, /class="marmitas-meals-table"/);
+  assert.match(uiJs, /class="form-control marmitas-days-input"/);
+  assert.match(uiJs, /class="form-control marmitas-num-input"/);
+});
