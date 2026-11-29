@@ -159,7 +159,7 @@ test('Sheets Backup: preserva itens e nfeKey das compras mesmo quando JSON ultra
   };
 
   try {
-    await backupToSheets(state);
+    await backupToSheets(state, null, null, 15000, { maxPayloadChars: 44000 });
   } finally {
     globalThis.fetch = origFetch;
   }

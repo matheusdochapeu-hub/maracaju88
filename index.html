@@ -1986,15 +1986,65 @@
         </div>
 
         <div class="form-group">
-          <label class="form-label">Forma de Pagamento</label>
-          <select id="manual-purchase-payment-method" class="form-control" style="font-weight: 700;">
-            <option value="va">VA</option>
-            <option value="vr">VR</option>
-            <option value="pix">PIX</option>
-            <option value="credito">CREDITO</option>
-            <option value="debito">DEBITO</option>
-            <option value="dinheiro">DINHEIRO</option>
-          </select>
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.35rem; flex-wrap: wrap; gap: 0.35rem;">
+            <label class="form-label" style="margin-bottom: 0;">Forma de Pagamento</label>
+            <label style="font-size: 0.75rem; font-weight: 700; color: var(--brand-forest); cursor: pointer; display: inline-flex; align-items: center; gap: 0.3rem;">
+              <input type="checkbox" id="manual-purchase-split-toggle" style="cursor: pointer;" />
+              <span>Dividir em 2 formas (Ex: VA + Cartão)</span>
+            </label>
+          </div>
+          <div id="manual-purchase-single-pay-container">
+            <select id="manual-purchase-payment-method" class="form-control" style="font-weight: 700;">
+              <option value="va">VA</option>
+              <option value="vr">VR</option>
+              <option value="pix">PIX</option>
+              <option value="credito">CREDITO</option>
+              <option value="debito">DEBITO</option>
+              <option value="dinheiro">DINHEIRO</option>
+            </select>
+          </div>
+          <div id="manual-purchase-split-container" style="display: none; background: rgba(46, 89, 51, 0.05); padding: 0.75rem; border-radius: var(--radius-md); border: 1px dashed rgba(46, 89, 51, 0.3); margin-top: 0.4rem;">
+            <div style="font-size: 0.74rem; color: var(--text-secondary); margin-bottom: 0.45rem; font-weight: 600;">
+              ⚖️ Divida o total da compra entre duas formas de pagamento:
+            </div>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; margin-bottom: 0.5rem;">
+              <div>
+                <label style="font-size: 0.72rem; font-weight: 700; color: var(--text-muted); display: block; margin-bottom: 0.2rem;">Forma 1</label>
+                <select id="manual-purchase-split-method-1" class="form-control" style="font-size: 0.82rem; font-weight: 700;">
+                  <option value="va" selected>VA</option>
+                  <option value="vr">VR</option>
+                  <option value="pix">PIX</option>
+                  <option value="credito">CREDITO</option>
+                  <option value="debito">DEBITO</option>
+                  <option value="dinheiro">DINHEIRO</option>
+                </select>
+              </div>
+              <div>
+                <label style="font-size: 0.72rem; font-weight: 700; color: var(--text-muted); display: block; margin-bottom: 0.2rem;">Valor 1 (R$)</label>
+                <input type="text" inputmode="decimal" id="manual-purchase-split-amount-1" class="form-control" placeholder="0,00" style="font-weight: 700; color: var(--brand-forest);" />
+              </div>
+            </div>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem;">
+              <div>
+                <label style="font-size: 0.72rem; font-weight: 700; color: var(--text-muted); display: block; margin-bottom: 0.2rem;">Forma 2</label>
+                <select id="manual-purchase-split-method-2" class="form-control" style="font-size: 0.82rem; font-weight: 700;">
+                  <option value="credito" selected>CREDITO</option>
+                  <option value="debito">DEBITO</option>
+                  <option value="pix">PIX</option>
+                  <option value="dinheiro">DINHEIRO</option>
+                  <option value="va">VA</option>
+                  <option value="vr">VR</option>
+                </select>
+              </div>
+              <div>
+                <label style="font-size: 0.72rem; font-weight: 700; color: var(--text-muted); display: block; margin-bottom: 0.2rem;">Valor 2 (R$)</label>
+                <input type="text" inputmode="decimal" id="manual-purchase-split-amount-2" class="form-control" placeholder="0,00" style="font-weight: 700; color: var(--brand-forest);" />
+              </div>
+            </div>
+            <div id="manual-purchase-split-status" style="font-size: 0.72rem; margin-top: 0.45rem; color: var(--text-muted); font-weight: 600;">
+              Digite o valor da 1ª forma para calcular o restante automaticamente.
+            </div>
+          </div>
         </div>
 
         <!-- Produtos comprados (opcional, para alimentar o comparador de preços) -->
@@ -2163,15 +2213,65 @@
         </div>
 
         <div class="form-group">
-          <label class="form-label">Forma de Pagamento</label>
-          <select id="purchase-edit-payment-method" class="form-control" style="font-weight: 700;">
-            <option value="va">VA</option>
-            <option value="vr">VR</option>
-            <option value="pix">PIX</option>
-            <option value="credito">CREDITO</option>
-            <option value="debito">DEBITO</option>
-            <option value="dinheiro">DINHEIRO</option>
-          </select>
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.35rem; flex-wrap: wrap; gap: 0.35rem;">
+            <label class="form-label" style="margin-bottom: 0;">Forma de Pagamento</label>
+            <label style="font-size: 0.75rem; font-weight: 700; color: var(--brand-forest); cursor: pointer; display: inline-flex; align-items: center; gap: 0.3rem;">
+              <input type="checkbox" id="purchase-edit-split-toggle" style="cursor: pointer;" />
+              <span>Dividir em 2 formas (Ex: VA + Cartão)</span>
+            </label>
+          </div>
+          <div id="purchase-edit-single-pay-container">
+            <select id="purchase-edit-payment-method" class="form-control" style="font-weight: 700;">
+              <option value="va">VA</option>
+              <option value="vr">VR</option>
+              <option value="pix">PIX</option>
+              <option value="credito">CREDITO</option>
+              <option value="debito">DEBITO</option>
+              <option value="dinheiro">DINHEIRO</option>
+            </select>
+          </div>
+          <div id="purchase-edit-split-container" style="display: none; background: rgba(46, 89, 51, 0.05); padding: 0.75rem; border-radius: var(--radius-md); border: 1px dashed rgba(46, 89, 51, 0.3); margin-top: 0.4rem;">
+            <div style="font-size: 0.74rem; color: var(--text-secondary); margin-bottom: 0.45rem; font-weight: 600;">
+              ⚖️ Divida o total da compra entre duas formas de pagamento:
+            </div>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; margin-bottom: 0.5rem;">
+              <div>
+                <label style="font-size: 0.72rem; font-weight: 700; color: var(--text-muted); display: block; margin-bottom: 0.2rem;">Forma 1</label>
+                <select id="purchase-edit-split-method-1" class="form-control" style="font-size: 0.82rem; font-weight: 700;">
+                  <option value="va" selected>VA</option>
+                  <option value="vr">VR</option>
+                  <option value="pix">PIX</option>
+                  <option value="credito">CREDITO</option>
+                  <option value="debito">DEBITO</option>
+                  <option value="dinheiro">DINHEIRO</option>
+                </select>
+              </div>
+              <div>
+                <label style="font-size: 0.72rem; font-weight: 700; color: var(--text-muted); display: block; margin-bottom: 0.2rem;">Valor 1 (R$)</label>
+                <input type="text" inputmode="decimal" id="purchase-edit-split-amount-1" class="form-control" placeholder="0,00" style="font-weight: 700; color: var(--brand-forest);" />
+              </div>
+            </div>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem;">
+              <div>
+                <label style="font-size: 0.72rem; font-weight: 700; color: var(--text-muted); display: block; margin-bottom: 0.2rem;">Forma 2</label>
+                <select id="purchase-edit-split-method-2" class="form-control" style="font-size: 0.82rem; font-weight: 700;">
+                  <option value="credito" selected>CREDITO</option>
+                  <option value="debito">DEBITO</option>
+                  <option value="pix">PIX</option>
+                  <option value="dinheiro">DINHEIRO</option>
+                  <option value="va">VA</option>
+                  <option value="vr">VR</option>
+                </select>
+              </div>
+              <div>
+                <label style="font-size: 0.72rem; font-weight: 700; color: var(--text-muted); display: block; margin-bottom: 0.2rem;">Valor 2 (R$)</label>
+                <input type="text" inputmode="decimal" id="purchase-edit-split-amount-2" class="form-control" placeholder="0,00" style="font-weight: 700; color: var(--brand-forest);" />
+              </div>
+            </div>
+            <div id="purchase-edit-split-status" style="font-size: 0.72rem; margin-top: 0.45rem; color: var(--text-muted); font-weight: 600;">
+              Digite o valor da 1ª forma para calcular o restante automaticamente.
+            </div>
+          </div>
         </div>
 
         <div class="form-group">
@@ -2328,15 +2428,62 @@
               </div>
             </div>
             <div style="margin-top: 0.35rem;">
-              <label style="font-size: 0.78rem; font-weight: 600; display: block; margin-bottom: 0.2rem;">Forma de Pagamento:</label>
-              <select id="qr-res-payment" class="form-control" style="font-size: 0.8rem; padding: 0.3rem 0.5rem;">
-                <option value="va">Vale Alimentação (VA)</option>
-                <option value="vr">Vale Refeição (VR)</option>
-                <option value="pix">PIX</option>
-                <option value="credito">Cartão de Crédito</option>
-                <option value="debito">Cartão de Débito</option>
-                <option value="dinheiro">Dinheiro</option>
-              </select>
+              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.2rem; flex-wrap: wrap; gap: 0.35rem;">
+                <label style="font-size: 0.78rem; font-weight: 600; margin-bottom: 0;">Forma de Pagamento:</label>
+                <label style="font-size: 0.73rem; font-weight: 700; color: var(--brand-forest); cursor: pointer; display: inline-flex; align-items: center; gap: 0.25rem;">
+                  <input type="checkbox" id="qr-split-toggle" style="cursor: pointer;" />
+                  <span>Dividir em 2 formas</span>
+                </label>
+              </div>
+              <div id="qr-single-pay-container">
+                <select id="qr-res-payment" class="form-control" style="font-size: 0.8rem; padding: 0.3rem 0.5rem;">
+                  <option value="va">Vale Alimentação (VA)</option>
+                  <option value="vr">Vale Refeição (VR)</option>
+                  <option value="pix">PIX</option>
+                  <option value="credito">Cartão de Crédito</option>
+                  <option value="debito">Cartão de Débito</option>
+                  <option value="dinheiro">Dinheiro</option>
+                </select>
+              </div>
+              <div id="qr-split-container" style="display: none; background: rgba(46, 89, 51, 0.05); padding: 0.5rem; border-radius: var(--radius-md); border: 1px dashed rgba(46, 89, 51, 0.3); margin-top: 0.35rem;">
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.4rem; margin-bottom: 0.35rem;">
+                  <div>
+                    <label style="font-size: 0.7rem; font-weight: 700; color: var(--text-muted); display: block; margin-bottom: 0.15rem;">Forma 1</label>
+                    <select id="qr-split-method-1" class="form-control" style="font-size: 0.75rem; padding: 0.25rem 0.4rem; font-weight: 700;">
+                      <option value="va" selected>VA</option>
+                      <option value="vr">VR</option>
+                      <option value="pix">PIX</option>
+                      <option value="credito">CREDITO</option>
+                      <option value="debito">DEBITO</option>
+                      <option value="dinheiro">DINHEIRO</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label style="font-size: 0.7rem; font-weight: 700; color: var(--text-muted); display: block; margin-bottom: 0.15rem;">Valor 1 (R$)</label>
+                    <input type="text" inputmode="decimal" id="qr-split-amount-1" class="form-control" placeholder="0,00" style="font-size: 0.8rem; padding: 0.25rem 0.4rem; font-weight: 700; color: var(--brand-forest);" />
+                  </div>
+                </div>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.4rem;">
+                  <div>
+                    <label style="font-size: 0.7rem; font-weight: 700; color: var(--text-muted); display: block; margin-bottom: 0.15rem;">Forma 2</label>
+                    <select id="qr-split-method-2" class="form-control" style="font-size: 0.75rem; padding: 0.25rem 0.4rem; font-weight: 700;">
+                      <option value="credito" selected>CREDITO</option>
+                      <option value="debito">DEBITO</option>
+                      <option value="pix">PIX</option>
+                      <option value="dinheiro">DINHEIRO</option>
+                      <option value="va">VA</option>
+                      <option value="vr">VR</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label style="font-size: 0.7rem; font-weight: 700; color: var(--text-muted); display: block; margin-bottom: 0.15rem;">Valor 2 (R$)</label>
+                    <input type="text" inputmode="decimal" id="qr-split-amount-2" class="form-control" placeholder="0,00" style="font-size: 0.8rem; padding: 0.25rem 0.4rem; font-weight: 700; color: var(--brand-forest);" />
+                  </div>
+                </div>
+                <div id="qr-split-status" style="font-size: 0.7rem; margin-top: 0.35rem; color: var(--text-muted); font-weight: 600;">
+                  Digite o valor da 1ª forma para calcular o restante automaticamente.
+                </div>
+              </div>
             </div>
             <div style="font-size: 0.72rem; color: var(--text-muted); word-break: break-all; margin-top: 0.35rem;">
               <strong>Chave:</strong> <span id="qr-res-key">--</span>

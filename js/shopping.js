@@ -5,7 +5,7 @@
 
 import { parseCurrency, formatCurrencyWithSymbol } from './currency.js';
 import { makeId } from './projects.js';
-import { getBenefitCycleKey, getCurrentBenefitCycleKey, getBenefitCycleRange } from './benefits.js';
+import { getBenefitCycleKey, getCurrentBenefitCycleKey, getBenefitCycleRange, getPurchasePayments } from './benefits.js';
 import { getLocalDateString } from './dates.js';
 import { findCategory } from './categories.js';
 
@@ -329,6 +329,43 @@ export function getMonthLabel(monthKey) {
   return `${mName} de ${year}`;
 }
 
+function extractSplitPayment(data, defaultMethod = 'va') {
+  if (!data) return { splitPayment: null, payments: null };
+  if (data.splitPayment && data.splitPayment.enabled && data.splitPayment.method2 && parseCurrency(data.splitPayment.amount2) > 0) {
+    const sp = {
+      enabled: true,
+      method1: (data.splitPayment.method1 || data.paymentMethod || defaultMethod).toLowerCase(),
+      amount1: parseCurrency(data.splitPayment.amount1),
+      method2: (data.splitPayment.method2).toLowerCase(),
+      amount2: parseCurrency(data.splitPayment.amount2)
+    };
+    return {
+      splitPayment: sp,
+      payments: [
+        { method: sp.method1, amount: sp.amount1 },
+        { method: sp.method2, amount: sp.amount2 }
+      ]
+    };
+  }
+  if (Array.isArray(data.payments) && data.payments.length > 1) {
+    const pays = data.payments.map(x => ({
+      method: (x.method || defaultMethod).toLowerCase(),
+      amount: parseCurrency(x.amount)
+    }));
+    return {
+      splitPayment: {
+        enabled: true,
+        method1: pays[0].method,
+        amount1: pays[0].amount,
+        method2: pays[1].method,
+        amount2: pays[1].amount
+      },
+      payments: pays
+    };
+  }
+  return { splitPayment: null, payments: null };
+}
+
 export function addMarketPurchase(state, data, userId = 'matheus') {
   const marketName = (data.marketName || 'Supermercado').trim();
   const dateStr = data.date ? String(data.date).substring(0, 10) : getLocalDateString();
@@ -336,6 +373,7 @@ export function addMarketPurchase(state, data, userId = 'matheus') {
   const total = parseCurrency(data.total);
   const paymentMethod = (data.paymentMethod || 'va').toLowerCase();
   const nfeKey = (data.nfeKey || '').trim();
+  const { splitPayment, payments } = extractSplitPayment(data, paymentMethod);
 
   // Uma NFC-e só pode existir uma vez no estado: reescanear a mesma nota
   // (ou tocar duas vezes em Confirmar) duplicava a compra e o valor entrava
@@ -348,6 +386,8 @@ export function addMarketPurchase(state, data, userId = 'matheus') {
       existing.monthKey = monthKey;
       existing.total = total;
       existing.paymentMethod = paymentMethod;
+      existing.splitPayment = splitPayment;
+      existing.payments = payments;
       if (Array.isArray(data.items) && data.items.length > 0) existing.items = data.items;
       if (Array.isArray(data.photos) && data.photos.length > 0) existing.photos = data.photos;
       if (data.notes) existing.notes = data.notes.trim();
@@ -364,6 +404,8 @@ export function addMarketPurchase(state, data, userId = 'matheus') {
     monthKey,
     total,
     paymentMethod,
+    splitPayment,
+    payments,
     items: Array.isArray(data.items) ? data.items : [],
     photos: Array.isArray(data.photos) ? data.photos : [],
     nfeKey,
@@ -404,6 +446,11 @@ export function updateMarketPurchase(state, id, data) {
   }
   if (data.total !== undefined) p.total = parseCurrency(data.total);
   if (data.paymentMethod !== undefined) p.paymentMethod = String(data.paymentMethod).toLowerCase();
+  if (data.splitPayment !== undefined || data.payments !== undefined) {
+    const { splitPayment, payments } = extractSplitPayment(data, p.paymentMethod || 'va');
+    p.splitPayment = splitPayment;
+    p.payments = payments;
+  }
   if (data.notes !== undefined) p.notes = data.notes.trim();
   p.updatedAt = new Date().toISOString();
   return p;
@@ -531,32 +578,55 @@ export function getMarketAnalytics(state, periodOrCycle = null, targetCycleKey =
     outro: 0
   };
   purchases.forEach(p => {
-    const m = (p.paymentMethod || 'va').toLowerCase();
-    const val = parseCurrency(p.total);
-    if (paymentBreakdown[m] !== undefined) {
-      paymentBreakdown[m] += val;
-    } else {
-      paymentBreakdown.outro += val;
-    }
+    const splits = getPurchasePayments(p);
+    splits.forEach(s => {
+      const m = (s.method || 'va').toLowerCase();
+      const val = parseCurrency(s.amount);
+      if (paymentBreakdown[m] !== undefined) {
+        paymentBreakdown[m] += val;
+      } else {
+        paymentBreakdown.outro += val;
+      }
+    });
   });
   Object.keys(paymentBreakdown).forEach(k => {
     paymentBreakdown[k] = Math.round(paymentBreakdown[k] * 100) / 100;
   });
 
-  // Separação específica VA e VR com cálculo de ticket médio
-  const vaPurchases = purchases.filter(p => (p.paymentMethod || 'va').toLowerCase() === 'va');
-  const vaTotal = Math.round(vaPurchases.reduce((sum, p) => sum + parseCurrency(p.total), 0) * 100) / 100;
-  const vaCount = vaPurchases.length;
+  // Separação específica VA e VR com cálculo de ticket médio (considerando splits)
+  let vaTotal = 0, vaCount = 0;
+  let vrTotal = 0, vrCount = 0;
+  let otherTotal = 0, otherCount = 0;
+
+  purchases.forEach(p => {
+    const splits = getPurchasePayments(p);
+    let pVa = 0, pVr = 0, pOther = 0;
+    splits.forEach(s => {
+      const m = (s.method || 'va').toLowerCase();
+      const val = parseCurrency(s.amount);
+      if (m === 'va') pVa += val;
+      else if (m === 'vr') pVr += val;
+      else pOther += val;
+    });
+    if (pVa > 0) {
+      vaTotal += pVa;
+      vaCount++;
+    }
+    if (pVr > 0) {
+      vrTotal += pVr;
+      vrCount++;
+    }
+    if (pOther > 0) {
+      otherTotal += pOther;
+      otherCount++;
+    }
+  });
+
+  vaTotal = Math.round(vaTotal * 100) / 100;
+  vrTotal = Math.round(vrTotal * 100) / 100;
+  otherTotal = Math.round(otherTotal * 100) / 100;
   const vaAvgTicket = vaCount > 0 ? Math.round((vaTotal / vaCount) * 100) / 100 : 0;
-
-  const vrPurchases = purchases.filter(p => (p.paymentMethod || '').toLowerCase() === 'vr');
-  const vrTotal = Math.round(vrPurchases.reduce((sum, p) => sum + parseCurrency(p.total), 0) * 100) / 100;
-  const vrCount = vrPurchases.length;
   const vrAvgTicket = vrCount > 0 ? Math.round((vrTotal / vrCount) * 100) / 100 : 0;
-
-  const otherPurchases = purchases.filter(p => !['va', 'vr'].includes((p.paymentMethod || '').toLowerCase()));
-  const otherTotal = Math.round(otherPurchases.reduce((sum, p) => sum + parseCurrency(p.total), 0) * 100) / 100;
-  const otherCount = otherPurchases.length;
   const otherAvgTicket = otherCount > 0 ? Math.round((otherTotal / otherCount) * 100) / 100 : 0;
 
   const foodBenefitsTotal = Math.round((vaTotal + vrTotal) * 100) / 100;
@@ -564,9 +634,17 @@ export function getMarketAnalytics(state, periodOrCycle = null, targetCycleKey =
   // Detalhamento estatístico por método de pagamento (ticket médio e contagem)
   const paymentMethodStats = {};
   Object.keys(paymentBreakdown).forEach(mId => {
-    const pList = purchases.filter(p => (p.paymentMethod || 'va').toLowerCase() === mId);
-    const mTotal = Math.round(pList.reduce((sum, p) => sum + parseCurrency(p.total), 0) * 100) / 100;
-    const mCount = pList.length;
+    let mTotal = 0;
+    let mCount = 0;
+    purchases.forEach(p => {
+      const splits = getPurchasePayments(p);
+      const matchSplits = splits.filter(s => (s.method || 'va').toLowerCase() === mId);
+      if (matchSplits.length > 0) {
+        mCount++;
+        mTotal += matchSplits.reduce((sum, s) => sum + parseCurrency(s.amount), 0);
+      }
+    });
+    mTotal = Math.round(mTotal * 100) / 100;
     const mAvg = mCount > 0 ? Math.round((mTotal / mCount) * 100) / 100 : 0;
     paymentMethodStats[mId] = {
       total: mTotal,

@@ -1095,6 +1095,195 @@ function initHeaderControls() {
 // -------------------------------------------------------------
 
   // -----------------------------------------------------------
+  // CONTROLLER REUTILIZÁVEL: DIVISÃO DE PAGAMENTO (SPLIT PAYMENT)
+  // Permite pagar uma nota com 2 formas (ex: R$ 80 VA + R$ 20 Crédito)
+  // -----------------------------------------------------------
+  function setupSplitPaymentController({
+    toggleEl,
+    singleContainerEl,
+    splitContainerEl,
+    getTotalFn,
+    method1El,
+    amount1El,
+    method2El,
+    amount2El,
+    statusEl
+  }) {
+    if (!toggleEl || !splitContainerEl) return null;
+
+    function formatAmount(val) {
+      return formatCurrency(Math.round(val * 100) / 100);
+    }
+
+    function updateStatusAndAutoCalculate(fromInput) {
+      const total = getTotalFn ? getTotalFn() : 0;
+      const a1Raw = amount1El ? amount1El.value.trim() : '';
+      const a2Raw = amount2El ? amount2El.value.trim() : '';
+      let a1 = parseCurrency(a1Raw || 0);
+      let a2 = parseCurrency(a2Raw || 0);
+
+      if (fromInput === '1' && total > 0) {
+        if (a1Raw !== '' && a1 <= total) {
+          a2 = Math.max(0, Math.round((total - a1) * 100) / 100);
+          if (amount2El) amount2El.value = a2 > 0 ? formatAmount(a2) : '';
+        }
+      } else if (fromInput === '2' && total > 0) {
+        if (a2Raw !== '' && a2 <= total) {
+          a1 = Math.max(0, Math.round((total - a2) * 100) / 100);
+          if (amount1El) amount1El.value = a1 > 0 ? formatAmount(a1) : '';
+        }
+      }
+
+      if (!statusEl) return;
+
+      if (total <= 0) {
+        statusEl.innerHTML = '<span style="color: var(--text-muted);">Defina o valor total da compra primeiro.</span>';
+        return;
+      }
+
+      const sum = Math.round((a1 + a2) * 100) / 100;
+      const diff = Math.round((total - sum) * 100) / 100;
+
+      if (a1 <= 0 && a2 <= 0) {
+        statusEl.innerHTML = `<span style="color: var(--text-muted);">Digite o valor da 1ª forma para calcular o restante automaticamente (Total: ${formatCurrencyWithSymbol(total)}).</span>`;
+      } else if (Math.abs(diff) < 0.01 && a1 > 0 && a2 > 0) {
+        const m1Label = (method1El?.value || 'Forma 1').toUpperCase();
+        const m2Label = (method2El?.value || 'Forma 2').toUpperCase();
+        statusEl.innerHTML = `<span style="color: #15803d; font-weight: 700;">✅ Total distribuído: ${m1Label} ${formatCurrencyWithSymbol(a1)} + ${m2Label} ${formatCurrencyWithSymbol(a2)} = ${formatCurrencyWithSymbol(total)}</span>`;
+      } else if (diff > 0) {
+        statusEl.innerHTML = `<span style="color: #b45309; font-weight: 600;">⚠️ Falta distribuir: ${formatCurrencyWithSymbol(diff)} do total (${formatCurrencyWithSymbol(total)})</span>`;
+      } else {
+        statusEl.innerHTML = `<span style="color: #b91c1c; font-weight: 600;">⚠️ Soma ultrapassa o total em ${formatCurrencyWithSymbol(Math.abs(diff))}</span>`;
+      }
+    }
+
+    toggleEl.addEventListener('change', () => {
+      const isSplit = toggleEl.checked;
+      splitContainerEl.style.display = isSplit ? 'block' : 'none';
+      if (singleContainerEl) singleContainerEl.style.display = isSplit ? 'none' : 'block';
+      if (isSplit) {
+        const total = getTotalFn ? getTotalFn() : 0;
+        if (total > 0 && (!amount1El?.value || parseCurrency(amount1El.value) <= 0)) {
+          setTimeout(() => { if (amount1El) amount1El.focus(); }, 100);
+        }
+        updateStatusAndAutoCalculate('1');
+      }
+    });
+
+    if (amount1El) {
+      amount1El.addEventListener('input', () => updateStatusAndAutoCalculate('1'));
+      amount1El.addEventListener('change', () => {
+        const v = parseCurrency(amount1El.value);
+        if (v > 0) amount1El.value = formatAmount(v);
+        updateStatusAndAutoCalculate('1');
+      });
+    }
+
+    if (amount2El) {
+      amount2El.addEventListener('input', () => updateStatusAndAutoCalculate('2'));
+      amount2El.addEventListener('change', () => {
+        const v = parseCurrency(amount2El.value);
+        if (v > 0) amount2El.value = formatAmount(v);
+        updateStatusAndAutoCalculate('2');
+      });
+    }
+
+    if (method1El) {
+      method1El.addEventListener('change', () => {
+        if (method2El && method2El.value === method1El.value) {
+          const alt = ['credito', 'va', 'vr', 'pix', 'debito', 'dinheiro'].find(m => m !== method1El.value);
+          if (alt) method2El.value = alt;
+        }
+        updateStatusAndAutoCalculate();
+      });
+    }
+
+    if (method2El) {
+      method2El.addEventListener('change', () => {
+        if (method1El && method1El.value === method2El.value) {
+          const alt = ['va', 'credito', 'vr', 'pix', 'debito', 'dinheiro'].find(m => m !== method2El.value);
+          if (alt) method1El.value = alt;
+        }
+        updateStatusAndAutoCalculate();
+      });
+    }
+
+    function reset() {
+      toggleEl.checked = false;
+      splitContainerEl.style.display = 'none';
+      if (singleContainerEl) singleContainerEl.style.display = '';
+      if (amount1El) amount1El.value = '';
+      if (amount2El) amount2El.value = '';
+      if (method1El) method1El.value = 'va';
+      if (method2El) method2El.value = 'credito';
+      if (statusEl) statusEl.textContent = 'Digite o valor da 1ª forma para calcular o restante automaticamente.';
+    }
+
+    function setValues(splitPayment, total) {
+      if (splitPayment && splitPayment.enabled) {
+        toggleEl.checked = true;
+        splitContainerEl.style.display = 'block';
+        if (singleContainerEl) singleContainerEl.style.display = 'none';
+        if (method1El) method1El.value = splitPayment.method1 || 'va';
+        if (amount1El) amount1El.value = splitPayment.amount1 ? formatAmount(splitPayment.amount1) : '';
+        if (method2El) method2El.value = splitPayment.method2 || 'credito';
+        if (amount2El) amount2El.value = splitPayment.amount2 ? formatAmount(splitPayment.amount2) : '';
+        updateStatusAndAutoCalculate();
+      } else {
+        reset();
+      }
+    }
+
+    function getSplitData(total) {
+      if (!toggleEl.checked) {
+        return { enabled: false };
+      }
+      const tot = total !== undefined ? total : (getTotalFn ? getTotalFn() : 0);
+      const m1 = (method1El?.value || 'va').toLowerCase();
+      const m2 = (method2El?.value || 'credito').toLowerCase();
+      const a1 = parseCurrency(amount1El?.value || 0);
+      const a2 = parseCurrency(amount2El?.value || 0);
+
+      if (a1 <= 0 || a2 <= 0) {
+        return { error: 'Preencha os valores para as duas formas de pagamento.' };
+      }
+      const sum = Math.round((a1 + a2) * 100) / 100;
+      if (Math.abs(sum - tot) > 0.05) {
+        return { error: `A soma das duas formas (${formatCurrencyWithSymbol(sum)}) não confere com o total (${formatCurrencyWithSymbol(tot)}).` };
+      }
+      const adjustedA2 = Math.round((tot - a1) * 100) / 100;
+
+      return {
+        enabled: true,
+        splitPayment: {
+          enabled: true,
+          method1: m1,
+          amount1: a1,
+          method2: m2,
+          amount2: adjustedA2
+        },
+        payments: [
+          { method: m1, amount: a1 },
+          { method: m2, amount: adjustedA2 }
+        ],
+        primaryMethod: m1
+      };
+    }
+
+    return {
+      reset,
+      setValues,
+      getSplitData,
+      isSplitActive: () => toggleEl.checked,
+      updateOnTotalChange: () => {
+        if (toggleEl.checked) {
+          updateStatusAndAutoCalculate('1');
+        }
+      }
+    };
+  }
+
+  // -----------------------------------------------------------
   // LANÇAR COMPRA DE MERCADO MANUALMENTE (SEM NOTA)
   // -----------------------------------------------------------
   const modalManualPurchase = document.getElementById('modal-add-manual-purchase');
@@ -1104,6 +1293,18 @@ function initHeaderControls() {
   const manualCameraInput = document.getElementById('manual-purchase-camera');
   const manualGalleryInput = document.getElementById('manual-purchase-gallery');
   const manualPhotosPreview = document.getElementById('manual-purchase-photos-preview');
+
+  const manualSplitCtrl = setupSplitPaymentController({
+    toggleEl: document.getElementById('manual-purchase-split-toggle'),
+    singleContainerEl: document.getElementById('manual-purchase-single-pay-container'),
+    splitContainerEl: document.getElementById('manual-purchase-split-container'),
+    getTotalFn: () => parseCurrency(document.getElementById('manual-purchase-total')?.value || 0),
+    method1El: document.getElementById('manual-purchase-split-method-1'),
+    amount1El: document.getElementById('manual-purchase-split-amount-1'),
+    method2El: document.getElementById('manual-purchase-split-method-2'),
+    amount2El: document.getElementById('manual-purchase-split-amount-2'),
+    statusEl: document.getElementById('manual-purchase-split-status')
+  });
 
   function renderManualPhotosPreview() {
     if (!manualPhotosPreview) return;
@@ -1204,6 +1405,15 @@ function initHeaderControls() {
     if (sum > 0) {
       totalInput.value = formatCurrency(Math.round(sum * 100) / 100);
     }
+    if (manualSplitCtrl) {
+      manualSplitCtrl.updateOnTotalChange();
+    }
+  }
+
+  const manualTotalInput = document.getElementById('manual-purchase-total');
+  if (manualTotalInput) {
+    manualTotalInput.addEventListener('input', () => manualSplitCtrl?.updateOnTotalChange());
+    manualTotalInput.addEventListener('change', () => manualSplitCtrl?.updateOnTotalChange());
   }
 
   if (btnAddManualItem) {
@@ -1218,6 +1428,7 @@ function initHeaderControls() {
       if (manualPhotosPreview) manualPhotosPreview.innerHTML = '';
       if (manualItemsContainer) manualItemsContainer.innerHTML = '';
       if (formManualPurchase) formManualPurchase.reset();
+      if (manualSplitCtrl) manualSplitCtrl.reset();
 
       const dateInput = document.getElementById('manual-purchase-date');
       if (dateInput) {
@@ -1323,6 +1534,12 @@ function initHeaderControls() {
         return;
       }
 
+      const splitResult = manualSplitCtrl ? manualSplitCtrl.getSplitData(total) : { enabled: false };
+      if (splitResult.error) {
+        showToast(splitResult.error, 'warning', 4000);
+        return;
+      }
+
       // Extrai itens adicionados
       const items = [];
       if (manualItemsContainer) {
@@ -1351,7 +1568,9 @@ function initHeaderControls() {
         marketName,
         date,
         total,
-        paymentMethod,
+        paymentMethod: splitResult.enabled ? splitResult.primaryMethod : paymentMethod,
+        splitPayment: splitResult.enabled ? splitResult.splitPayment : null,
+        payments: splitResult.enabled ? splitResult.payments : null,
         notes: notes || (items.length > 0 ? `${items.length} itens registrados manualmente` : 'Lançamento manual'),
         items,
         photos: [...currentManualPurchasePhotos]
@@ -3661,6 +3880,9 @@ function initComprasModule() {
           if (paySelect) {
             paySelect.value = p.paymentMethod || 'va';
           }
+          if (editSplitCtrl) {
+            editSplitCtrl.setValues(p.splitPayment, p.total);
+          }
           openModal('modal-edit-purchase');
         }
         return;
@@ -3684,6 +3906,24 @@ function initComprasModule() {
 
   // Formulário Editar Registro de Compra / Nota Fiscal
   const formEditPurchase = document.getElementById('form-edit-purchase');
+  const editSplitCtrl = setupSplitPaymentController({
+    toggleEl: document.getElementById('purchase-edit-split-toggle'),
+    singleContainerEl: document.getElementById('purchase-edit-single-pay-container'),
+    splitContainerEl: document.getElementById('purchase-edit-split-container'),
+    getTotalFn: () => parseCurrency(document.getElementById('purchase-edit-total')?.value || 0),
+    method1El: document.getElementById('purchase-edit-split-method-1'),
+    amount1El: document.getElementById('purchase-edit-split-amount-1'),
+    method2El: document.getElementById('purchase-edit-split-method-2'),
+    amount2El: document.getElementById('purchase-edit-split-amount-2'),
+    statusEl: document.getElementById('purchase-edit-split-status')
+  });
+
+  const editTotalInput = document.getElementById('purchase-edit-total');
+  if (editTotalInput) {
+    editTotalInput.addEventListener('input', () => editSplitCtrl?.updateOnTotalChange());
+    editTotalInput.addEventListener('change', () => editSplitCtrl?.updateOnTotalChange());
+  }
+
   if (formEditPurchase) {
     formEditPurchase.addEventListener('submit', (e) => {
       e.preventDefault();
@@ -3697,12 +3937,21 @@ function initComprasModule() {
 
         if (!id || !marketName) return;
 
+        const numTotal = parseCurrency(total);
+        const splitResult = editSplitCtrl ? editSplitCtrl.getSplitData(numTotal) : { enabled: false };
+        if (splitResult.error) {
+          showToast(splitResult.error, 'warning', 4000);
+          return;
+        }
+
         updateMarketPurchase(state, id, {
           marketName,
           date,
-          total,
+          total: numTotal,
           notes,
-          paymentMethod
+          paymentMethod: splitResult.enabled ? splitResult.primaryMethod : paymentMethod,
+          splitPayment: splitResult.enabled ? splitResult.splitPayment : null,
+          payments: splitResult.enabled ? splitResult.payments : null
         });
 
         saveState(state);
@@ -4628,6 +4877,26 @@ function initQrCodeScanner() {
   let scanInterval = null;
   let currentFacingMode = 'environment';
   let pendingPurchase = null;
+
+  const qrSplitCtrl = setupSplitPaymentController({
+    toggleEl: document.getElementById('qr-split-toggle'),
+    singleContainerEl: document.getElementById('qr-single-pay-container'),
+    splitContainerEl: document.getElementById('qr-split-container'),
+    getTotalFn: () => {
+      if (resTotalInput && resTotalInput.style.display !== 'none' && resTotalInput.value) {
+        return parseCurrency(resTotalInput.value);
+      }
+      if (pendingPurchase && pendingPurchase.total !== undefined && pendingPurchase.total !== null && pendingPurchase.total !== '') {
+        return parseCurrency(pendingPurchase.total);
+      }
+      return parseCurrency(resTotal?.textContent || 0);
+    },
+    method1El: document.getElementById('qr-split-method-1'),
+    amount1El: document.getElementById('qr-split-amount-1'),
+    method2El: document.getElementById('qr-split-method-2'),
+    amount2El: document.getElementById('qr-split-amount-2'),
+    statusEl: document.getElementById('qr-split-status')
+  });
   // Evita duas chamadas concorrentes de getUserMedia (o botão do QR tinha dois
   // listeners e abria a câmera duas vezes, deixando o preview travado).
   let cameraStartToken = 0;
@@ -5125,6 +5394,14 @@ function initQrCodeScanner() {
       resPayment.value = pendingPurchase.paymentMethod;
     }
 
+    if (qrSplitCtrl) {
+      if (pendingPurchase.splitPayment && pendingPurchase.splitPayment.enabled) {
+        qrSplitCtrl.setValues(pendingPurchase.splitPayment, totalNum);
+      } else {
+        qrSplitCtrl.updateOnTotalChange();
+      }
+    }
+
     const items = Array.isArray(pendingPurchase.items) ? pendingPurchase.items : [];
     if (resBadgeItems) {
       resBadgeItems.textContent = `${items.length} ${items.length === 1 ? 'item' : 'itens'}`;
@@ -5379,6 +5656,7 @@ function initQrCodeScanner() {
     openModal('modal-qr-scanner');
     if (previewBox) previewBox.style.display = 'none';
     pendingPurchase = null;
+    if (qrSplitCtrl) qrSplitCtrl.reset();
     switchScannerTab('cam');
 
     // Tenta verificar se há link de NFC-e na área de transferência ao abrir (com permissão)
@@ -5607,6 +5885,9 @@ function initQrCodeScanner() {
           }
         }
       }
+      if (qrSplitCtrl) {
+        qrSplitCtrl.updateOnTotalChange();
+      }
     });
   }
 
@@ -5715,11 +5996,19 @@ function initQrCodeScanner() {
         return;
       }
 
+      const splitResult = qrSplitCtrl ? qrSplitCtrl.getSplitData(finalTotal) : { enabled: false };
+      if (splitResult.error) {
+        showToast(splitResult.error, 'warning', 4000);
+        return;
+      }
+
       const purchaseData = {
         marketName: pendingPurchase.marketName || 'Supermercado',
         date: pendingPurchase.date || getLocalDateString(),
         total: finalTotal,
-        paymentMethod: pendingPurchase.paymentMethod || 'va',
+        paymentMethod: splitResult.enabled ? splitResult.primaryMethod : (pendingPurchase.paymentMethod || 'va'),
+        splitPayment: splitResult.enabled ? splitResult.splitPayment : null,
+        payments: splitResult.enabled ? splitResult.payments : null,
         nfeKey: pendingPurchase.nfeKey || pendingPurchase.accessKey || '',
         nfeUrl: pendingPurchase.rawUrl || '',
         items: detailedItems,
@@ -6026,6 +6315,7 @@ function initGlobalEditDelegation() {
         if (totalEl) totalEl.value = tot ? formatCurrency(tot) : '';
         if (notesEl) notesEl.value = p.notes || '';
         if (payEl) payEl.value = p.paymentMethod || 'va';
+        if (editSplitCtrl) editSplitCtrl.setValues(p.splitPayment, p.total);
 
         openModal('modal-edit-purchase');
       }

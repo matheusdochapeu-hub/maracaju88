@@ -253,6 +253,8 @@ export async function backupToSheets(state, overrideUrl = null, overrideToken = 
       monthKey: r.monthKey,
       total: r.total,
       paymentMethod: r.paymentMethod || 'va',
+      splitPayment: r.splitPayment || undefined,
+      payments: Array.isArray(r.payments) ? r.payments : undefined,
       nfeKey: r.nfeKey || r.accessKey || undefined,
       notes: r.notes || '',
       items: Array.isArray(r.items) ? r.items.map(it => ({
@@ -668,6 +670,8 @@ export function applyCloudBackup(currentState, cloudData) {
               ...primary,
               items: mergedItems,
               paymentMethod: primary.paymentMethod || secondary.paymentMethod || 'va',
+              splitPayment: primary.splitPayment || secondary.splitPayment || undefined,
+              payments: primary.payments || secondary.payments || undefined,
               total: (primary.total !== undefined && primary.total !== null) ? primary.total : secondary.total,
               notes: primary.notes !== undefined ? primary.notes : (secondary.notes || ''),
               date: primary.date || secondary.date

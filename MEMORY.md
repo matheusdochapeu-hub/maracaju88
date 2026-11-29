@@ -4,6 +4,38 @@ Este arquivo consolida a memória técnica, auditorias de código, regras arquit
 
 ---
 
+## [2026-11-29 13:00] - Divisão de Pagamento em Duas Formas na Nota/Compra (VA + Cartão/Pix) nos Lançamentos e Edição (v2.10.13)
+
+### 🎯 Demanda do Usuário
+- Na aba **Gastos e Notas**, ao lançar ou editar uma compra ou nota fiscal, permitir dividir o valor da nota entre duas formas de pagamento (ex: em uma nota de R$ 100,00, usar R$ 80,00 no Vale Alimentação (VA) e R$ 20,00 no Cartão de Crédito ou vice-versa).
+
+### 🛠️ Implementação Arquitetural
+1. **Modelagem de Dados e Retrocompatibilidade (`js/shopping.js`, `js/benefits.js`)**:
+   - Cada compra pode conter o objeto `splitPayment: { enabled: true, method1, amount1, method2, amount2 }` e a lista atômica `payments: [{ method, amount }, { method, amount }]`.
+   - O campo legado `paymentMethod` é mantido como o método primário (`method1`) para garantir 100% de compatibilidade retroativa com código existente e relatórios legados.
+   - Criada a função exportada `getPurchasePayments(purchase)`, que decompõe qualquer compra (com ou sem divisão) em array uniforme de pagamentos `[{ method, amount }]`.
+2. **Cálculo Preciso nos Benefícios e Estatísticas (`js/benefits.js`, `js/shopping.js`)**:
+   - Em `getMonthlyBenefitDetails`: o consumo de VA/VR agora itera sobre `getPurchasePayments(purchase)`. Logo, se uma nota de R$ 100 tiver R$ 80 no VA e R$ 20 no Crédito, **apenas R$ 80,00 são deduzidos do saldo do VA**, mantendo o saldo do benefício perfeitamente exato.
+   - Em `getMarketAnalytics`: `vaTotal`, `vrTotal`, `otherTotal` e `paymentMethodStats` somam as frações exatas de cada método.
+3. **Interface dos Modais e Automação de Cálculo (`index.html`, `js/app.js`)**:
+   - Implementado o toggle *"Dividir em 2 formas (Ex: VA + Cartão)"* com containers dedicados nos 3 modais de registro e edição de compras:
+     - **Lançamento Manual de Compra** (`#modal-add-manual-purchase`)
+     - **Edição de Compra/Nota** (`#modal-edit-purchase`)
+     - **Leitor e Revisão de NFC-e QR Code / OCR** (`#modal-qr-scanner`)
+   - `setupSplitPaymentController`: controlador dinâmico reutilizável que calcula automaticamente a 2ª forma quando o usuário digita a 1ª (ou vice-versa), ajusta métodos para não repetir a mesma forma, valida soma idêntica ao total e exibe status em tempo real com alertas visuais.
+4. **Exibição Visual com Badges Duplos (`js/ui.js`)**:
+   - Criada a função `renderPurchasePaymentBadges(purchase, compact)` que renderiza badges distintos com cores temáticas e valores formatados para cada forma (ex: `[🥗 VA R$ 80,00] + [💳 CREDITO R$ 20,00]`).
+   - Aplicado nos cards da aba **Gastos e Notas**, nos mini-recibos da aba **Benefícios** e no detalhamento histórico.
+5. **Persistência e Sincronização na Nuvem (`js/sheets.js`)**:
+   - `backupToSheets` e `applyCloudBackup` preservam `splitPayment` e `payments` tanto na compactação de emergência quanto na mesclagem entre dispositivos.
+6. **Testes Automatizados (`test/split-payments.test.js`)**:
+   - 7 novos testes unitários e de integração cobrindo decomposição atômica, persistência, desconto de benefícios, métricas analíticas, badges visuais, sincronização em nuvem e integridade dos modais (total da suíte: **232 testes passando com 0 falhas**).
+
+### 📦 Versão
+- **v2.10.13** atualizada em `package.json`, `js/config.js` e `sw.js` (`maracaju-v2.10.13`).
+
+---
+
 ## [2026-11-27 12:15] - Redesign Completo da Aba Marmitas: Divisão de Carnes, Planejador de Produção (Potes), Edição Rápida nos Cards e Hortifrúti Real do Casal (v2.10.8)
 
 ### 🎯 Demandas do Usuário

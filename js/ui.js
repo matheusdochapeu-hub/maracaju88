@@ -26,6 +26,7 @@ import {
   getBenefitCycleStatus,
   getBenefitCycleKey,
   getPaymentMethodInfo,
+  getPurchasePayments,
   PAYMENT_METHODS
 } from './benefits.js';
 import {
@@ -166,6 +167,38 @@ export function formatDescriptionWithLinks(text) {
     }
     return `<a href="${href}" target="_blank" rel="noopener noreferrer" style="color: var(--brand-forest); text-decoration: underline; font-weight: 600; word-break: break-all;" title="${href}">🔗 ${label} ↗</a>`;
   });
+}
+
+// -------------------------------------------------------------
+// RENDERIZADOR DE BADGES DE FORMA DE PAGAMENTO (ÚNICA OU SPLIT)
+// -------------------------------------------------------------
+export function renderPurchasePaymentBadges(p, compact = false) {
+  const payments = getPurchasePayments(p);
+  if (payments.length > 1) {
+    const pad = compact ? '0.08rem 0.35rem' : '0.15rem 0.45rem';
+    const fSize = compact ? '0.62rem' : '0.68rem';
+    return `
+      <div style="display: inline-flex; align-items: center; gap: 0.25rem; flex-wrap: wrap;">
+        ${payments.map((pay, idx) => {
+          const pm = getPaymentMethodInfo(pay.method);
+          const amtStr = formatCurrencyWithSymbol(pay.amount);
+          return `
+            <span style="font-size: ${fSize}; font-weight: 700; padding: ${pad}; border-radius: var(--radius-full); background: ${pm.bg}; color: ${pm.color}; border: 1px solid ${pm.color}40;" title="Parte ${idx + 1}: ${amtStr}">
+              ${pm.icon} ${pm.shortLabel} ${amtStr}
+            </span>
+          `;
+        }).join('<span style="font-size: 0.62rem; color: var(--text-muted); font-weight: 800;">+</span>')}
+      </div>
+    `;
+  }
+  const pm = getPaymentMethodInfo(p.paymentMethod || 'va');
+  const pad = compact ? '0.08rem 0.35rem' : '0.15rem 0.45rem';
+  const fSize = compact ? '0.62rem' : '0.68rem';
+  return `
+    <span style="font-size: ${fSize}; font-weight: 700; padding: ${pad}; border-radius: var(--radius-full); background: ${pm.bg}; color: ${pm.color}; border: 1px solid ${pm.color}40;">
+      ${pm.icon} ${pm.shortLabel}
+    </span>
+  `;
 }
 
 // SISTEMA DE CONFETTI NATIVO (HTML5 Canvas Particle Engine)
@@ -1328,9 +1361,7 @@ export function renderComprasTab(state, activeCategory = 'todas', activeView = '
                       <span style="font-size: 0.68rem; color: var(--text-muted); font-weight: normal; margin-left: 0.25rem;">(${pDate})</span>
                     </span>
                     <div style="display: flex; align-items: center; gap: 0.4rem;">
-                      <span style="font-size: 0.65rem; font-weight: 700; padding: 0.1rem 0.35rem; border-radius: var(--radius-full); background: ${pm.bg}; color: ${pm.color};">
-                        ${pm.icon} ${pm.shortLabel}
-                      </span>
+                      ${renderPurchasePaymentBadges(p, true)}
                       <strong style="color: var(--brand-moss-dark); font-size: 0.75rem;">${formatCurrencyWithSymbol(p.total || 0)}</strong>
                     </div>
                   </div>
@@ -1854,9 +1885,7 @@ export function renderComprasTab(state, activeCategory = 'todas', activeView = '
                   <span style="font-size: 0.68rem; font-weight: 700; padding: 0.15rem 0.45rem; border-radius: var(--radius-full); ${originStyle}">
                     ${originLabel}
                   </span>
-                  <span style="font-size: 0.68rem; font-weight: 700; padding: 0.15rem 0.45rem; border-radius: var(--radius-full); background: ${pm.bg}; color: ${pm.color}; border: 1px solid ${pm.color}40;">
-                    ${pm.icon} ${pm.shortLabel}
-                  </span>
+                  ${renderPurchasePaymentBadges(p)}
                 </div>
                 <div class="market-meta" style="margin-top: 0.25rem; display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; font-size: 0.78rem; color: var(--text-muted);">
                   <span>📅 <strong>${dateFormatted}</strong></span>
@@ -1864,6 +1893,11 @@ export function renderComprasTab(state, activeCategory = 'todas', activeView = '
                   ${itemsCount > 0 ? `<span>• 📦 <strong>${itemsCount} ${itemsCount === 1 ? 'item' : 'itens'}</strong></span>` : ''}
                   ${(p.nfeKey || p.accessKey) ? `<span style="font-size: 0.7rem; color: var(--text-muted);" title="${p.nfeKey || p.accessKey}">Chave: ${(p.nfeKey || p.accessKey).slice(0, 10)}...</span>` : ''}
                 </div>
+                ${(p.splitPayment && p.splitPayment.enabled && p.splitPayment.method2 && p.splitPayment.amount2 > 0) ? `
+                  <div style="font-size: 0.72rem; color: var(--brand-forest); font-weight: 700; margin-top: 0.2rem;">
+                    ⚖️ Dividido: ${formatCurrencyWithSymbol(p.splitPayment.amount1)} no ${getPaymentMethodInfo(p.splitPayment.method1).shortLabel} + ${formatCurrencyWithSymbol(p.splitPayment.amount2)} no ${getPaymentMethodInfo(p.splitPayment.method2).shortLabel}
+                  </div>
+                ` : ''}
               </div>
               <div class="market-receipt-actions-box">
                 <div class="market-receipt-total-badge" style="font-size: 1.15rem; font-weight: 800; color: var(--brand-moss-dark);">
@@ -2671,7 +2705,7 @@ export function renderBenefitsHistoryModal(state) {
                       <div style="display: flex; justify-content: space-between; align-items: center; font-size: 0.7rem; padding: 0.15rem 0;">
                         <span>${p.marketName || 'Mercado'} <span style="color: var(--text-muted);">(${pDate})</span></span>
                         <div style="display: flex; align-items: center; gap: 0.3rem;">
-                          <span style="font-size: 0.62rem; font-weight: 700; padding: 0.05rem 0.3rem; border-radius: var(--radius-full); background: ${pm.bg}; color: ${pm.color};">${pm.icon} ${pm.shortLabel}</span>
+                          ${renderPurchasePaymentBadges(p, true)}
                           <strong>${formatCurrencyWithSymbol(p.total || 0)}</strong>
                         </div>
                       </div>

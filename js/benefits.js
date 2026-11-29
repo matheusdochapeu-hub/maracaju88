@@ -43,8 +43,34 @@ export const PAYMENT_METHODS = [
   { id: 'credito', label: 'CREDITO', shortLabel: 'CREDITO', icon: '💳', color: '#7c3aed', bg: 'rgba(124, 58, 237, 0.12)' },
   { id: 'debito', label: 'DEBITO', shortLabel: 'DEBITO', icon: '💳', color: '#0d9488', bg: 'rgba(13, 148, 136, 0.12)' },
   { id: 'dinheiro', label: 'DINHEIRO', shortLabel: 'DINHEIRO', icon: '💵', color: '#65a30d', bg: 'rgba(101, 163, 13, 0.12)' },
+  { id: 'misto', label: 'Dividido', shortLabel: 'Dividido', icon: '⚖️', color: '#0284c7', bg: 'rgba(2, 132, 199, 0.12)' },
   { id: 'outro', label: 'OUTRO', shortLabel: 'OUTRO', icon: '🏷️', color: '#64748b', bg: 'rgba(100, 116, 139, 0.12)' }
 ];
+
+export function getPurchasePayments(purchase) {
+  if (!purchase) return [];
+  const total = parseCurrency(purchase.total || 0);
+  const sp = purchase.splitPayment;
+  if (sp && sp.enabled && sp.method2 && parseCurrency(sp.amount2) > 0) {
+    const m1 = (sp.method1 || purchase.paymentMethod || 'va').toLowerCase();
+    const a1 = parseCurrency(sp.amount1);
+    const m2 = (sp.method2 || 'credito').toLowerCase();
+    const a2 = parseCurrency(sp.amount2);
+    return [
+      { method: m1, amount: a1 },
+      { method: m2, amount: a2 }
+    ];
+  }
+  if (Array.isArray(purchase.payments) && purchase.payments.length > 1) {
+    return purchase.payments.map(x => ({
+      method: (x.method || 'va').toLowerCase(),
+      amount: parseCurrency(x.amount)
+    }));
+  }
+  return [
+    { method: (purchase.paymentMethod || 'va').toLowerCase(), amount: total }
+  ];
+}
 
 export const MONTH_NAMES_PT = [
   'Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho',
@@ -471,15 +497,16 @@ export function getMonthlyBenefitDetails(state, targetMonthKey = null) {
   };
 
   purchases.forEach(p => {
-    const method = (p.paymentMethod || 'va').toLowerCase();
-    // A planilha pode devolver o total como "264,33"; Number() virava NaN e a
-    // compra era descontada como R$ 0 do saldo de VA/VR.
-    const val = parseCurrency(p.total);
-    if (paymentBreakdown[method] !== undefined) {
-      paymentBreakdown[method] += val;
-    } else {
-      paymentBreakdown.outro += val;
-    }
+    const splits = getPurchasePayments(p);
+    splits.forEach(s => {
+      const method = (s.method || 'va').toLowerCase();
+      const val = parseCurrency(s.amount);
+      if (paymentBreakdown[method] !== undefined) {
+        paymentBreakdown[method] += val;
+      } else {
+        paymentBreakdown.outro += val;
+      }
+    });
   });
 
   Object.keys(paymentBreakdown).forEach(k => {
