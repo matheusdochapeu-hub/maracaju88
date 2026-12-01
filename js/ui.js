@@ -4381,6 +4381,17 @@ export function renderMarmitasTab(state, activePerson = 'casal', period = 7, sco
   const mb = plan.meatBreakdown || resolveMeatDaysSplit(safePeriod, meatSplitOpt);
   const cb = plan.carbBreakdown || resolveCarbDaysSplit(safePeriod, carbSplitOpt);
   const bb = plan.breadBreakdown || resolveBreadPlan(safePeriod, effectiveMeals, activePerson, breadOpt);
+  const formatMeatMealTag = (meatKey) => {
+    if (!mb.splitByMeal) return `(${mb[meatKey].days}d)`;
+    const alm = mb.almoco?.[meatKey];
+    const jan = mb.jantar?.[meatKey];
+    const hasAlm = Boolean(alm && alm.cruaG > 0);
+    const hasJan = Boolean(jan && jan.cruaG > 0);
+    if (hasAlm && hasJan) return `(Alm ${alm.cruaKgStr}kg / Jan ${jan.cruaKgStr}kg)`;
+    if (hasAlm) return '(Almoço)';
+    if (hasJan) return '(Jantar)';
+    return '';
+  };
   const hortiItems = Array.isArray(plan.hortifrutiItems) ? plan.hortifrutiItems : [];
   const hortiSaladas = hortiItems.filter(i => i.section === 'saladas');
   const hortiLegumes = hortiItems.filter(i => i.section === 'legumes');
@@ -4512,7 +4523,7 @@ export function renderMarmitasTab(state, activePerson = 'casal', period = 7, sco
             </div>
             <div class="marmitas-card-subtop">
               <span class="marmitas-store-pill" style="color: #b91c1c; background: rgba(185, 28, 28, 0.08);">
-                📍 Açougue / Supermercado
+                📍 Açougue
               </span>
               <span class="marmitas-card-badge">${mb.splitByMeal ? 'Almoço ≠ Janta' : (mb.isSplitActive ? 'Dividido' : 'Crua → Cozida')}</span>
             </div>
@@ -4525,9 +4536,9 @@ export function renderMarmitasTab(state, activePerson = 'casal', period = 7, sco
               <div class="marmitas-card-breakdown">
                 ${mb.isSplitActive
                   ? [
-                      mb.bovina.cruaG > 0 ? `🥩 Bovina ${mb.bovina.cruaKgStr}kg${mb.splitByMeal ? ` (Alm:${mb.almoco.bovina.cruaKgStr}kg/Jan:${mb.jantar.bovina.cruaKgStr}kg)` : ` (${mb.bovina.days}d)`}` : '',
-                      mb.frango.cruaG > 0 ? `🍗 Frango ${mb.frango.cruaKgStr}kg${mb.splitByMeal ? ` (Alm:${mb.almoco.frango.cruaKgStr}kg/Jan:${mb.jantar.frango.cruaKgStr}kg)` : ` (${mb.frango.days}d)`}` : '',
-                      mb.suina.cruaG > 0 ? `🐷 Suína ${mb.suina.cruaKgStr}kg${mb.splitByMeal ? ` (Alm:${mb.almoco.suina.cruaKgStr}kg/Jan:${mb.jantar.suina.cruaKgStr}kg)` : ` (${mb.suina.days}d)`}` : ''
+                      mb.bovina.cruaG > 0 ? `🥩 Bovina ${mb.bovina.cruaKgStr}kg ${formatMeatMealTag('bovina')}` : '',
+                      mb.frango.cruaG > 0 ? `🍗 Frango ${mb.frango.cruaKgStr}kg ${formatMeatMealTag('frango')}` : '',
+                      mb.suina.cruaG > 0 ? `🐷 Suína ${mb.suina.cruaKgStr}kg ${formatMeatMealTag('suina')}` : ''
                     ].filter(Boolean).join(' • ')
                   : `🥩 Bovina ${((plan.totaisProntos.carneProntaG * (COOKING_FACTORS.carneVermelhaCruaMult || 1.6667)) / 1000).toFixed(2)}kg • 🐷 Suína ${((plan.totaisProntos.carneProntaG * (COOKING_FACTORS.carneSuinaCruaMult || 1.4706)) / 1000).toFixed(2)}kg • 🍗 Frango ${((plan.totaisProntos.carneProntaG * (COOKING_FACTORS.frangoCruaMult || 1.3889)) / 1000).toFixed(2)}kg`}
               </div>
@@ -4637,7 +4648,7 @@ export function renderMarmitasTab(state, activePerson = 'casal', period = 7, sco
                 </div>
                 <div class="marmitas-card-subtop">
                   <span class="marmitas-store-pill" style="color: #0f766e; background: rgba(13, 148, 136, 0.08);">
-                    📍 Supermercado / Farmácia
+                    📍 Mercado / Farmácia
                   </span>
                   <span class="marmitas-card-badge">Lanches & Frios</span>
                 </div>
@@ -4645,7 +4656,7 @@ export function renderMarmitasTab(state, activePerson = 'casal', period = 7, sco
                   <span>${plan.totaisProntos.yopro} YoPROs • ${plan.totaisProntos.wheyG}g Whey</span>
                 </div>
                 <div class="marmitas-card-meta">
-                  <div>Leite em pó (+${plan.totaisProntos.leiteEmPoG}g).</div>
+                  <div>Inclui leite em pó (${plan.totaisProntos.leiteEmPoG}g).</div>
                   <div class="marmitas-card-breakdown">
                     🧀 Queijo ${plan.totaisProntos.queijoG}g • 🥄 Requeijão ${plan.totaisProntos.requeijaoG}g
                   </div>

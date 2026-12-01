@@ -3000,16 +3000,29 @@ input.form-control.marmitas-num-input::-webkit-inner-spin-button,
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 0.5rem;
+  gap: 0.45rem;
   min-width: 0;
+  min-height: 24px;
 }
 
 .marmitas-card-subtop {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 0.4rem;
-  flex-wrap: wrap;
+  gap: 0.35rem;
+  flex-wrap: nowrap;
+  min-height: 24px;
+  min-width: 0;
+}
+
+.marmitas-card-subtop .marmitas-store-pill {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.marmitas-card-subtop .marmitas-card-badge {
+  flex-shrink: 0;
 }
 
 .marmitas-card-title {
@@ -3020,6 +3033,9 @@ input.form-control.marmitas-num-input::-webkit-inner-spin-button,
   align-items: center;
   gap: 0.35rem;
   min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
   color: var(--card-accent-color, var(--text-primary));
 }
 
@@ -3088,12 +3104,16 @@ input.form-control.marmitas-num-input::-webkit-inner-spin-button,
 
 .marmitas-card-breakdown {
   margin-top: auto;
-  padding-top: 0.4rem;
+  padding-top: 0.45rem;
   border-top: 1px dashed var(--border-subtle);
   font-size: 0.72rem;
   font-weight: 600;
   color: var(--text-muted);
-  line-height: 1.35;
+  line-height: 1.38;
+  min-height: 2.15rem;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
 }
 
 /* 5. Painéis de Personalização (1. Carnes | 2. Carboidrato | 3. Pães | 4. Hortifrúti) */

@@ -105,4 +105,6 @@ test('UX Marmitas: cards de stepper (Carnes/Carboidratos/Pães) empilham texto e
   assert.match(componentsCss, /\.marmitas-stepper-list\s*\{[\s\S]{0,200}margin-top:\s*auto/);
   assert.match(componentsCss, /\.marmitas-stepper-card\s*\{[\s\S]{0,220}flex-direction:\s*column/);
   assert.match(componentsCss, /\.marmitas-stepper-controls\s*\{[\s\S]{0,200}width:\s*100%/);
+  assert.match(componentsCss, /\.marmitas-card-subtop\s*\{[\s\S]{0,180}flex-wrap:\s*nowrap/);
+  assert.match(uiJs, /formatMeatMealTag/);
 });
