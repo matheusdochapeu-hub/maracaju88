@@ -99,3 +99,10 @@ test('UX Marmitas: --bg-surface, .btn-xs global, caixas de texto compactas e gra
   assert.match(uiJs, /class="form-control marmitas-days-input"/);
   assert.match(uiJs, /class="form-control marmitas-num-input"/);
 });
+
+test('UX Marmitas: cards de stepper (Carnes/Carboidratos/Pães) empilham texto e botões para evitar sobreposição', () => {
+  assert.match(componentsCss, /\.marmitas-stepper-list\s*\{[\s\S]{0,180}repeat\(auto-fit,\s*minmax\(128px,\s*1fr\)\)/);
+  assert.match(componentsCss, /\.marmitas-stepper-list\s*\{[\s\S]{0,200}margin-top:\s*auto/);
+  assert.match(componentsCss, /\.marmitas-stepper-card\s*\{[\s\S]{0,220}flex-direction:\s*column/);
+  assert.match(componentsCss, /\.marmitas-stepper-controls\s*\{[\s\S]{0,200}width:\s*100%/);
+});

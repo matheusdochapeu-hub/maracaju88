@@ -4882,7 +4882,7 @@ export function renderMarmitasTab(state, activePerson = 'casal', period = 7, sco
                   <label for="input-marmitas-custom-bread" class="marmitas-stepper-name" style="color: var(--text-primary); margin: 0; cursor: pointer;">🔢 Total Livre</label>
                   <div class="marmitas-stepper-sub">Digitar total</div>
                 </div>
-                <div class="marmitas-stepper-controls">
+                <div class="marmitas-stepper-controls" style="justify-content: center; gap: 0.35rem;">
                   <input type="number" id="input-marmitas-custom-bread" class="form-control marmitas-num-input" min="0" max="500" value="${bb.totalPaes}" aria-label="Digitar quantidade total de pães" />
                   <span class="marmitas-inline-unit">un</span>
                 </div>
