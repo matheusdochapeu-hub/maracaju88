@@ -395,6 +395,8 @@ export function getInitialState() {
       dias: {},
       ds: {},
       subtab: "hoje",
+      presentesScarlet: [],
+      presentesDeletedIds: {},
       updatedAt: new Date().toISOString()
     },
     categories: JSON.parse(JSON.stringify(DEFAULT_CATEGORIES)),

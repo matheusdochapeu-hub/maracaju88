@@ -3733,3 +3733,309 @@ input.form-control.marmitas-num-input::-webkit-inner-spin-button,
   padding-top: 0.5rem;
   border-top: 1px solid var(--border-subtle);
 }
+
+/* ============================================================
+   MEU ESPAÇO: SUB-ABA PRESENTES PARA A SCARLET
+   ============================================================ */
+.rm-gifts-hero {
+  background: linear-gradient(135deg, rgba(157, 23, 77, 0.06), rgba(46, 89, 51, 0.07));
+  border: 1px solid rgba(157, 23, 77, 0.22);
+  margin-bottom: 0.85rem;
+}
+
+.rm-gifts-hero-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.rm-gifts-private-pill {
+  font-size: 0.68rem;
+  font-weight: 800;
+  padding: 0.16rem 0.55rem;
+  border-radius: var(--radius-full);
+  background: rgba(157, 23, 77, 0.11);
+  color: #9d174d;
+  border: 1px solid rgba(157, 23, 77, 0.22);
+  white-space: nowrap;
+}
+
+.rm-gifts-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.6rem;
+  margin-top: 0.8rem;
+}
+
+@media (max-width: 580px) {
+  .rm-gifts-kpi-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.rm-gifts-kpi-box {
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  padding: 0.6rem 0.75rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+}
+
+.rm-gifts-kpi-label {
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: var(--text-muted);
+}
+
+.rm-gifts-kpi-val {
+  font-size: 1rem;
+  font-weight: 800;
+  color: var(--text-primary);
+}
+
+.rm-gifts-kpi-sub {
+  font-size: 0.72rem;
+  color: var(--text-secondary);
+}
+
+.rm-gifts-form {
+  margin-bottom: 0.85rem;
+  border: 1.5px solid rgba(46, 89, 51, 0.28);
+}
+
+.rm-gifts-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+@media (max-width: 600px) {
+  .rm-gifts-form-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.rm-gifts-photo-row {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.rm-gifts-photo-preview-box {
+  margin-top: 0.6rem;
+  width: 100%;
+  max-width: 240px;
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-surface);
+}
+
+.rm-gifts-photo-preview-box img {
+  display: block;
+  width: 100%;
+  max-height: 180px;
+  object-fit: cover;
+}
+
+.rm-gifts-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+  gap: 0.85rem;
+  align-items: stretch;
+}
+
+.rm-gift-card {
+  background: var(--bg-card);
+  border: 1.5px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.03);
+  transition: transform 0.14s ease, box-shadow 0.14s ease, border-color 0.14s ease;
+}
+
+.rm-gift-card:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 6px 16px rgba(25, 51, 29, 0.08);
+  border-color: rgba(157, 23, 77, 0.32);
+}
+
+.rm-gift-card.is-done {
+  border-color: rgba(22, 163, 74, 0.38);
+}
+
+.rm-gift-card-cover {
+  position: relative;
+  width: 100%;
+  height: 175px;
+  background: #0f172a;
+  cursor: zoom-in;
+  overflow: hidden;
+}
+
+.rm-gift-card-cover img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.rm-gift-cover-status {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  font-size: 0.7rem;
+  font-weight: 800;
+  padding: 0.2rem 0.55rem;
+  border-radius: var(--radius-full);
+  background: rgba(255, 255, 255, 0.94);
+  color: var(--text-primary);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.18);
+}
+
+.rm-gift-card-body {
+  padding: 0.9rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  flex: 1;
+}
+
+.rm-gift-card-badges {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  flex-wrap: wrap;
+}
+
+.rm-gift-pill {
+  font-size: 0.7rem;
+  font-weight: 700;
+  padding: 0.14rem 0.5rem;
+  border-radius: var(--radius-full);
+  background: var(--bg-surface);
+  color: var(--text-secondary);
+  border: 1px solid var(--border-subtle);
+  white-space: nowrap;
+}
+
+.rm-gift-pill.prio-alta {
+  background: rgba(239, 68, 68, 0.1);
+  color: #b91c1c;
+  border-color: rgba(239, 68, 68, 0.25);
+}
+
+.rm-gift-pill.status-comprado,
+.rm-gift-cover-status.status-comprado {
+  background: #dcfce7;
+  color: #15803d;
+  border-color: #bbf7d0;
+}
+
+.rm-gift-pill.status-entregue,
+.rm-gift-cover-status.status-entregue {
+  background: #fce7f3;
+  color: #9d174d;
+  border-color: #fbcfe8;
+}
+
+.rm-gift-card-title {
+  margin: 0;
+  font-size: 0.98rem;
+  font-weight: 800;
+  color: var(--text-primary);
+  line-height: 1.25;
+}
+
+.rm-gift-card-title.is-delivered {
+  text-decoration: line-through;
+  color: var(--text-muted);
+}
+
+.rm-gift-card-desc {
+  margin: 0;
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+  line-height: 1.42;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.rm-gift-card-meta-box {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 0.5rem;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  padding: 0.55rem 0.7rem;
+}
+
+.rm-gift-meta-label {
+  display: block;
+  font-size: 0.66rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  text-transform: uppercase;
+}
+
+.rm-gift-price {
+  font-size: 1.05rem;
+  font-weight: 800;
+  color: var(--brand-forest);
+}
+
+.rm-gift-store {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  word-break: break-word;
+}
+
+.rm-gift-link-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  padding: 0.42rem 0.7rem;
+  border-radius: var(--radius-sm);
+  background: rgba(46, 89, 51, 0.08);
+  border: 1px solid rgba(46, 89, 51, 0.25);
+  color: var(--brand-forest);
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-decoration: none;
+  transition: background 0.14s ease;
+}
+
+.rm-gift-link-btn:hover {
+  background: rgba(46, 89, 51, 0.16);
+}
+
+.rm-gift-notes {
+  font-size: 0.76rem;
+  color: var(--text-secondary);
+  background: rgba(157, 23, 77, 0.05);
+  border-left: 3px solid #9d174d;
+  padding: 0.38rem 0.55rem;
+  border-radius: var(--radius-sm);
+  line-height: 1.38;
+  word-break: break-word;
+}
+
+.rm-gift-card-actions {
+  margin-top: auto;
+  padding-top: 0.55rem;
+  border-top: 1px dashed var(--border-subtle);
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+}

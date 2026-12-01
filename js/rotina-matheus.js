@@ -715,16 +715,260 @@ const DIAS_SEMANA = ['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta'
 const MANHA_KEYS = ['m1', 'm2', 'm3'];
 const NOITE_KEYS = ['n1', 'n2'];
 
-export const ROTINA_VALID_SUBTABS = ['hoje', 'capilar', 'guias', 'fotos', 'ciclos'];
+export const ROTINA_VALID_SUBTABS = ['hoje', 'capilar', 'guias', 'fotos', 'ciclos', 'presentes'];
+
+export const GIFT_OCCASIONS = [
+  { id: 'aniversario', label: 'Aniversário', icon: '🎂' },
+  { id: 'namorados', label: 'Dia dos Namorados', icon: '❤️' },
+  { id: 'natal', label: 'Natal', icon: '🎄' },
+  { id: 'surpresa', label: 'Surpresa', icon: '✨' },
+  { id: 'dia_mulher', label: 'Dia da Mulher', icon: '🌷' },
+  { id: 'outro', label: 'Outro', icon: '🎁' }
+];
+
+export const GIFT_STATUSES = [
+  { id: 'ideia', label: 'Ideia', icon: '💡' },
+  { id: 'pesquisando', label: 'Pesquisando', icon: '🔍' },
+  { id: 'comprado', label: 'Comprado', icon: '✅' },
+  { id: 'entregue', label: 'Entregue', icon: '🎀' }
+];
+
+export const GIFT_PRIORITIES = [
+  { id: 'alta', label: 'Alta', icon: '🔥' },
+  { id: 'media', label: 'Média', icon: '⭐' },
+  { id: 'baixa', label: 'Baixa', icon: '🌿' }
+];
+
+function escapeGiftHtml(str) {
+  return String(str || '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+function parseGiftPrice(val) {
+  if (typeof val === 'number') return Number.isFinite(val) && val >= 0 ? Math.round(val * 100) / 100 : 0;
+  const raw = String(val || '').replace(/[^\d.,]/g, '').trim();
+  if (!raw) return 0;
+  const normalized = raw.includes(',')
+    ? raw.replace(/\./g, '').replace(',', '.')
+    : raw;
+  const num = parseFloat(normalized);
+  return Number.isFinite(num) && num >= 0 ? Math.round(num * 100) / 100 : 0;
+}
+
+function formatGiftBRL(val) {
+  const n = Number(val) || 0;
+  return n.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+}
+
+function sanitizeGiftLink(rawLink) {
+  const s = String(rawLink || '').trim();
+  if (!s) return '';
+  if (/^https?:\/\//i.test(s)) return s;
+  if (/^[\w-]+(\.[\w-]+)+/.test(s)) return `https://${s}`;
+  return '';
+}
+
+function normalizeGiftItem(raw) {
+  if (!raw || typeof raw !== 'object') return null;
+  const title = String(raw.title || raw.nome || '').trim();
+  if (!title) return null;
+  const validOcc = GIFT_OCCASIONS.some(o => o.id === raw.occasion) ? raw.occasion : 'surpresa';
+  const validSt = GIFT_STATUSES.some(s => s.id === raw.status) ? raw.status : 'ideia';
+  const validPrio = GIFT_PRIORITIES.some(p => p.id === raw.priority) ? raw.priority : 'media';
+  const photo = typeof raw.photo === 'string' && /^data:image\/(jpeg|jpg|png|webp);base64,/i.test(raw.photo)
+    ? raw.photo
+    : '';
+  const nowIso = new Date().toISOString();
+  return {
+    id: String(raw.id || `gift_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`),
+    title: title.slice(0, 140),
+    description: String(raw.description || raw.descricao || '').trim().slice(0, 600),
+    price: parseGiftPrice(raw.price),
+    store: String(raw.store || raw.local || '').trim().slice(0, 120),
+    link: sanitizeGiftLink(raw.link),
+    occasion: validOcc,
+    priority: validPrio,
+    status: validSt,
+    notes: String(raw.notes || raw.observacoes || '').trim().slice(0, 500),
+    photo,
+    boughtAt: raw.boughtAt || null,
+    createdAt: raw.createdAt || nowIso,
+    updatedAt: raw.updatedAt || nowIso
+  };
+}
+
+export function addScarletGift(state, data) {
+  const rm = ensureRotinaMatheusState(state);
+  const nowIso = new Date().toISOString();
+  const item = normalizeGiftItem({
+    ...data,
+    id: `gift_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+    createdAt: nowIso,
+    updatedAt: nowIso,
+    boughtAt: (data && (data.status === 'comprado' || data.status === 'entregue')) ? nowIso.slice(0, 10) : null
+  });
+  if (!item) return null;
+  rm.presentesScarlet.unshift(item);
+  rm.updatedAt = nowIso;
+  return item;
+}
+
+export function updateScarletGift(state, giftId, updates) {
+  const rm = ensureRotinaMatheusState(state);
+  const idx = rm.presentesScarlet.findIndex(g => g.id === giftId);
+  if (idx === -1) return null;
+  const current = rm.presentesScarlet[idx];
+  const nowIso = new Date().toISOString();
+  const nextStatus = updates && updates.status !== undefined ? updates.status : current.status;
+  const boughtAt = (nextStatus === 'comprado' || nextStatus === 'entregue')
+    ? (current.boughtAt || nowIso.slice(0, 10))
+    : null;
+  const updated = normalizeGiftItem({
+    ...current,
+    ...updates,
+    id: current.id,
+    createdAt: current.createdAt,
+    updatedAt: nowIso,
+    boughtAt
+  });
+  if (!updated) return null;
+  rm.presentesScarlet[idx] = updated;
+  rm.updatedAt = nowIso;
+  return updated;
+}
+
+export function toggleScarletGiftStatus(state, giftId, nextStatus = null) {
+  const rm = ensureRotinaMatheusState(state);
+  const current = rm.presentesScarlet.find(g => g.id === giftId);
+  if (!current) return null;
+  const target = nextStatus || (
+    current.status === 'ideia' || current.status === 'pesquisando'
+      ? 'comprado'
+      : (current.status === 'comprado' ? 'entregue' : 'ideia')
+  );
+  return updateScarletGift(state, giftId, { status: target });
+}
+
+export function deleteScarletGift(state, giftId) {
+  const rm = ensureRotinaMatheusState(state);
+  const before = rm.presentesScarlet.length;
+  rm.presentesScarlet = rm.presentesScarlet.filter(g => g.id !== giftId);
+  if (rm.presentesScarlet.length === before) return false;
+  rm.presentesDeletedIds[giftId] = Date.now();
+  rm.updatedAt = new Date().toISOString();
+  return true;
+}
+
+export function getScarletGiftsSummary(state) {
+  const rm = ensureRotinaMatheusState(state);
+  const list = rm.presentesScarlet || [];
+  let activeCount = 0;
+  let activeTotal = 0;
+  let boughtCount = 0;
+  let boughtTotal = 0;
+  let deliveredCount = 0;
+  for (const g of list) {
+    const p = Number(g.price) || 0;
+    if (g.status === 'comprado') {
+      boughtCount++;
+      boughtTotal += p;
+    } else if (g.status === 'entregue') {
+      deliveredCount++;
+      boughtTotal += p;
+    } else {
+      activeCount++;
+      activeTotal += p;
+    }
+  }
+  return {
+    totalCount: list.length,
+    activeCount,
+    activeTotal: Math.round(activeTotal * 100) / 100,
+    boughtCount,
+    deliveredCount,
+    boughtTotal: Math.round(boughtTotal * 100) / 100
+  };
+}
+
+export function filterScarletGifts(state, { status = 'todos', occasion = 'todas', query = '' } = {}) {
+  const rm = ensureRotinaMatheusState(state);
+  const q = String(query || '').trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  const prioRank = { alta: 0, media: 1, baixa: 2 };
+  const statusRank = { ideia: 0, pesquisando: 1, comprado: 2, entregue: 3 };
+  return (rm.presentesScarlet || [])
+    .filter(g => {
+      if (status && status !== 'todos' && g.status !== status) return false;
+      if (occasion && occasion !== 'todas' && g.occasion !== occasion) return false;
+      if (q) {
+        const hay = `${g.title} ${g.description} ${g.store} ${g.notes}`
+          .toLowerCase()
+          .normalize('NFD')
+          .replace(/[\u0300-\u036f]/g, '');
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    })
+    .sort((a, b) => {
+      const sr = (statusRank[a.status] ?? 9) - (statusRank[b.status] ?? 9);
+      if (sr !== 0) return sr;
+      const pr = (prioRank[a.priority] ?? 9) - (prioRank[b.priority] ?? 9);
+      if (pr !== 0) return pr;
+      return parseEntryTimestamp(b.updatedAt) - parseEntryTimestamp(a.updatedAt);
+    });
+}
+
+function compressGiftPhotoFile(file, maxWidth = 840, quality = 0.74) {
+  return new Promise((resolve, reject) => {
+    if (!file || !String(file.type || '').startsWith('image/')) {
+      reject(new Error('Selecione um arquivo de imagem válido.'));
+      return;
+    }
+    const reader = new FileReader();
+    reader.onerror = () => reject(new Error('Falha ao ler a foto.'));
+    reader.onload = (ev) => {
+      const img = new Image();
+      img.onerror = () => reject(new Error('Não foi possível decodificar a foto.'));
+      img.onload = () => {
+        let w = img.naturalWidth || img.width;
+        let h = img.naturalHeight || img.height;
+        if (w > maxWidth || h > maxWidth) {
+          if (w >= h) {
+            h = Math.round((h * maxWidth) / w);
+            w = maxWidth;
+          } else {
+            w = Math.round((w * maxWidth) / h);
+            h = maxWidth;
+          }
+        }
+        const canvas = document.createElement('canvas');
+        canvas.width = w;
+        canvas.height = h;
+        const ctx = canvas.getContext('2d');
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, w, h);
+        ctx.drawImage(img, 0, 0, w, h);
+        resolve(canvas.toDataURL('image/jpeg', quality));
+      };
+      img.src = ev.target.result;
+    };
+    reader.readAsDataURL(file);
+  });
+}
 
 export function ensureRotinaMatheusState(state) {
-  if (!state) return { dias: {}, ds: {}, dsUpdatedAt: {}, subtab: 'hoje', capStageSel: 0 };
+  if (!state) return { dias: {}, ds: {}, dsUpdatedAt: {}, subtab: 'hoje', capStageSel: 0, presentesScarlet: [], presentesDeletedIds: {} };
   if (!state.rotinaMatheus || typeof state.rotinaMatheus !== 'object') {
     state.rotinaMatheus = {
       dias: {},
       ds: {},
       dsUpdatedAt: {},
       subtab: 'hoje',
+      presentesScarlet: [],
+      presentesDeletedIds: {},
       updatedAt: new Date().toISOString()
     };
     try {
@@ -750,6 +994,16 @@ export function ensureRotinaMatheusState(state) {
   if (state.rotinaMatheus.autoRotinaFotos === undefined) state.rotinaMatheus.autoRotinaFotos = true;
   if (!Array.isArray(state.rotinaMatheus.arsenal) || state.rotinaMatheus.arsenal.length === 0) {
     state.rotinaMatheus.arsenal = CATALOGO_PRODUTOS_ROTINA.map(p => ({ key: p.key, nome: p.nome, curto: p.curto, cat: p.cat, slot: p.slot, quando: p.quando }));
+  }
+  if (!Array.isArray(state.rotinaMatheus.presentesScarlet)) {
+    state.rotinaMatheus.presentesScarlet = [];
+  } else {
+    state.rotinaMatheus.presentesScarlet = state.rotinaMatheus.presentesScarlet
+      .map(normalizeGiftItem)
+      .filter(Boolean);
+  }
+  if (!state.rotinaMatheus.presentesDeletedIds || typeof state.rotinaMatheus.presentesDeletedIds !== 'object') {
+    state.rotinaMatheus.presentesDeletedIds = {};
   }
   return state.rotinaMatheus;
 }
@@ -855,6 +1109,42 @@ export function mergeRotinaMatheusState(localRM, cloudRM) {
     if (Array.isArray(arr)) arr.forEach(item => { if (item && item.key) mapArs.set(item.key, item); });
   });
   base.arsenal = Array.from(mapArs.values());
+
+  // Mescla presentesScarlet com resolução por updatedAt + tombstones (presentesDeletedIds)
+  const mergedDel = {
+    ...((cloudRM && cloudRM.presentesDeletedIds) || {}),
+    ...((localRM && localRM.presentesDeletedIds) || {})
+  };
+  const allGiftIds = new Set([
+    ...(((cloudRM && cloudRM.presentesScarlet) || []).map(g => g && g.id).filter(Boolean)),
+    ...(((localRM && localRM.presentesScarlet) || []).map(g => g && g.id).filter(Boolean))
+  ]);
+  const cloudById = new Map(((cloudRM && cloudRM.presentesScarlet) || []).filter(g => g && g.id).map(g => [g.id, g]));
+  const localById = new Map(((localRM && localRM.presentesScarlet) || []).filter(g => g && g.id).map(g => [g.id, g]));
+  const mergedGifts = [];
+  allGiftIds.forEach(id => {
+    const delTs = parseEntryTimestamp(mergedDel[id]);
+    const cItem = cloudById.get(id);
+    const lItem = localById.get(id);
+    const cTs = cItem ? parseEntryTimestamp(cItem.updatedAt || cItem.createdAt) : 0;
+    const lTs = lItem ? parseEntryTimestamp(lItem.updatedAt || lItem.createdAt) : 0;
+    const bestTs = Math.max(cTs, lTs);
+    if (delTs > 0 && delTs >= bestTs) return;
+    let winner = null;
+    if (lItem && cItem) {
+      winner = lTs >= cTs ? { ...lItem } : { ...cItem };
+      // Preserva a foto local caso o backup da nuvem tenha compactado fotos por limite de tamanho
+      if (!winner.photo && lItem.photo) winner.photo = lItem.photo;
+      if (!winner.photo && cItem.photo) winner.photo = cItem.photo;
+    } else {
+      winner = lItem ? { ...lItem } : { ...cItem };
+    }
+    const norm = normalizeGiftItem(winner);
+    if (norm) mergedGifts.push(norm);
+  });
+  mergedGifts.sort((a, b) => parseEntryTimestamp(b.updatedAt) - parseEntryTimestamp(a.updatedAt));
+  base.presentesScarlet = mergedGifts;
+  base.presentesDeletedIds = mergedDel;
   return base;
 }
 
@@ -1176,6 +1466,17 @@ let ghPagina = 1;
 let ghFiltroAtual = 'todas';
 let renderGaleriaGitHubRef = null;
 const GH_FOTOS_POR_PAGINA = 18;
+
+// Estado efêmero de UI da sub-aba "🎁 Presentes Scarlet"
+const presentesUiState = {
+  statusFilter: 'todos',
+  occasionFilter: 'todas',
+  searchQuery: '',
+  formOpen: false,
+  editingId: null,
+  draftPhoto: '',
+  quickPhotoTargetId: null
+};
 
 function encodeGhPath(p) {
   return String(p).split('/').map(encodeURIComponent).join('/');
@@ -2327,5 +2628,513 @@ export function renderRotinaMatheusTab(state, callbacks = {}) {
         renderRotinaMatheusTab(state, callbacks);
       });
     });
+    return;
+  }
+
+  /* -------------------- SUB-ABA 6: PRESENTES SCARLET -------------------- */
+  if (subtab === 'presentes') {
+    const summary = getScarletGiftsSummary(state);
+    const filtered = filterScarletGifts(state, {
+      status: presentesUiState.statusFilter,
+      occasion: presentesUiState.occasionFilter,
+      query: presentesUiState.searchQuery
+    });
+    const editingItem = presentesUiState.editingId
+      ? (rm.presentesScarlet || []).find(g => g.id === presentesUiState.editingId) || null
+      : null;
+
+    if (editingItem && !presentesUiState.draftPhoto && editingItem.photo && presentesUiState.draftPhoto !== '__removed__') {
+      presentesUiState.draftPhoto = editingItem.photo;
+    }
+    const activePhotoPreview = presentesUiState.draftPhoto === '__removed__' ? '' : (presentesUiState.draftPhoto || '');
+
+    const occById = Object.fromEntries(GIFT_OCCASIONS.map(o => [o.id, o]));
+    const stById = Object.fromEntries(GIFT_STATUSES.map(s => [s.id, s]));
+    const prioById = Object.fromEntries(GIFT_PRIORITIES.map(p => [p.id, p]));
+
+    container.innerHTML = `
+      <div class="dash-card rm-gifts-hero">
+        <div class="rm-gifts-hero-top">
+          <div>
+            <div style="display:flex;align-items:center;gap:0.45rem;flex-wrap:wrap;">
+              <h3 style="margin:0;font-size:1.05rem;color:var(--brand-forest);">🎁 Presentes para a Scarlet</h3>
+              <span class="rm-gifts-private-pill">🔒 Privado · Meu Espaço</span>
+            </div>
+            <p style="margin:0.2rem 0 0;font-size:0.78rem;color:var(--text-muted);">
+              Guarde ideias de presentes com foto, preço, local e link direto sem estragar a surpresa.
+            </p>
+          </div>
+          <button type="button" class="btn btn-primary btn-sm" id="rm-btn-toggle-gift-form" style="font-weight:800;">
+            ${presentesUiState.formOpen ? '✕ Fechar Formulário' : '➕ Novo Presente'}
+          </button>
+        </div>
+
+        <div class="rm-gifts-kpi-grid">
+          <div class="rm-gifts-kpi-box">
+            <span class="rm-gifts-kpi-label">💡 Ideias Ativas</span>
+            <strong class="rm-gifts-kpi-val">${summary.activeCount} ${summary.activeCount === 1 ? 'item' : 'itens'}</strong>
+            <small class="rm-gifts-kpi-sub">${formatGiftBRL(summary.activeTotal)} estimados</small>
+          </div>
+          <div class="rm-gifts-kpi-box">
+            <span class="rm-gifts-kpi-label">✅ Já Comprados</span>
+            <strong class="rm-gifts-kpi-val" style="color:#15803d;">${summary.boughtCount} ${summary.boughtCount === 1 ? 'item' : 'itens'}</strong>
+            <small class="rm-gifts-kpi-sub">${formatGiftBRL(summary.boughtTotal)} investidos</small>
+          </div>
+          <div class="rm-gifts-kpi-box">
+            <span class="rm-gifts-kpi-label">🎀 Entregues</span>
+            <strong class="rm-gifts-kpi-val" style="color:#9d174d;">${summary.deliveredCount} ${summary.deliveredCount === 1 ? 'presente' : 'presentes'}</strong>
+            <small class="rm-gifts-kpi-sub">${summary.totalCount} no total</small>
+          </div>
+        </div>
+      </div>
+
+      ${presentesUiState.formOpen ? `
+        <form id="rm-form-scarlet-gift" class="dash-card rm-gifts-form">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem;margin-bottom:0.75rem;flex-wrap:wrap;">
+            <strong style="font-size:0.95rem;color:var(--brand-forest);">
+              ${editingItem ? '✏️ Editar Presente' : '🎁 Adicionar Novo Presente para a Scarlet'}
+            </strong>
+            <button type="button" class="btn btn-secondary btn-xs" id="rm-btn-cancel-gift-form">Cancelar</button>
+          </div>
+
+          <div class="rm-gifts-form-grid">
+            <div class="form-group" style="grid-column:1 / -1;margin-bottom:0;">
+              <label class="form-label" for="rm-gift-title">Nome do Presente *</label>
+              <input type="text" id="rm-gift-title" class="form-control" required maxlength="140"
+                placeholder="Ex: Bolsa Schutz caramelo, Perfume Lancôme Idôle, Tênis New Balance..."
+                value="${escapeGiftHtml(editingItem ? editingItem.title : '')}" />
+            </div>
+
+            <div class="form-group" style="grid-column:1 / -1;margin-bottom:0;">
+              <label class="form-label" for="rm-gift-description">Descrição do Item</label>
+              <textarea id="rm-gift-description" class="form-control" rows="2" maxlength="600"
+                placeholder="Descreva cor, modelo, tamanho, versão ou o que chamou atenção...">${escapeGiftHtml(editingItem ? editingItem.description : '')}</textarea>
+            </div>
+
+            <div class="form-group" style="margin-bottom:0;">
+              <label class="form-label" for="rm-gift-price">Valor Estimado (R$)</label>
+              <input type="text" id="rm-gift-price" class="form-control" inputmode="decimal"
+                placeholder="Ex: 249,90"
+                value="${editingItem && editingItem.price > 0 ? String(editingItem.price.toFixed(2)).replace('.', ',') : ''}" />
+            </div>
+
+            <div class="form-group" style="margin-bottom:0;">
+              <label class="form-label" for="rm-gift-store">Local para Comprar</label>
+              <input type="text" id="rm-gift-store" class="form-control" maxlength="120"
+                placeholder="Ex: Shopping Iguatemi, Sephora, Mercado Livre..."
+                value="${escapeGiftHtml(editingItem ? editingItem.store : '')}" />
+            </div>
+
+            <div class="form-group" style="grid-column:1 / -1;margin-bottom:0;">
+              <label class="form-label" for="rm-gift-link">Link da Loja / Produto</label>
+              <input type="url" id="rm-gift-link" class="form-control"
+                placeholder="https://..."
+                value="${escapeGiftHtml(editingItem ? editingItem.link : '')}" />
+            </div>
+
+            <div class="form-group" style="margin-bottom:0;">
+              <label class="form-label" for="rm-gift-occasion">Ocasião</label>
+              <select id="rm-gift-occasion" class="form-control">
+                ${GIFT_OCCASIONS.map(o => `<option value="${o.id}" ${(editingItem ? editingItem.occasion : 'surpresa') === o.id ? 'selected' : ''}>${o.icon} ${o.label}</option>`).join('')}
+              </select>
+            </div>
+
+            <div class="form-group" style="margin-bottom:0;">
+              <label class="form-label" for="rm-gift-priority">Prioridade</label>
+              <select id="rm-gift-priority" class="form-control">
+                ${GIFT_PRIORITIES.map(p => `<option value="${p.id}" ${(editingItem ? editingItem.priority : 'media') === p.id ? 'selected' : ''}>${p.icon} ${p.label}</option>`).join('')}
+              </select>
+            </div>
+
+            <div class="form-group" style="margin-bottom:0;">
+              <label class="form-label" for="rm-gift-status">Status</label>
+              <select id="rm-gift-status" class="form-control">
+                ${GIFT_STATUSES.map(s => `<option value="${s.id}" ${(editingItem ? editingItem.status : 'ideia') === s.id ? 'selected' : ''}>${s.icon} ${s.label}</option>`).join('')}
+              </select>
+            </div>
+
+            <div class="form-group" style="margin-bottom:0;">
+              <label class="form-label" for="rm-gift-notes">Dica dela / Observações</label>
+              <input type="text" id="rm-gift-notes" class="form-control" maxlength="500"
+                placeholder="Ex: Numeração 36, gosta de dourado, comentou no domingo..."
+                value="${escapeGiftHtml(editingItem ? editingItem.notes : '')}" />
+            </div>
+
+            <div class="form-group" style="grid-column:1 / -1;margin-bottom:0;">
+              <label class="form-label">Foto do Presente</label>
+              <div class="rm-gifts-photo-row">
+                <label class="btn btn-secondary btn-sm" style="cursor:pointer;margin:0;">
+                  📸 Tirar Foto
+                  <input type="file" id="rm-gift-photo-camera" accept="image/*" capture="environment" style="display:none;" />
+                </label>
+                <label class="btn btn-secondary btn-sm" style="cursor:pointer;margin:0;">
+                  🖼️ Escolher da Galeria
+                  <input type="file" id="rm-gift-photo-gallery" accept="image/*" style="display:none;" />
+                </label>
+                ${activePhotoPreview ? `
+                  <button type="button" class="btn btn-secondary btn-sm" id="rm-gift-photo-remove" style="color:var(--danger);">
+                    🗑️ Remover Foto
+                  </button>
+                ` : ''}
+                <span id="rm-gift-photo-status" style="font-size:0.75rem;color:var(--text-muted);"></span>
+              </div>
+              ${activePhotoPreview ? `
+                <div class="rm-gifts-photo-preview-box">
+                  <img src="${activePhotoPreview}" alt="Preview do presente" id="rm-gift-photo-preview-img" />
+                </div>
+              ` : ''}
+            </div>
+          </div>
+
+          <div style="display:flex;justify-content:flex-end;gap:0.5rem;margin-top:0.9rem;flex-wrap:wrap;">
+            <button type="button" class="btn btn-secondary btn-sm" id="rm-btn-cancel-gift-form-bottom">Cancelar</button>
+            <button type="submit" class="btn btn-primary btn-sm" style="font-weight:800;padding:0.5rem 1.1rem;">
+              ${editingItem ? '💾 Salvar Alterações' : '🎁 Salvar Presente'}
+            </button>
+          </div>
+        </form>
+      ` : ''}
+
+      <div class="dash-card" style="margin-bottom:0.85rem;">
+        <div style="margin-bottom:0.6rem;">
+          <input type="search" id="rm-gift-search" class="form-control"
+            placeholder="🔍 Buscar presente por nome, descrição, loja ou observação..."
+            value="${escapeGiftHtml(presentesUiState.searchQuery)}" />
+        </div>
+
+        <div class="chips-scroll" style="margin-bottom:0.45rem;">
+          <button type="button" class="chip ${presentesUiState.statusFilter === 'todos' ? 'active' : ''}" data-rm-gift-status-filter="todos">📋 Todos (${summary.totalCount})</button>
+          ${GIFT_STATUSES.map(s => `
+            <button type="button" class="chip ${presentesUiState.statusFilter === s.id ? 'active' : ''}" data-rm-gift-status-filter="${s.id}">
+              ${s.icon} ${s.label}
+            </button>
+          `).join('')}
+        </div>
+
+        <div class="chips-scroll" style="margin-bottom:0;">
+          <button type="button" class="chip ${presentesUiState.occasionFilter === 'todas' ? 'active' : ''}" data-rm-gift-occ-filter="todas">🗓️ Todas Ocasiões</button>
+          ${GIFT_OCCASIONS.map(o => `
+            <button type="button" class="chip ${presentesUiState.occasionFilter === o.id ? 'active' : ''}" data-rm-gift-occ-filter="${o.id}">
+              ${o.icon} ${o.label}
+            </button>
+          `).join('')}
+        </div>
+      </div>
+
+      <input type="file" id="rm-gift-quick-photo-input" accept="image/*" style="display:none;" />
+
+      ${filtered.length === 0 ? `
+        <div class="dash-card" style="text-align:center;padding:2.2rem 1rem;">
+          <div style="font-size:2.4rem;margin-bottom:0.4rem;">🎁</div>
+          <h4 style="margin:0 0 0.35rem;font-size:1rem;color:var(--text-primary);">
+            ${summary.totalCount === 0 ? 'Nenhum presente cadastrado ainda' : 'Nenhum presente encontrado com esses filtros'}
+          </h4>
+          <p style="margin:0 auto 1rem;max-width:380px;font-size:0.82rem;color:var(--text-muted);">
+            ${summary.totalCount === 0
+              ? 'Anote aqui cada presente legal que você lembrar ou ver para a Scarlet, com foto, preço, loja e link.'
+              : 'Tente limpar a busca ou mudar os filtros acima.'}
+          </p>
+          ${summary.totalCount === 0 ? `
+            <button type="button" class="btn btn-primary btn-sm" id="rm-btn-empty-new-gift" style="font-weight:800;">
+              ➕ Cadastrar Primeiro Presente
+            </button>
+          ` : `
+            <button type="button" class="btn btn-secondary btn-sm" id="rm-btn-clear-gift-filters">
+              ↺ Limpar Filtros
+            </button>
+          `}
+        </div>
+      ` : `
+        <div class="rm-gifts-grid">
+          ${filtered.map(g => {
+            const occ = occById[g.occasion] || GIFT_OCCASIONS[GIFT_OCCASIONS.length - 1];
+            const st = stById[g.status] || GIFT_STATUSES[0];
+            const prio = prioById[g.priority] || GIFT_PRIORITIES[1];
+            const isDone = g.status === 'comprado' || g.status === 'entregue';
+            const nextActionLabel = g.status === 'comprado'
+              ? '🎀 Marcar Entregue'
+              : (g.status === 'entregue' ? '↩️ Voltar p/ Ideia' : '✅ Marcar Comprado');
+            return `
+              <article class="rm-gift-card ${isDone ? 'is-done' : ''}" data-rm-gift-card="${escapeGiftHtml(g.id)}">
+                ${g.photo ? `
+                  <div class="rm-gift-card-cover" data-rm-gift-zoom="${escapeGiftHtml(g.id)}" title="Toque para ampliar a foto">
+                    <img src="${g.photo}" alt="${escapeGiftHtml(g.title)}" />
+                    <span class="rm-gift-cover-status status-${g.status}">${st.icon} ${st.label}</span>
+                  </div>
+                ` : ''}
+
+                <div class="rm-gift-card-body">
+                  <div class="rm-gift-card-badges">
+                    <span class="rm-gift-pill">${occ.icon} ${occ.label}</span>
+                    <span class="rm-gift-pill prio-${g.priority}">${prio.icon} ${prio.label}</span>
+                    ${!g.photo ? `<span class="rm-gift-pill status-${g.status}">${st.icon} ${st.label}</span>` : ''}
+                  </div>
+
+                  <h4 class="rm-gift-card-title ${g.status === 'entregue' ? 'is-delivered' : ''}">
+                    ${escapeGiftHtml(g.title)}
+                  </h4>
+
+                  ${g.description ? `
+                    <p class="rm-gift-card-desc">${escapeGiftHtml(g.description)}</p>
+                  ` : ''}
+
+                  <div class="rm-gift-card-meta-box">
+                    <div>
+                      <span class="rm-gift-meta-label">Valor Estimado</span>
+                      <strong class="rm-gift-price">${g.price > 0 ? formatGiftBRL(g.price) : 'A definir'}</strong>
+                    </div>
+                    ${g.store ? `
+                      <div style="text-align:right;min-width:0;">
+                        <span class="rm-gift-meta-label">Local para Comprar</span>
+                        <div class="rm-gift-store">📍 ${escapeGiftHtml(g.store)}</div>
+                      </div>
+                    ` : ''}
+                  </div>
+
+                  ${g.link ? `
+                    <a href="${escapeGiftHtml(g.link)}" target="_blank" rel="noopener noreferrer" class="rm-gift-link-btn">
+                      🔗 Abrir Link da Loja / Produto
+                    </a>
+                  ` : ''}
+
+                  ${g.notes ? `
+                    <div class="rm-gift-notes">💬 ${escapeGiftHtml(g.notes)}</div>
+                  ` : ''}
+
+                  <div class="rm-gift-card-actions">
+                    <button type="button" class="btn btn-xs ${isDone ? 'btn-secondary' : 'btn-primary'}" data-rm-gift-toggle="${escapeGiftHtml(g.id)}" style="flex:1;justify-content:center;font-weight:700;">
+                      ${nextActionLabel}
+                    </button>
+                    <button type="button" class="btn btn-xs btn-secondary" data-rm-gift-edit="${escapeGiftHtml(g.id)}" title="Editar presente" aria-label="Editar presente">✏️</button>
+                    <button type="button" class="btn btn-xs btn-secondary" data-rm-gift-photo-quick="${escapeGiftHtml(g.id)}" title="Adicionar ou trocar foto" aria-label="Adicionar ou trocar foto">📷</button>
+                    <button type="button" class="btn btn-xs btn-secondary" data-rm-gift-delete="${escapeGiftHtml(g.id)}" title="Excluir presente" aria-label="Excluir presente" style="color:var(--danger);">🗑️</button>
+                  </div>
+                </div>
+              </article>
+            `;
+          }).join('')}
+        </div>
+      `}
+    `;
+
+    const closeGiftForm = () => {
+      presentesUiState.formOpen = false;
+      presentesUiState.editingId = null;
+      presentesUiState.draftPhoto = '';
+      renderRotinaMatheusTab(state, callbacks);
+    };
+
+    const openNewGiftForm = () => {
+      presentesUiState.formOpen = true;
+      presentesUiState.editingId = null;
+      presentesUiState.draftPhoto = '';
+      renderRotinaMatheusTab(state, callbacks);
+      setTimeout(() => document.getElementById('rm-gift-title')?.focus(), 50);
+    };
+
+    document.getElementById('rm-btn-toggle-gift-form')?.addEventListener('click', () => {
+      if (presentesUiState.formOpen) closeGiftForm();
+      else openNewGiftForm();
+    });
+    document.getElementById('rm-btn-empty-new-gift')?.addEventListener('click', openNewGiftForm);
+    document.getElementById('rm-btn-cancel-gift-form')?.addEventListener('click', closeGiftForm);
+    document.getElementById('rm-btn-cancel-gift-form-bottom')?.addEventListener('click', closeGiftForm);
+
+    document.getElementById('rm-btn-clear-gift-filters')?.addEventListener('click', () => {
+      presentesUiState.statusFilter = 'todos';
+      presentesUiState.occasionFilter = 'todas';
+      presentesUiState.searchQuery = '';
+      renderRotinaMatheusTab(state, callbacks);
+    });
+
+    const handleFormPhotoPick = async (file) => {
+      if (!file) return;
+      const stEl = document.getElementById('rm-gift-photo-status');
+      if (stEl) stEl.textContent = 'Otimizando foto...';
+      try {
+        const compressed = await compressGiftPhotoFile(file, 840, 0.74);
+        presentesUiState.draftPhoto = compressed;
+        // Preserva campos já digitados antes de atualizar preview
+        let previewBox = container.querySelector('.rm-gifts-photo-preview-box');
+        if (!previewBox) {
+          const row = container.querySelector('.rm-gifts-photo-row');
+          if (row && row.parentElement) {
+            previewBox = document.createElement('div');
+            previewBox.className = 'rm-gifts-photo-preview-box';
+            previewBox.innerHTML = `<img src="${compressed}" alt="Preview do presente" id="rm-gift-photo-preview-img" />`;
+            row.parentElement.appendChild(previewBox);
+          }
+        } else {
+          const img = previewBox.querySelector('img');
+          if (img) img.src = compressed;
+        }
+        if (stEl) stEl.textContent = '✅ Foto anexada!';
+      } catch (err) {
+        if (stEl) stEl.textContent = '';
+        notify(err.message || 'Erro ao carregar foto.', 'error');
+      }
+    };
+
+    document.getElementById('rm-gift-photo-camera')?.addEventListener('change', (e) => {
+      const f = e.target.files && e.target.files[0];
+      if (f) handleFormPhotoPick(f);
+      e.target.value = '';
+    });
+    document.getElementById('rm-gift-photo-gallery')?.addEventListener('change', (e) => {
+      const f = e.target.files && e.target.files[0];
+      if (f) handleFormPhotoPick(f);
+      e.target.value = '';
+    });
+    document.getElementById('rm-gift-photo-remove')?.addEventListener('click', () => {
+      presentesUiState.draftPhoto = '__removed__';
+      container.querySelector('.rm-gifts-photo-preview-box')?.remove();
+      const rmBtn = document.getElementById('rm-gift-photo-remove');
+      if (rmBtn) rmBtn.style.display = 'none';
+      const stEl = document.getElementById('rm-gift-photo-status');
+      if (stEl) stEl.textContent = 'Foto removida.';
+    });
+
+    document.getElementById('rm-form-scarlet-gift')?.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const val = (id) => (document.getElementById(id)?.value || '').trim();
+      const title = val('rm-gift-title');
+      if (!title) {
+        notify('Informe o nome do presente.', 'warning');
+        document.getElementById('rm-gift-title')?.focus();
+        return;
+      }
+      const finalPhoto = presentesUiState.draftPhoto === '__removed__'
+        ? ''
+        : (presentesUiState.draftPhoto || (editingItem ? editingItem.photo : ''));
+      const payload = {
+        title,
+        description: val('rm-gift-description'),
+        price: parseGiftPrice(val('rm-gift-price')),
+        store: val('rm-gift-store'),
+        link: val('rm-gift-link'),
+        occasion: val('rm-gift-occasion') || 'surpresa',
+        priority: val('rm-gift-priority') || 'media',
+        status: val('rm-gift-status') || 'ideia',
+        notes: val('rm-gift-notes'),
+        photo: finalPhoto
+      };
+      if (editingItem) {
+        updateScarletGift(state, editingItem.id, payload);
+        notify('Presente atualizado! 🎁', 'success');
+      } else {
+        addScarletGift(state, payload);
+        notify('Presente salvo na lista da Scarlet! 🎁', 'success');
+      }
+      save();
+      closeGiftForm();
+    });
+
+    const searchInput = document.getElementById('rm-gift-search');
+    if (searchInput) {
+      searchInput.addEventListener('input', (e) => {
+        presentesUiState.searchQuery = e.target.value || '';
+        const caret = e.target.selectionStart;
+        renderRotinaMatheusTab(state, callbacks);
+        const refreshed = document.getElementById('rm-gift-search');
+        if (refreshed) {
+          refreshed.focus();
+          if (typeof caret === 'number') {
+            try { refreshed.setSelectionRange(caret, caret); } catch (err) {}
+          }
+        }
+      });
+    }
+
+    container.querySelectorAll('[data-rm-gift-status-filter]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        presentesUiState.statusFilter = btn.getAttribute('data-rm-gift-status-filter') || 'todos';
+        renderRotinaMatheusTab(state, callbacks);
+      });
+    });
+
+    container.querySelectorAll('[data-rm-gift-occ-filter]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        presentesUiState.occasionFilter = btn.getAttribute('data-rm-gift-occ-filter') || 'todas';
+        renderRotinaMatheusTab(state, callbacks);
+      });
+    });
+
+    container.querySelectorAll('[data-rm-gift-zoom]').forEach(box => {
+      box.addEventListener('click', () => {
+        const id = box.getAttribute('data-rm-gift-zoom');
+        const g = (rm.presentesScarlet || []).find(item => item.id === id);
+        if (g && g.photo) abrirFotoTelaCheia(g.photo, escapeGiftHtml(g.title));
+      });
+    });
+
+    container.querySelectorAll('[data-rm-gift-toggle]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const id = btn.getAttribute('data-rm-gift-toggle');
+        const updated = toggleScarletGiftStatus(state, id);
+        if (updated) {
+          save();
+          const stObj = stById[updated.status] || GIFT_STATUSES[0];
+          notify(`${stObj.icon} "${updated.title}" marcado como ${stObj.label}!`, 'success');
+          renderRotinaMatheusTab(state, callbacks);
+        }
+      });
+    });
+
+    container.querySelectorAll('[data-rm-gift-edit]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const id = btn.getAttribute('data-rm-gift-edit');
+        const g = (rm.presentesScarlet || []).find(item => item.id === id);
+        if (!g) return;
+        presentesUiState.formOpen = true;
+        presentesUiState.editingId = g.id;
+        presentesUiState.draftPhoto = g.photo || '';
+        renderRotinaMatheusTab(state, callbacks);
+        setTimeout(() => document.getElementById('rm-gift-title')?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 60);
+      });
+    });
+
+    const quickPhotoInput = document.getElementById('rm-gift-quick-photo-input');
+    container.querySelectorAll('[data-rm-gift-photo-quick]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        presentesUiState.quickPhotoTargetId = btn.getAttribute('data-rm-gift-photo-quick');
+        if (quickPhotoInput) quickPhotoInput.click();
+      });
+    });
+    if (quickPhotoInput) {
+      quickPhotoInput.addEventListener('change', async (e) => {
+        const file = e.target.files && e.target.files[0];
+        const targetId = presentesUiState.quickPhotoTargetId;
+        e.target.value = '';
+        if (!file || !targetId) return;
+        try {
+          const compressed = await compressGiftPhotoFile(file, 840, 0.74);
+          updateScarletGift(state, targetId, { photo: compressed });
+          save();
+          notify('📷 Foto do presente atualizada!', 'success');
+          renderRotinaMatheusTab(state, callbacks);
+        } catch (err) {
+          notify(err.message || 'Erro ao salvar foto.', 'error');
+        }
+      });
+    }
+
+    container.querySelectorAll('[data-rm-gift-delete]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const id = btn.getAttribute('data-rm-gift-delete');
+        const g = (rm.presentesScarlet || []).find(item => item.id === id);
+        if (!g) return;
+        if (!confirm(`Remover "${g.title}" da lista de presentes da Scarlet?`)) return;
+        deleteScarletGift(state, id);
+        if (presentesUiState.editingId === id) {
+          presentesUiState.formOpen = false;
+          presentesUiState.editingId = null;
+          presentesUiState.draftPhoto = '';
+        }
+        save();
+        notify('Presente removido da lista.', 'info');
+        renderRotinaMatheusTab(state, callbacks);
+      });
+    });
+    return;
   }
 }

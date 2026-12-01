@@ -211,7 +211,13 @@ export async function backupToSheets(state, overrideUrl = null, overrideToken = 
       // Envia apenas produtos customizados detectados via OCR (os 26 padrão já estão no código)
       arsenal: Array.isArray(state.rotinaMatheus.arsenal)
         ? state.rotinaMatheus.arsenal.filter(p => p && p.key && !DEFAULT_ROTINA_ARSENAL_KEYS.has(p.key))
-        : []
+        : [],
+      presentesScarlet: Array.isArray(state.rotinaMatheus.presentesScarlet)
+        ? state.rotinaMatheus.presentesScarlet
+        : [],
+      presentesDeletedIds: (state.rotinaMatheus.presentesDeletedIds && typeof state.rotinaMatheus.presentesDeletedIds === 'object')
+        ? state.rotinaMatheus.presentesDeletedIds
+        : {}
     } : undefined,
     userPasswords: state.userPasswords || {},
     settings: {
@@ -286,6 +292,12 @@ export async function backupToSheets(state, overrideUrl = null, overrideToken = 
     compactData.comprasRegistros = (compactData.comprasRegistros || []).map((r, idx) => (
       idx < 30 ? r : { ...r, items: [] }
     ));
+    if (compactData.rotinaMatheus && Array.isArray(compactData.rotinaMatheus.presentesScarlet)) {
+      compactData.rotinaMatheus.presentesScarlet = compactData.rotinaMatheus.presentesScarlet.map(g => ({
+        ...g,
+        photo: ''
+      }));
+    }
     payload = buildPayload(compactData);
     payloadStr = JSON.stringify(payload);
   }
