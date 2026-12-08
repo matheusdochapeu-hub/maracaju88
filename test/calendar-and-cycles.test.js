@@ -74,16 +74,16 @@ test('Calendário Ativo: Inicialização, ciclo e transição de dias silenciosa
   stopActiveCalendar();
 });
 
-test('Ciclo Novembro/2026: Dinamicamente Ativo a partir de 06/11', () => {
+test('Ciclo Vigente: Dinamicamente Ativo na data atual e Outubro/2026 Encerrado', () => {
   const state = getInitialState();
-  const novStatus = getBenefitCycleStatus('2026-11', state);
+  const currentKey = getCurrentBenefitCycleKey(state);
+  const currentStatus = getBenefitCycleStatus(currentKey, state);
   const octStatus = getBenefitCycleStatus('2026-10', state);
 
-  // Hoje é 06/11/2026, data do crédito de Novembro
-  assert.equal(novStatus.status, 'active');
-  assert.equal(novStatus.isActive, true);
-  assert.equal(novStatus.badgeText, 'Ativo');
-  assert.equal(novStatus.badgeFormatted, '(Ativo)');
+  assert.equal(currentStatus.status, 'active');
+  assert.equal(currentStatus.isActive, true);
+  assert.equal(currentStatus.badgeText, 'Ativo');
+  assert.equal(currentStatus.badgeFormatted, '(Ativo)');
 
   // Outubro já encerrou (vigência 06/10 a 05/11)
   assert.equal(octStatus.status, 'ended');

@@ -1253,7 +1253,7 @@ export function renderComprasTab(state, activeCategory = 'todas', activeView = '
             <div>
               <strong style="font-size: 0.95rem; color: var(--brand-forest);">Benefícios Alimentação (${benefits.cycleLabel})</strong>
               <div style="font-size: 0.72rem; color: var(--text-muted);">
-                Crédito no <strong>4º dia útil</strong> (${benefits.creditDateFormatted}) • Total: <strong>${formatCurrencyWithSymbol(benefits.totalBenefit)}</strong>
+                Crédito no <strong>4º dia útil</strong> (${benefits.creditDateFormatted}) • Total: <strong>${formatCurrencyWithSymbol(benefits.totalBenefit)}</strong> • ${isPast ? 'Sobrou' : 'Saldo livre'}: <strong style="color: ${benefits.totalFoodBalance < 0 ? '#dc2626' : '#15803d'};">${formatCurrencyWithSymbol(benefits.totalFoodBalance)}</strong>
               </div>
             </div>
           </div>
@@ -1296,7 +1296,7 @@ export function renderComprasTab(state, activeCategory = 'todas', activeView = '
                 ${benefits.vaRollover > 0 ? `+ ${formatCurrencyWithSymbol(benefits.vaRollover)} acumulado` : (isPast ? 'Encerrado' : 'Fixo')}
               </span>
             </div>
-            <div style="font-size: 1.25rem; font-weight: 800; color: #15803d; margin-top: 0.2rem;">
+            <div style="font-size: 1.25rem; font-weight: 800; color: ${benefits.vaBalance < 0 ? '#dc2626' : '#15803d'}; margin-top: 0.2rem;">
               ${formatCurrencyWithSymbol(benefits.vaBalance)}
               <span style="font-size: 0.72rem; font-weight: normal; color: var(--text-muted);">${isPast ? 'sobrou no ciclo' : 'saldo livre'}</span>
             </div>
@@ -1323,7 +1323,7 @@ export function renderComprasTab(state, activeCategory = 'todas', activeView = '
                 ${benefits.vrRollover > 0 ? `+ ${formatCurrencyWithSymbol(benefits.vrRollover)} acumulado` : (isPast ? 'Encerrado' : `${benefits.vrDays}d × R$ ${formatCurrency(benefits.vrDaily)}`)}
               </span>
             </div>
-            <div style="font-size: 1.25rem; font-weight: 800; color: #c2410c; margin-top: 0.2rem;">
+            <div style="font-size: 1.25rem; font-weight: 800; color: ${benefits.vrBalance < 0 ? '#dc2626' : '#c2410c'}; margin-top: 0.2rem;">
               ${formatCurrencyWithSymbol(benefits.vrBalance)}
               <span style="font-size: 0.72rem; font-weight: normal; color: var(--text-muted);">${isPast ? 'sobrou no ciclo' : 'saldo livre'}</span>
             </div>

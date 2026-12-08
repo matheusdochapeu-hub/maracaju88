@@ -518,20 +518,37 @@ export function getMonthlyBenefitDetails(state, targetMonthKey = null) {
   let vaBalance = 0;
   let vrBalance = 0;
 
-  // Se o ciclo tiver saldo residual/final fixado (ex: Outubro/2026 com R$ 9,84 de VA e R$ 0,16 de VR):
-  const fixedEnding = config.monthlyEndingBalances && config.monthlyEndingBalances[cycleKey];
+  // Saldo residual/final fixado (ex: Outubro/2026 com R$ 9,84 de VA) só vale para ciclos JÁ ENCERRADOS
+  // e somente quando é menor ou igual ao saldo calculado pelas compras reais (Total − Gastos).
+  // No ciclo ATIVO ou FUTURO, o saldo livre é SEMPRE o valor restante real: Total − Gastos.
+  const fixedEnding = cycleRange.isPast && config.monthlyEndingBalances
+    ? config.monthlyEndingBalances[cycleKey]
+    : null;
+
+  const computedVaBalance = Math.round((vaTotal - vaSpent) * 100) / 100;
   if (fixedEnding && fixedEnding.vaEndingBalance !== undefined) {
-    vaBalance = Math.round(Number(fixedEnding.vaEndingBalance) * 100) / 100;
-    vaSpent = Math.max(vaSpent, Math.round((vaTotal - vaBalance) * 100) / 100);
+    const fixedVa = Math.round(Number(fixedEnding.vaEndingBalance) * 100) / 100;
+    if (fixedVa <= computedVaBalance) {
+      vaBalance = fixedVa;
+      vaSpent = Math.max(vaSpent, Math.round((vaTotal - vaBalance) * 100) / 100);
+    } else {
+      vaBalance = computedVaBalance;
+    }
   } else {
-    vaBalance = Math.round((vaTotal - vaSpent) * 100) / 100;
+    vaBalance = computedVaBalance;
   }
 
+  const computedVrBalance = Math.round((vrTotal - vrSpent) * 100) / 100;
   if (fixedEnding && fixedEnding.vrEndingBalance !== undefined) {
-    vrBalance = Math.round(Number(fixedEnding.vrEndingBalance) * 100) / 100;
-    vrSpent = Math.max(vrSpent, Math.round((vrTotal - vrBalance) * 100) / 100);
+    const fixedVr = Math.round(Number(fixedEnding.vrEndingBalance) * 100) / 100;
+    if (fixedVr <= computedVrBalance) {
+      vrBalance = fixedVr;
+      vrSpent = Math.max(vrSpent, Math.round((vrTotal - vrBalance) * 100) / 100);
+    } else {
+      vrBalance = computedVrBalance;
+    }
   } else {
-    vrBalance = Math.round((vrTotal - vrSpent) * 100) / 100;
+    vrBalance = computedVrBalance;
   }
 
   const totalFoodSpent = Math.round((vaSpent + vrSpent) * 100) / 100;
@@ -666,26 +683,32 @@ export function closeBenefitCycleEarly(state, fromCycleKey, effectiveNewDateStr,
     ? Number(manualLeftovers.vrEndingBalance)
     : Math.max(0, fromDetails.vrBalance);
 
-  config.monthlyEndingBalances[fromCycleKey] = {
-    vaEndingBalance: Math.round(vaFinal * 100) / 100,
-    vrEndingBalance: Math.round(vrFinal * 100) / 100
-  };
-
   const cleanDate = (effectiveNewDateStr || getLocalDateString()).substring(0, 10);
   const nextCycleKey = cleanDate.substring(0, 7);
 
+  if (fromCycleKey !== nextCycleKey) {
+    config.monthlyEndingBalances[fromCycleKey] = {
+      vaEndingBalance: Math.round(vaFinal * 100) / 100,
+      vrEndingBalance: Math.round(vrFinal * 100) / 100
+    };
+  }
+  // Garante que o novo ciclo nunca nasça com saldo final travado
+  delete config.monthlyEndingBalances[nextCycleKey];
+
   config.monthlyCreditDates[nextCycleKey] = cleanDate;
 
-  config.monthlyRolloverOverrides[nextCycleKey] = {
-    vaRollover: Math.round(vaFinal * 100) / 100,
-    vrRollover: Math.round(vrFinal * 100) / 100
-  };
+  if (fromCycleKey !== nextCycleKey) {
+    config.monthlyRolloverOverrides[nextCycleKey] = {
+      vaRollover: Math.round(vaFinal * 100) / 100,
+      vrRollover: Math.round(vrFinal * 100) / 100
+    };
+  }
 
   return {
     fromCycleKey,
     nextCycleKey,
     creditDate: cleanDate,
-    vaRollover: config.monthlyRolloverOverrides[nextCycleKey].vaRollover,
-    vrRollover: config.monthlyRolloverOverrides[nextCycleKey].vrRollover
+    vaRollover: config.monthlyRolloverOverrides[nextCycleKey]?.vaRollover ?? 0,
+    vrRollover: config.monthlyRolloverOverrides[nextCycleKey]?.vrRollover ?? 0
   };
 }

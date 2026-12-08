@@ -223,3 +223,34 @@ test('HTML: Modais de Compra, Ajuste e Histórico de Benefícios com Rollover', 
   assert.ok(html.includes('id="modal-benefits-history"'));
   assert.ok(html.includes('id="benefits-history-content"'));
 });
+
+test('Saldo Livre no ciclo ativo: sempre calcula Total − Gastos mesmo se houver endingBalance residual', () => {
+  const activeKey = getCurrentBenefitCycleKey();
+  const state = {
+    settings: {
+      benefits: {
+        vaFixedAmount: 2050,
+        vrDailyAmount: 65,
+        monthlyDays: { [activeKey]: 13 },
+        // Simula trava indevida no ciclo ativo (bug anterior mostrava R$ 2.050,00 / R$ 845,00 em vez do restante)
+        monthlyEndingBalances: {
+          [activeKey]: { vaEndingBalance: 2050, vrEndingBalance: 845 }
+        }
+      }
+    },
+    comprasRegistros: [
+      { id: 'c1', marketName: 'Supermercado', date: `${activeKey}-07`, total: 1040.49, paymentMethod: 'va' },
+      { id: 'c2', marketName: 'Restaurante', date: `${activeKey}-07`, total: 150.00, paymentMethod: 'vr' }
+    ]
+  };
+
+  const details = getMonthlyBenefitDetails(state, activeKey);
+  assert.equal(details.vaTotal, 2050);
+  assert.equal(details.vaSpent, 1040.49);
+  assert.equal(details.vaBalance, 1009.51);
+
+  assert.equal(details.vrTotal, 845);
+  assert.equal(details.vrSpent, 150);
+  assert.equal(details.vrBalance, 695);
+  assert.equal(details.totalFoodBalance, 1704.51);
+});
