@@ -62,7 +62,8 @@ test('Análise de Mercado: Separação VA vs VR e Cálculo do Ticket Médio de C
   assert.ok(marketsAtual.includes('Padock Bar'));
 });
 
-test('Análise de Mercado: Separação por Mês/Ciclo (Ciclo Vigente Primeiro e Anteriores Acessíveis)', () => {
+test('Análise de Mercado: Separação por Mês/Ciclo (Ciclo Vigente Primeiro e Anteriores Acessíveis)', (context) => {
+  context.mock.timers.enable({ apis: ['Date'], now: new Date('2026-11-15T12:00:00Z') });
   const state = {
     settings: {
       benefits: {
@@ -101,6 +102,7 @@ test('Análise de Mercado: Separação por Mês/Ciclo (Ciclo Vigente Primeiro e 
   assert.equal(octAnalytics.vrTotal, 50.00);
   assert.equal(octAnalytics.vrAvgTicket, 50.00);
   assert.equal(octAnalytics.vrCount, 1);
+  context.mock.timers.reset();
 });
 
 test('Auto-Backup & Sync: saveState aciona automaticamente o listener registrado para a nuvem', () => {
