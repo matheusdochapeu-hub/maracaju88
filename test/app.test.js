@@ -856,7 +856,7 @@ test('Sheets: Prioridade da planilha Google e sincronização completa dos dados
     userPasswords: { matheus: "1234" },
     settings: {
       sheetsUrl: "https://script.google.com/macros/s/AKfycb.../exec",
-      sheetsToken: "Maracaju88CasalSegredo2026!",
+      sheetsToken: "test-token",
       autoSync: false,
       lastSyncTimestamp: null
     }

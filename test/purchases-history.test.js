@@ -133,6 +133,7 @@ test('Mercado: Histórico de Compras e Notas com Ordenação e Expansão de Iten
 test('Sheets Backup: preserva itens e nfeKey das compras mesmo quando JSON ultrapassa 44.000 caracteres', async () => {
   const state = getInitialState();
   state.settings.sheetsUrl = 'https://script.google.com/macros/s/test/exec';
+  state.settings.sheetsToken = 'test-token';
   state.catalog = Array.from({ length: 400 }, (_, i) => ({
     id: `cat_${i}`,
     rawName: `PRODUTO CATALOGO EXTENSO ${i} `.repeat(3),

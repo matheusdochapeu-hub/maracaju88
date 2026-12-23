@@ -402,7 +402,7 @@ export function getInitialState() {
     categories: JSON.parse(JSON.stringify(DEFAULT_CATEGORIES)),
     settings: {
       sheetsUrl: "https://script.google.com/macros/s/AKfycbywJvIREiTE3wO1J_8dE-vSXWHk4SzsU2XCvL7ktlj1CkF5T24aXMvkLa3XCadNG0sxWg/exec",
-      sheetsToken: "Maracaju88CasalSegredo2026!",
+      sheetsToken: "",
       autoSync: true,
       soundEnabled: false,
       lastSyncTimestamp: null

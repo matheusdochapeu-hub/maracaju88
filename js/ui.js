@@ -276,7 +276,10 @@ export function showToast(message, type = 'info', duration = 3000) {
   if (type === 'success') icon = '✅';
   if (type === 'error') icon = '❌';
 
-  toast.innerHTML = `<span>${icon}</span> <span>${message}</span>`;
+  toast.innerHTML = `<span>${icon}</span>`;
+  const msgSpan = document.createElement('span');
+  msgSpan.textContent = ' ' + String(message);
+  toast.appendChild(msgSpan);
   container.appendChild(toast);
 
   setTimeout(() => {
@@ -431,7 +434,7 @@ export function renderTasksTab(state, selectedFrequency = 'diaria', selectedRoom
                   </button>
                 `}
               </div>
-              ${task.notes ? `<div style="font-size: 0.75rem; color: var(--text-muted); margin-top: 2px;">${task.notes}</div>` : ''}
+              ${task.notes ? `<div style="font-size: 0.75rem; color: var(--text-muted); margin-top: 2px;">${escapeNutritionHtml(task.notes)}</div>` : ''}
             </div>
           </div>
           <div class="task-actions">
@@ -1357,7 +1360,7 @@ export function renderComprasTab(state, activeCategory = 'todas', activeView = '
                 return `
                   <div style="display: flex; justify-content: space-between; align-items: center; padding: 0.2rem 0; border-bottom: 1px dashed var(--border-subtle); font-size: 0.73rem;">
                     <span style="font-weight: 600; color: var(--text-primary);">
-                      ${p.marketName || 'Mercado'}
+                      ${escapeNutritionHtml(p.marketName || 'Mercado')}
                       <span style="font-size: 0.68rem; color: var(--text-muted); font-weight: normal; margin-left: 0.25rem;">(${pDate})</span>
                     </span>
                     <div style="display: flex; align-items: center; gap: 0.4rem;">
@@ -1509,7 +1512,7 @@ export function renderComprasTab(state, activeCategory = 'todas', activeView = '
                   ) : ''}
                   <span style="color: var(--text-muted); font-size: 0.75rem;">${userLabel}</span>
                 </div>
-                ${item.notes ? `<div style="font-size: 0.75rem; color: var(--text-muted); margin-top: 2px;">${item.notes}</div>` : ''}
+                ${item.notes ? `<div style="font-size: 0.75rem; color: var(--text-muted); margin-top: 2px;">${escapeNutritionHtml(item.notes)}</div>` : ''}
 
                 <!-- Fotos / Embalagem do Produto -->
                 <div style="margin-top: 0.4rem;">
@@ -1686,7 +1689,7 @@ export function renderComprasTab(state, activeCategory = 'todas', activeView = '
                 ${analytics.recurrentMarkets.slice(0, 5).map(m => `
                   <div class="market-spend-row">
                     <div class="market-spend-header">
-                      <span><strong>🛒 ${m.marketName}</strong> <span style="font-size: 0.72rem; color: var(--text-muted);">(${m.count}x • média ${formatCurrencyWithSymbol(m.avgTicket)})</span></span>
+                      <span><strong>🛒 ${escapeNutritionHtml(m.marketName)}</strong> <span style="font-size: 0.72rem; color: var(--text-muted);">(${m.count}x • média ${formatCurrencyWithSymbol(m.avgTicket)})</span></span>
                       <span><strong>${formatCurrencyWithSymbol(m.total)}</strong> <span style="font-size: 0.72rem; color: var(--brand-moss); font-weight: 700;">${m.percentage}%</span></span>
                     </div>
                     <div class="market-spend-bar-bg">
@@ -1881,7 +1884,7 @@ export function renderComprasTab(state, activeCategory = 'todas', activeView = '
             <div class="market-receipt-header-row">
               <div class="market-receipt-title-box">
                 <div style="display: flex; align-items: center; gap: 0.45rem; flex-wrap: wrap;">
-                  <span class="market-name" style="font-size: 1.05rem; font-weight: 800; color: var(--brand-forest);">🛒 ${p.marketName || 'Supermercado'}</span>
+                  <span class="market-name" style="font-size: 1.05rem; font-weight: 800; color: var(--brand-forest);">🛒 ${escapeNutritionHtml(p.marketName || 'Supermercado')}</span>
                   <span style="font-size: 0.68rem; font-weight: 700; padding: 0.15rem 0.45rem; border-radius: var(--radius-full); ${originStyle}">
                     ${originLabel}
                   </span>
@@ -1891,7 +1894,7 @@ export function renderComprasTab(state, activeCategory = 'todas', activeView = '
                   <span>📅 <strong>${dateFormatted}</strong></span>
                   ${purchaseCycleLabel ? `<span title="Ciclo do benefício (VA/VR): compras feitas antes do 4º dia útil contam no ciclo anterior">• 🗓️ <strong>${purchaseCycleLabel}</strong>${isCurrentPurchaseCycle ? ' (atual)' : ''}</span>` : ''}
                   ${itemsCount > 0 ? `<span>• 📦 <strong>${itemsCount} ${itemsCount === 1 ? 'item' : 'itens'}</strong></span>` : ''}
-                  ${(p.nfeKey || p.accessKey) ? `<span style="font-size: 0.7rem; color: var(--text-muted);" title="${p.nfeKey || p.accessKey}">Chave: ${(p.nfeKey || p.accessKey).slice(0, 10)}...</span>` : ''}
+                  ${(p.nfeKey || p.accessKey) ? `<span style="font-size: 0.7rem; color: var(--text-muted);" title="${escapeNutritionHtml(p.nfeKey || p.accessKey)}">Chave: ${escapeNutritionHtml((p.nfeKey || p.accessKey).slice(0, 10))}...</span>` : ''}
                 </div>
                 ${(p.splitPayment && p.splitPayment.enabled && p.splitPayment.method2 && p.splitPayment.amount2 > 0) ? `
                   <div style="font-size: 0.72rem; color: var(--brand-forest); font-weight: 700; margin-top: 0.2rem;">
@@ -1908,7 +1911,7 @@ export function renderComprasTab(state, activeCategory = 'todas', activeView = '
               </div>
             </div>
 
-            ${p.notes ? `<div style="font-size: 0.78rem; color: var(--text-secondary); background: var(--bg-tertiary); padding: 0.35rem 0.6rem; border-radius: var(--radius-sm); border-left: 3px solid var(--brand-moss); margin-top: 0.25rem;">📝 ${p.notes}</div>` : ''}
+            ${p.notes ? `<div style="font-size: 0.78rem; color: var(--text-secondary); background: var(--bg-tertiary); padding: 0.35rem 0.6rem; border-radius: var(--radius-sm); border-left: 3px solid var(--brand-moss); margin-top: 0.25rem;">📝 ${escapeNutritionHtml(p.notes)}</div>` : ''}
 
             <!-- Lista Expansível e Recolhível de Itens (exposta por padrão) -->
             ${itemsCount > 0 ? `
@@ -1929,12 +1932,12 @@ export function renderComprasTab(state, activeCategory = 'todas', activeView = '
                     return `
                     <div class="receipt-product-row">
                       <div class="receipt-product-info">
-                        <strong class="receipt-product-name">${itemName}</strong>
-                        <div class="receipt-product-sub">${itemQty} ${it.unit || 'un'} × ${formatCurrencyWithSymbol(itemUnitPrice)}</div>
+                        <strong class="receipt-product-name">${escapeNutritionHtml(itemName)}</strong>
+                        <div class="receipt-product-sub">${escapeNutritionHtml(itemQty)} ${escapeNutritionHtml(it.unit || 'un')} × ${formatCurrencyWithSymbol(itemUnitPrice)}</div>
                       </div>
                       <div class="receipt-product-side">
                         <strong class="receipt-product-price">${formatCurrencyWithSymbol(itemTotalPrice)}</strong>
-                        <button type="button" class="btn btn-secondary btn-xs" data-quick-add-receipt-item="${it.code || it.rawName || itemName}" style="padding: 0.15rem 0.45rem; font-size: 0.72rem; white-space: nowrap;" title="Colocar na lista de compras do mês">+ Lista</button>
+                        <button type="button" class="btn btn-secondary btn-xs" data-quick-add-receipt-item="${escapeNutritionHtml(it.code || it.rawName || itemName)}" style="padding: 0.15rem 0.45rem; font-size: 0.72rem; white-space: nowrap;" title="Colocar na lista de compras do mês">+ Lista</button>
                       </div>
                     </div>
                   `;
@@ -1966,7 +1969,7 @@ export function renderComprasTab(state, activeCategory = 'todas', activeView = '
                 <div class="carro-photos-container" style="margin-top: 0.35rem;">
                   ${p.photos.map((src, pIdx) => `
                     <div class="carro-thumb-wrapper" style="width: 58px; height: 58px;" data-view-photo="${src}">
-                      <img src="${src}" alt="Cupom ${p.marketName}" class="carro-thumb-img" />
+                      <img src="${src}" alt="Cupom ${escapeNutritionHtml(p.marketName)}" class="carro-thumb-img" />
                       <button class="carro-thumb-delete" data-del-purchase-photo="${p.id}" data-photo-idx="${pIdx}" title="Excluir foto">✕</button>
                     </div>
                   `).join('')}
@@ -2322,14 +2325,14 @@ export function renderCatalogModal(state, query = '', categoryFilter = 'todos', 
           <div class="comparator-card-top">
             <div style="display: flex; gap: 0.65rem; align-items: flex-start; flex: 1; min-width: 0;">
               ${thumbSrc ? `
-                <img src="${thumbSrc}" alt="${prod.alias}" class="product-photo-preview-sm" data-view-photo="${thumbSrc}" />
+                <img src="${thumbSrc}" alt="${escapeNutritionHtml(prod.alias)}" class="product-photo-preview-sm" data-view-photo="${thumbSrc}" />
               ` : `
                 <div style="width: 44px; height: 44px; border-radius: var(--radius-sm); background: rgba(46, 89, 51, 0.08); display: flex; align-items: center; justify-content: center; font-size: 1.4rem; flex-shrink: 0;">
                   ${catObj.icon}
                 </div>
               `}
               <div style="flex: 1; min-width: 0;">
-                <strong style="font-size: 0.95rem; color: var(--text-primary); line-height: 1.3; display: block; word-break: break-word;">${prod.alias || prod.rawName}</strong>
+                <strong style="font-size: 0.95rem; color: var(--text-primary); line-height: 1.3; display: block; word-break: break-word;">${escapeNutritionHtml(prod.alias || prod.rawName)}</strong>
                 <div style="display: flex; gap: 0.35rem; align-items: center; flex-wrap: wrap; margin-top: 0.2rem;">
                   <span class="tag-room">${catObj.icon} ${catObj.label}</span>
                   <span style="font-size: 0.72rem; color: var(--text-muted);">Comprado ${prod.timesBought || 1}x</span>
@@ -2409,10 +2412,10 @@ export function renderCatalogModal(state, query = '', categoryFilter = 'todos', 
             `}
             <div style="flex: 1; min-width: 0;">
               <div class="catalog-product-title">
-                <span>${prod.alias || prod.rawName}</span>
+                <span>${escapeNutritionHtml(prod.alias || prod.rawName)}</span>
               </div>
               ${prod.rawName && prod.rawName !== prod.alias ? `
-                <div class="pdf-raw-name" title="Nome original no cupom fiscal">${prod.rawName} ${prod.code ? `(${prod.code})` : ''}</div>
+                <div class="pdf-raw-name" title="Nome original no cupom fiscal">${escapeNutritionHtml(prod.rawName)} ${prod.code ? `(${escapeNutritionHtml(prod.code)})` : ''}</div>
               ` : ''}
               <div style="display: flex; gap: 0.35rem; align-items: center; flex-wrap: wrap; margin-top: 0.25rem;">
                 <span class="tag-room">${catObj.icon} ${catObj.label}</span>
@@ -2558,27 +2561,27 @@ export function renderPdfInvoiceConfirmation(state, invoiceData) {
         </div>
 
         <div class="pdf-raw-name">
-          Nota: ${item.rawName} ${item.code ? `[Cód: ${item.code}]` : ''}
+          Nota: ${escapeNutritionHtml(item.rawName)} ${item.code ? `[Cód: ${escapeNutritionHtml(item.code)}]` : ''}
         </div>
 
         <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 0.5rem;">
           <div>
             <label style="font-size: 0.72rem; color: var(--text-secondary); display: block; margin-bottom: 2px;">Apelido Popular (como você chama):</label>
-            <input type="text" class="form-control pdf-item-alias" data-idx="${idx}" value="${item.alias || item.rawName}" style="padding: 0.35rem 0.5rem; font-size: 0.85rem; font-weight: 600;" />
+            <input type="text" class="form-control pdf-item-alias" data-idx="${idx}" value="${escapeNutritionHtml(item.alias || item.rawName)}" style="padding: 0.35rem 0.5rem; font-size: 0.85rem; font-weight: 600;" />
           </div>
 
           <div>
             <label style="font-size: 0.72rem; color: var(--text-secondary); display: block; margin-bottom: 2px;">Categoria:</label>
             <select class="form-control pdf-item-category" data-idx="${idx}" style="padding: 0.35rem 0.5rem; font-size: 0.82rem;">
               ${userCats.map(c => `
-                <option value="${c.id}" ${c.id === item.category ? 'selected' : ''}>${c.icon} ${c.label}</option>
+                <option value="${escapeNutritionHtml(c.id)}" ${c.id === item.category ? 'selected' : ''}>${escapeNutritionHtml(c.icon)} ${escapeNutritionHtml(c.label)}</option>
               `).join('')}
             </select>
           </div>
         </div>
 
         <div class="pdf-item-meta" style="justify-content: space-between;">
-          <span>Qtd: <strong>${item.qty} ${item.unit || 'un'}</strong> × ${formatCurrencyWithSymbol(item.unitPrice)}</span>
+          <span>Qtd: <strong>${escapeNutritionHtml(item.qty)} ${escapeNutritionHtml(item.unit || 'un')}</strong> × ${formatCurrencyWithSymbol(item.unitPrice)}</span>
 
           <!-- Fotos do Produto -->
           <div style="display: flex; align-items: center; gap: 0.35rem;">
@@ -2703,7 +2706,7 @@ export function renderBenefitsHistoryModal(state) {
                     const pDate = p.date ? p.date.split('-').reverse().join('/') : '';
                     return `
                       <div style="display: flex; justify-content: space-between; align-items: center; font-size: 0.7rem; padding: 0.15rem 0;">
-                        <span>${p.marketName || 'Mercado'} <span style="color: var(--text-muted);">(${pDate})</span></span>
+                        <span>${escapeNutritionHtml(p.marketName || 'Mercado')} <span style="color: var(--text-muted);">(${escapeNutritionHtml(pDate)})</span></span>
                         <div style="display: flex; align-items: center; gap: 0.3rem;">
                           ${renderPurchasePaymentBadges(p, true)}
                           <strong>${formatCurrencyWithSymbol(p.total || 0)}</strong>

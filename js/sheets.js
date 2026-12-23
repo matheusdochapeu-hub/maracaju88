@@ -82,6 +82,9 @@ export async function backupToSheets(state, overrideUrl = null, overrideToken = 
   if (!url || !url.trim()) {
     throw new Error("URL do Google Apps Script não configurada.");
   }
+  if (!token || !String(token).trim()) {
+    throw new Error("Token do Google Apps Script não configurado. Configure em Ajustes & Backup.");
+  }
 
   const stripBase64 = (val) => (typeof val === 'string' && val.startsWith('data:image/')) ? '' : val;
   const stripPhotosArr = (arr) => Array.isArray(arr) ? arr.filter(p => typeof p === 'string' && !p.startsWith('data:image/')) : undefined;
@@ -354,6 +357,9 @@ export async function restoreFromSheets(state, overrideUrl = null, overrideToken
   if (!url || !url.trim()) {
     throw new Error("URL do Google Apps Script não configurada.");
   }
+  if (!token || !String(token).trim()) {
+    throw new Error("Token do Google Apps Script não configurado. Configure em Ajustes & Backup.");
+  }
 
   const endpoint = new URL(url.trim());
   endpoint.searchParams.set("action", "restore");
@@ -414,7 +420,7 @@ export function applyCloudBackup(currentState, cloudData) {
 
   // Preserva URL e Token locais se já configurados no dispositivo
   const preservedSheetsUrl = safeCurrentSettings.sheetsUrl || safeCloudSettings.sheetsUrl || "";
-  const preservedSheetsToken = safeCurrentSettings.sheetsToken || safeCloudSettings.sheetsToken || "Maracaju88CasalSegredo2026!";
+  const preservedSheetsToken = safeCurrentSettings.sheetsToken || safeCloudSettings.sheetsToken || "";
 
   // Exclusões são definitivas: a união das listas não pode ressuscitar
   // item/tarefa/compra apagada no outro aparelho.

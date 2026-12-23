@@ -7,7 +7,9 @@
 //  1. Crie uma nova planilha no Google Sheets (ex: "Maracaju 88 - Dados")
 //  2. No menu superior, clique em: Extensões > Apps Script
 //  3. Apague todo o código existente no editor e cole este script completo
-//  4. Altere a constante SHARED_SECRET abaixo (ou defina uma senha segura)
+//  4. Em Configurações do projeto > Propriedades do Script, defina MARACAJU88_TOKEN
+//     com um valor aleatório forte. O código NÃO tem token padrão (falha fechado)
+//     e o token antigo está revogado.
 //  5. Salve o projeto (Ctrl + S)
 //  6. Clique no botão azul "Implantar" (canto superior direito) > "Nova implantação"
 //  7. Em "Selecionar tipo", clique no ícone de engrenagem > "App da Web"
@@ -24,19 +26,48 @@
 //  > Versão: "Nova versão" > Salvar/Implantar (a URL permanece a mesma).
 // ============================================================
 
-var SHARED_SECRET = "Maracaju88CasalSegredo2026!"; // Altere para sua senha preferida
+// Token antigo, já vazado em commits públicos: nunca mais deve ser aceito.
+var REVOKED_SECRET_HASHES = ["d7cd5badf3ef5a34c8f7a73f5496cc0b2b0d5606d32af56da852819abd87f1e0"];
+
+function sha256Hex_(value) {
+  try {
+    var digest = Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, String(value), Utilities.Charset.UTF_8);
+    var hex = "";
+    for (var i = 0; i < digest.length; i++) {
+      var b = digest[i] < 0 ? digest[i] + 256 : digest[i];
+      var h = b.toString(16);
+      hex += (h.length === 1 ? "0" : "") + h;
+    }
+    return hex;
+  } catch(e) { return ""; }
+}
 
 function getSecretToken() {
   try {
-    var prop = PropertiesService.getScriptProperties().getProperty("MARACAJU88_TOKEN");
-    if (prop) return prop;
+    var prop = String(PropertiesService.getScriptProperties().getProperty("MARACAJU88_TOKEN") || "").trim();
+    if (!prop) return "";
+    var hash = sha256Hex_(prop);
+    if (hash && REVOKED_SECRET_HASHES.indexOf(hash) === -1) return prop;
   } catch(e) {}
-  return SHARED_SECRET;
+  return "";
+}
+
+function constantTimeEquals_(a, b) {
+  var sa = String(a == null ? "" : a);
+  var sb = String(b == null ? "" : b);
+  var diff = sa.length ^ sb.length;
+  var n = Math.max(sa.length, sb.length);
+  for (var i = 0; i < n; i++) {
+    var ca = i < sa.length ? sa.charCodeAt(i) : 0;
+    var cb = i < sb.length ? sb.charCodeAt(i) : 0;
+    diff |= ca ^ cb;
+  }
+  return diff === 0;
 }
 
 function isAuthorized(e) {
   var secret = getSecretToken();
-  if (!secret) return true;
+  if (!secret) return false;
   var token = (e && e.parameter && e.parameter.token) || "";
   if (!token && e && e.postData && e.postData.contents) {
     try {
@@ -44,7 +75,7 @@ function isAuthorized(e) {
       token = body.token || "";
     } catch(err) {}
   }
-  return token === secret;
+  return constantTimeEquals_(token, secret);
 }
 
 function createJsonResponse(data) {
