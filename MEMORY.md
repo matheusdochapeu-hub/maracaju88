@@ -1765,3 +1765,27 @@ Revisão completa do app após a entrega de edição de sub-registros de pets (v
   - `.marmitas-nutri-card` com `.marmitas-card-top` (título + check), `.marmitas-card-subtop` (local sugerido + badge) e `.marmitas-card-breakdown` com `margin-top: auto`.
 - **`js/ui.js` & `index.html`:** Refatorados `renderPersonDiaryCard`, `renderMarmitasTab`, `#marmitas-main-view` e `#modal-nutrition-diary`, atualizando cache-busting para `?v=2.10.15`.
 - **Testes:** 233/233 testes passando (`npm test`).
+
+## [2026-12-28 12:35] - Revisão e Correção Automática (/autofix)
+
+### 🔍 Problemas Identificados & Causa Raiz
+- **XSS armazenado**: títulos de tarefas, itens, notas, pets, benefícios e importações entravam em innerHTML sem escape.
+- **SSRF**: fetchNfcePageHtml buscava URL arbitrária do cliente e seguia redirecionamentos sem validar host.
+- **PDF.js 3.11.174**: versão anterior à correção da CVE-2024-4367.
+- **Erros internos**: doGet/doPost devolviam err.toString().
+
+### 🛠️ Correções Implementadas
+- Campos de texto escapados com escapeNutritionHtml/escapeHtmlText nos templates e no importador.
+- SSRF: apenas HTTPS em domínios .gov.br, sem localhost/IP, redirecionamentos limitados a 4 hops e validados a cada salto.
+- PDF.js atualizado para 4.2.67 (.mjs), loader dinâmico, worker .mjs, isEvalSupported:false e fallback disableWorker.
+- Erros internos logados; cliente recebe mensagem genérica.
+- Service worker e assets atualizados para v2.10.22.
+
+### 🧪 Validação
+- node --test test/**/*.test.js: **238 testes, 0 falhas**.
+
+### 🧠 Regras & Decisões Aprendidas
+- URLs de NFC-e devem ser allowlist .gov.br; não confiar em URL do QR sem validação.
+- Escapar nomes/notas/aliases em innerHTML; preferir textContent.
+- PDF.js atualizado; worker .mjs; isEvalSupported:false.
+- Pendências: token antigo no histórico exige rotação/redeploy manual; 2FA e logging de segurança dedicado.

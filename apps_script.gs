@@ -88,6 +88,16 @@ function createJsonResponse(data) {
 // A SEFAZ exige a URL completa do QR Code (chave + hash); repassamos
 // exatamente o que veio do leitor, só normalizando http -> https.
 // -------------------------------------------------------------
+function isAllowedNfceUrl_(url) {
+  var normalized = String(url || '').trim();
+  if (/^http:\/\//i.test(normalized)) normalized = normalized.replace(/^http:\/\//i, 'https://');
+  var m = normalized.match(/^https:\/\/([^\/?#]+)(?:[\/?#]|$)/i);
+  if (!m) return false;
+  var host = m[1].toLowerCase().replace(/:\d+$/, '');
+  if (!host || host === 'localhost' || host === '127.0.0.1' || host.indexOf('@') !== -1) return false;
+  return /(^|\.)gov\.br$/.test(host);
+}
+
 function fetchNfcePageHtml(targetUrl) {
   var normalized = String(targetUrl || '').trim();
   if (!normalized) throw new Error("URL da NFC-e não fornecida.");
@@ -95,19 +105,46 @@ function fetchNfcePageHtml(targetUrl) {
   // cru ("Argumento inválido"), então percent-encodamos antes de buscar.
   normalized = normalized.replace(/\|/g, '%7C').replace(/ /g, '%20');
   if (/^http:\/\//i.test(normalized)) normalized = normalized.replace(/^http:\/\//i, 'https://');
+  if (!isAllowedNfceUrl_(normalized)) {
+    throw new Error("Só é permitido consultar URLs oficiais (.gov.br) da SEFAZ.");
+  }
 
-  var resp = UrlFetchApp.fetch(normalized, {
-    muteHttpExceptions: true,
-    followRedirects: true,
-    headers: {
-      "User-Agent": "Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Mobile Safari/537.36",
-      "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,*/*;q=0.8",
-      "Accept-Language": "pt-BR,pt;q=0.9,en;q=0.8"
+  var resp = null;
+  var currentUrl = normalized;
+  for (var hop = 0; hop < 4; hop++) {
+    resp = UrlFetchApp.fetch(currentUrl, {
+      muteHttpExceptions: true,
+      followRedirects: false,
+      headers: {
+        "User-Agent": "Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Mobile Safari/537.36",
+        "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,*/*;q=0.8",
+        "Accept-Language": "pt-BR,pt;q=0.9,en;q=0.8"
+      }
+    });
+    var hopCode = resp.getResponseCode();
+    if (hopCode >= 300 && hopCode < 400) {
+      var hs = resp.getHeaders() || {};
+      var location = hs['Location'] || hs['location'] || hs['LOCATION'] || '';
+      if (!location) break;
+      var next = String(location);
+      if (!/^https?:\/\//i.test(next)) {
+        var baseMatch = currentUrl.match(/^https:\/\/[^\/]+/i);
+        if (!baseMatch) break;
+        if (next.indexOf('/') !== 0) next = '/' + next;
+        next = baseMatch[0] + next;
+      }
+      if (/^http:\/\//i.test(next)) next = next.replace(/^http:\/\//i, 'https://');
+      if (!isAllowedNfceUrl_(next)) throw new Error("Redirecionamento para domínio não permitido.");
+      currentUrl = next;
+      continue;
     }
-  });
-
+    break;
+  }
   var code = resp.getResponseCode();
   var text = resp.getContentText('UTF-8');
+  if (code >= 300 && code < 400) {
+    throw new Error("A SEFAZ redirecionou demais esta consulta.");
+  }
   if (code >= 400) {
     throw new Error("A SEFAZ respondeu HTTP " + code + " para esta nota.");
   }
@@ -131,7 +168,7 @@ function fetchNfcePageHtml(targetUrl) {
 // (Não rode "fetchNfcePageHtml" sozinha: ela exige uma URL e falha antes
 //  de pedir a permissão.)
 function autorizarNfce() {
-  var html = fetchNfcePageHtml('https://example.com');
+  var html = fetchNfcePageHtml('https://www.gov.br');
   Logger.log('OK: ' + html.length + ' caracteres baixados da internet.');
   return 'OK: ' + html.length;
 }
@@ -233,7 +270,8 @@ function doGet(e) {
     });
 
   } catch (err) {
-    return createJsonResponse({ status: "error", message: err.toString() });
+    try { Logger.log('Erro interno: ' + err); } catch (eLog) {}
+    return createJsonResponse({ status: "error", message: "Não foi possível concluir a operação agora. Tente novamente." });
   }
 }
 
@@ -316,7 +354,8 @@ function doPost(e) {
     });
 
   } catch (err) {
-    return createJsonResponse({ status: "error", message: err.toString() });
+    try { Logger.log('Erro interno: ' + err); } catch (eLog) {}
+    return createJsonResponse({ status: "error", message: "Não foi possível concluir a operação agora. Tente novamente." });
   }
 }
 

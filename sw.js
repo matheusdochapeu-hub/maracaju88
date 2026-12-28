@@ -2,7 +2,7 @@
 //  MARACAJU - SERVICE WORKER (PWA Offline Cache)
 // ============================================================
 
-const CACHE_NAME = 'maracaju-v2.10.21';
+const CACHE_NAME = 'maracaju-v2.10.22';
 
 // Página de contingência quando o app abre offline e o index.html não está no cache
 const OFFLINE_HTML = `<!doctype html>
@@ -48,8 +48,9 @@ const ASSETS_TO_CACHE = [
   './js/shopping-items.js',
   './js/catalog.js',
   './js/pdf-parser.js',
-  './js/vendor/pdf.min.js',
-  './js/vendor/pdf.worker.min.js',
+  './js/vendor/pdf-loader.js',
+  './js/vendor/pdf.min.mjs',
+  './js/vendor/pdf.worker.min.mjs',
   './js/vendor/jsqr.min.js',
   './js/vendor/tesseract.min.js',
   './js/vendor/tesseract-worker.min.js',

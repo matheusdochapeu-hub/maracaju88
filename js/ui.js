@@ -302,7 +302,7 @@ export function renderHeaderStats(state) {
   if (userBtn && activeUser) {
     userBtn.innerHTML = `
       <span class="user-avatar-sm">${activeUser.avatarEmoji || '👤'}</span>
-      <span>${activeUser.name}</span>
+      <span>${escapeNutritionHtml(activeUser.name)}</span>
     `;
   }
 
@@ -419,7 +419,7 @@ export function renderTasksTab(state, selectedFrequency = 'diaria', selectedRoom
               <input type="checkbox" class="task-checkbox" data-id="${task.id}" ${isDone ? 'checked' : ''} />
             </label>
             <div class="task-info">
-              <span class="task-title" title="${task.title || ''}">${task.title || 'Tarefa sem nome'}</span>
+              <span class="task-title" title="${escapeNutritionHtml(task.title || '')}">${escapeNutritionHtml(task.title || 'Tarefa sem nome')}</span>
               <div class="task-meta">
                 <span class="tag-freq">${curFreqObj.icon} ${curFreqObj.label}</span>
                 ${weekDaysBadge}
@@ -544,11 +544,11 @@ export function renderHistoryTab(state, targetDateStr = getLocalDateString()) {
       </div>
       <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; margin-top: 0.75rem; font-size: 0.85rem;">
         <div style="background: var(--bg-secondary); padding: 0.5rem 0.75rem; border-radius: var(--radius-md); border: 1px solid var(--border-subtle);">
-          <span style="color: var(--text-muted);">👨‍💻 ${state.users.user1.name}:</span>
+          <span style="color: var(--text-muted);">👨‍💻 ${escapeNutritionHtml(state.users.user1.name)}:</span>
           <strong>${historyData.userStats.matheus.count} tarefas</strong>
         </div>
         <div style="background: var(--bg-secondary); padding: 0.5rem 0.75rem; border-radius: var(--radius-md); border: 1px solid var(--border-subtle);">
-          <span style="color: var(--text-muted);">👩‍💼 ${state.users.user2.name}:</span>
+          <span style="color: var(--text-muted);">👩‍💼 ${escapeNutritionHtml(state.users.user2.name)}:</span>
           <strong>${(historyData.userStats.scarlet || historyData.userStats.esposa || {count: 0}).count} tarefas</strong>
         </div>
       </div>
@@ -572,7 +572,7 @@ export function renderHistoryTab(state, targetDateStr = getLocalDateString()) {
     html += historyData.tasksDone.map(({ task, entry }) => `
       <div class="history-item done">
         <div>
-          <div style="font-weight: 600; font-size: 0.9rem;">${task.title}</div>
+          <div style="font-weight: 600; font-size: 0.9rem;">${escapeNutritionHtml(task.title)}</div>
           <div style="font-size: 0.75rem; color: var(--text-muted);">
             Feito por <strong>${entry.doneBy}</strong> às ${entry.completedAt || '--:--'} • Cômodo: ${task.room}
           </div>
@@ -589,7 +589,7 @@ export function renderHistoryTab(state, targetDateStr = getLocalDateString()) {
     html += historyData.tasksPending.map(task => `
       <div class="history-item pending">
         <div>
-          <div style="font-weight: 600; font-size: 0.9rem;">${task.title}</div>
+          <div style="font-weight: 600; font-size: 0.9rem;">${escapeNutritionHtml(task.title)}</div>
           <div style="font-size: 0.75rem; color: var(--text-muted);">
             Cômodo: ${task.room} • Previsto para: ${task.assignedTo === 'ambos' ? 'Casal' : task.assignedTo}
           </div>
@@ -788,7 +788,7 @@ export function renderCarroTab(state, categoryFilter = 'todas', statusFilter = '
             <span class="tag-room">${catObj.icon} ${catObj.label}</span>
           </div>
 
-          <h3 style="font-size: 1.05rem; font-weight: 700; line-height: 1.3; margin-bottom: 0.35rem; word-break: break-word; overflow-wrap: anywhere;">${item.title}</h3>
+          <h3 style="font-size: 1.05rem; font-weight: 700; line-height: 1.3; margin-bottom: 0.35rem; word-break: break-word; overflow-wrap: anywhere;">${escapeNutritionHtml(item.title)}</h3>
 
           ${item.notes ? `<p style="font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 0.65rem; word-break: break-word; overflow-wrap: anywhere; line-height: 1.45;">${formatDescriptionWithLinks(item.notes)}</p>` : ''}
 
@@ -829,7 +829,7 @@ export function renderCarroTab(state, categoryFilter = 'todas', statusFilter = '
               <div class="carro-photos-container">
                 ${photos.map((src, pIdx) => `
                   <div class="carro-thumb-wrapper" data-view-photo="${src}">
-                    <img src="${src}" alt="Foto ${item.title}" class="carro-thumb-img" />
+                    <img src="${src}" alt="Foto ${escapeNutritionHtml(item.title)}" class="carro-thumb-img" />
                     <button class="carro-thumb-delete" data-del-photo="${item.id}" data-photo-idx="${pIdx}" title="Excluir foto">✕</button>
                   </div>
                 `).join('')}
@@ -850,7 +850,7 @@ export function renderCarroTab(state, categoryFilter = 'todas', statusFilter = '
                 ${links.map(l => `
                   <span class="carro-link-chip">
                     <a href="${l.url}" target="_blank" rel="noopener noreferrer" style="color: inherit; text-decoration: none;">
-                      🔗 ${l.title}
+                      🔗 ${escapeNutritionHtml(l.title)}
                     </a>
                     <button class="carro-link-delete" data-del-link="${item.id}" data-link-id="${l.id}" title="Remover link">✕</button>
                   </span>
@@ -975,7 +975,7 @@ export function renderReformasTab(state, statusFilter = 'todas', categoryFilter 
             <span class="project-status-badge status-${ref.status}">${ref.status}</span>
             <span class="tag-room">${roomObj.icon} ${roomObj.label}</span>
           </div>
-          <h3 style="font-size: 1.05rem; font-weight: 700; line-height: 1.3; margin-bottom: 0.4rem; word-break: break-word; overflow-wrap: anywhere;">${ref.title}</h3>
+          <h3 style="font-size: 1.05rem; font-weight: 700; line-height: 1.3; margin-bottom: 0.4rem; word-break: break-word; overflow-wrap: anywhere;">${escapeNutritionHtml(ref.title)}</h3>
           ${ref.description ? `<p style="font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 0.75rem; word-break: break-word; overflow-wrap: anywhere; line-height: 1.45;">${formatDescriptionWithLinks(ref.description)}</p>` : ''}
           
           <div style="background: var(--bg-tertiary); padding: 0.6rem 0.85rem; border-radius: var(--radius-md); border: 1px solid var(--border-subtle); margin-bottom: 0.75rem; font-size: 0.8rem; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 0.4rem;">
@@ -1008,7 +1008,7 @@ export function renderReformasTab(state, statusFilter = 'todas', categoryFilter 
               <div class="carro-photos-container">
                 ${photos.map((src, pIdx) => `
                   <div class="carro-thumb-wrapper" data-view-photo="${src}">
-                    <img src="${src}" alt="Foto ${ref.title}" class="carro-thumb-img" />
+                    <img src="${src}" alt="Foto ${escapeNutritionHtml(ref.title)}" class="carro-thumb-img" />
                     <button class="carro-thumb-delete" data-del-reforma-photo="${ref.id}" data-photo-idx="${pIdx}" title="Excluir foto">✕</button>
                   </div>
                 `).join('')}
@@ -1029,7 +1029,7 @@ export function renderReformasTab(state, statusFilter = 'todas', categoryFilter 
                 ${links.map(l => `
                   <span class="carro-link-chip">
                     <a href="${l.url}" target="_blank" rel="noopener noreferrer" style="color: inherit; text-decoration: none;">
-                      🔗 ${l.title}
+                      🔗 ${escapeNutritionHtml(l.title)}
                     </a>
                     <button class="carro-link-delete" data-del-reforma-link="${ref.id}" data-link-id="${l.id}" title="Remover link">✕</button>
                   </span>
@@ -1144,7 +1144,7 @@ export function renderSonhosTab(state, categoryFilter = 'todas') {
             <span class="project-status-badge status-andamento">${sonho.status}</span>
             <span class="tag-room">${catObj.icon} ${catObj.label}</span>
           </div>
-          <h3 style="font-size: 1.1rem; font-weight: 700; line-height: 1.3; margin-bottom: 0.4rem; word-break: break-word; overflow-wrap: anywhere;">${sonho.title}</h3>
+          <h3 style="font-size: 1.1rem; font-weight: 700; line-height: 1.3; margin-bottom: 0.4rem; word-break: break-word; overflow-wrap: anywhere;">${escapeNutritionHtml(sonho.title)}</h3>
           ${sonho.description ? `<p style="font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 0.75rem; word-break: break-word; overflow-wrap: anywhere; line-height: 1.45;">${formatDescriptionWithLinks(sonho.description)}</p>` : ''}
 
           ${sonho.targetAmount > 0 ? `
@@ -1185,7 +1185,7 @@ export function renderSonhosTab(state, categoryFilter = 'todas') {
               <div class="carro-photos-container">
                 ${sonho.photos.map((src, pIdx) => `
                   <div class="carro-thumb-wrapper" data-view-photo="${src}">
-                    <img src="${src}" alt="Foto ${sonho.title}" class="carro-thumb-img" />
+                    <img src="${src}" alt="Foto ${escapeNutritionHtml(sonho.title)}" class="carro-thumb-img" />
                     <button class="carro-thumb-delete" data-del-sonho-photo="${sonho.id}" data-photo-idx="${pIdx}" title="Excluir foto">✕</button>
                   </div>
                 `).join('')}
@@ -1485,7 +1485,7 @@ export function renderComprasTab(state, activeCategory = 'todas', activeView = '
                 <input type="checkbox" class="shopping-checkbox" data-id="${item.id}" ${item.bought ? 'checked' : ''} />
               </label>
               <div class="shopping-info">
-                <span class="shopping-title">${item.title || item.name}</span>
+                <span class="shopping-title">${escapeNutritionHtml(item.title || item.name)}</span>
                 <div class="shopping-meta">
                   <span class="tag-room">${catObj.icon} ${catObj.label}</span>
                   <span class="shopping-qty-pill">${qtyParsed.text}</span>
@@ -1530,7 +1530,7 @@ export function renderComprasTab(state, activeCategory = 'todas', activeView = '
                     <div class="carro-photos-container" style="margin-top: 0.25rem;">
                       ${item.photos.map((src, pIdx) => `
                         <div class="carro-thumb-wrapper" style="width: 58px; height: 58px;" data-view-photo="${src}">
-                          <img src="${src}" alt="Foto ${item.title || item.name}" class="carro-thumb-img" />
+                          <img src="${src}" alt="Foto ${escapeNutritionHtml(item.title || item.name)}" class="carro-thumb-img" />
                           <button class="carro-thumb-delete" data-del-shopping-photo="${item.id}" data-photo-idx="${pIdx}" title="Excluir foto">✕</button>
                         </div>
                       `).join('')}
@@ -2025,7 +2025,7 @@ export function renderSettingsTab(state, activeCategoryModule = 'tarefas') {
         const session = JSON.parse(raw);
         sessionUserEl.innerHTML = `
           <span>${session.avatarEmoji || '👤'}</span>
-          <span>${session.name}</span>
+          <span>${escapeNutritionHtml(session.name)}</span>
         `;
       } catch (e) {
         sessionUserEl.textContent = 'Sessão ativa';
@@ -2404,7 +2404,7 @@ export function renderCatalogModal(state, query = '', categoryFilter = 'todos', 
         <div class="catalog-card-header">
           <div style="display: flex; gap: 0.65rem; align-items: flex-start; flex: 1;">
             ${thumbSrc ? `
-              <img src="${thumbSrc}" alt="${prod.alias}" class="product-photo-preview-sm" data-view-photo="${thumbSrc}" />
+              <img src="${thumbSrc}" alt="${escapeNutritionHtml(prod.alias)}" class="product-photo-preview-sm" data-view-photo="${thumbSrc}" />
             ` : `
               <div style="width: 44px; height: 44px; border-radius: var(--radius-sm); background: rgba(46, 89, 51, 0.08); display: flex; align-items: center; justify-content: center; font-size: 1.4rem; flex-shrink: 0;">
                 ${catObj.icon}
@@ -2828,12 +2828,12 @@ function renderPetsMainListView(container, state, pets, speciesFilter, searchQue
         <div class="pet-card-main" data-toggle-pet-cascade="${pet.id}">
           <div class="pet-avatar-wrapper">
             ${photoSrc ? `
-              <img src="${photoSrc}" alt="${pet.nome}" class="pet-avatar-img" />
+              <img src="${photoSrc}" alt="${escapeNutritionHtml(pet.nome)}" class="pet-avatar-img" />
             ` : `
               <div class="pet-avatar-placeholder">${speciesEmoji}</div>
             `}
             <span class="pet-species-badge">${speciesEmoji}</span>
-            <label class="pet-avatar-cam-badge" title="Tirar foto ou escolher imagem para ${pet.nome}" onclick="event.stopPropagation();">
+            <label class="pet-avatar-cam-badge" title="Tirar foto ou escolher imagem para ${escapeNutritionHtml(pet.nome)}" onclick="event.stopPropagation();">
               📸
               <input type="file" accept="image/*" class="input-pet-photo-card" data-pet-id="${pet.id}" style="display:none;" />
             </label>
@@ -2842,7 +2842,7 @@ function renderPetsMainListView(container, state, pets, speciesFilter, searchQue
           <div class="pet-meta">
             <div class="pet-name-row">
               <div class="pet-title-box">
-                <span class="pet-card-name">${pet.nome}</span>
+                <span class="pet-card-name">${escapeNutritionHtml(pet.nome)}</span>
                 <span class="pet-age-pill" title="Nascimento: ${pet.dataNascimento || 'Não informado'}">🎂 ${idade}</span>
               </div>
               <span class="cascade-chevron" id="chevron-${pet.id}">▲</span>
@@ -2924,7 +2924,7 @@ function renderPetCategoryView(container, state, subTab, selectedPetId, pets) {
           : (p.especie === 'gato' ? '🐱' : '🐶');
         return `
           <button type="button" class="pet-filter-btn ${selectedPetId === p.id ? 'active' : ''}" data-select-pet-filter="${p.id}">
-            ${icon} ${p.nome}
+            ${icon} ${escapeNutritionHtml(p.nome)}
           </button>
         `;
       }).join('')}
@@ -2942,7 +2942,7 @@ function renderPetCategoryView(container, state, subTab, selectedPetId, pets) {
         </span>
         <div>
           <div style="font-weight: 800; color: var(--brand-moss-dark); font-size: 0.95rem;">
-            Filtrando por: ${selectedPet.nome}
+            Filtrando por: ${escapeNutritionHtml(selectedPet.nome)}
           </div>
           <div style="font-size: 0.75rem; color: var(--text-muted);">
             ${selectedPet.raca || 'SRD'} • ${calculatePetAge(selectedPet.dataNascimento) || 'Idade N/A'} ${selectedPet.pesoKg ? `• ${selectedPet.pesoKg} kg` : ''}
@@ -3353,7 +3353,7 @@ function renderPetCategoryView(container, state, subTab, selectedPetId, pets) {
         <div class="pet-kpi-card">
           <span class="pet-kpi-title">💰 Total Investido</span>
           <span class="pet-kpi-value">${formatCurrencyWithSymbol(totalGasto)}</span>
-          <span class="pet-kpi-badge" style="background: rgba(16, 185, 129, 0.15); color: #047857;">${selectedPet ? selectedPet.nome : 'Todos os Pets'}</span>
+          <span class="pet-kpi-badge" style="background: rgba(16, 185, 129, 0.15); color: #047857;">${selectedPet ? escapeNutritionHtml(selectedPet.nome) : 'Todos os Pets'}</span>
         </div>
       </div>
 
@@ -3382,7 +3382,7 @@ function renderPetCategoryView(container, state, subTab, selectedPetId, pets) {
                   </span>
                 </div>
                 <div style="font-weight: 700; color: var(--text-primary); font-size: 0.95rem; margin-top: 2px;">
-                  ${it.nome}
+                  ${escapeNutritionHtml(it.nome)}
                 </div>
                 <div style="font-size: 0.78rem; color: var(--text-secondary); margin-top: 2px;">
                   📅 Compra: <strong>${(it.dataCompra || '').split('-').reverse().join('/')}</strong>
@@ -3437,12 +3437,12 @@ export function renderPetFolderModal(state, petId, activeFolderTab = 'racao') {
     headerEl.innerHTML = `
       <div style="display: flex; align-items: center; gap: 0.85rem; margin-bottom: 0.75rem;">
         <div class="pet-avatar-wrapper" style="width: 52px; height: 52px;">
-          ${photoSrc ? `<img src="${photoSrc}" alt="${pet.nome}" class="pet-avatar-img" />` : `<div class="pet-avatar-placeholder" style="font-size: 1.5rem;">${speciesEmoji}</div>`}
+          ${photoSrc ? `<img src="${photoSrc}" alt="${escapeNutritionHtml(pet.nome)}" class="pet-avatar-img" />` : `<div class="pet-avatar-placeholder" style="font-size: 1.5rem;">${speciesEmoji}</div>`}
           <span class="pet-species-badge">${speciesEmoji}</span>
         </div>
         <div style="flex: 1; min-width: 0;">
           <div style="display: flex; align-items: baseline; gap: 0.4rem; flex-wrap: wrap;">
-            <h3 style="margin: 0; font-size: 1.25rem; font-weight: 800; color: var(--brand-moss-dark);">${pet.nome}</h3>
+            <h3 style="margin: 0; font-size: 1.25rem; font-weight: 800; color: var(--brand-moss-dark);">${escapeNutritionHtml(pet.nome)}</h3>
             <span class="pet-age-pill">🎂 ${idade}</span>
           </div>
           <div style="font-size: 0.78rem; color: var(--text-muted); margin-top: 2px;">
@@ -3665,7 +3665,7 @@ export function renderPetFolderModal(state, petId, activeFolderTab = 'racao') {
         ${vermList.length === 0 ? `<p style="color: var(--text-muted); font-size: 0.8rem; text-align: center; padding: 0.5rem;">Nenhum vermífugo registrado.</p>` : vermList.map(vm => `
           <div class="pet-sub-entry-card">
             <div style="flex: 1; min-width: 0;">
-              <div style="font-weight: 700; font-size: 0.85rem; color: #047857;">${vm.nome}</div>
+              <div style="font-weight: 700; font-size: 0.85rem; color: #047857;">${escapeNutritionHtml(vm.nome)}</div>
               <div style="font-size: 0.75rem; color: var(--text-muted); margin-top: 2px;">
                 📅 Data: ${vm.dataAplicacao.split('-').reverse().join('/')} • Peso: ${vm.pesoAnimalKg} kg
               </div>
@@ -3697,14 +3697,14 @@ export function renderPetFolderModal(state, petId, activeFolderTab = 'racao') {
         ${list.length === 0 ? `<p style="color: var(--text-muted); font-size: 0.8rem; text-align: center; padding: 1.5rem;">Nenhum exame ou consulta registrada.</p>` : list.map(e => `
           <div class="pet-sub-entry-card">
             <div style="flex: 1; min-width: 0;">
-              <div style="font-weight: 700; font-size: 0.85rem; color: var(--brand-moss-dark);">${e.tipo}</div>
+              <div style="font-weight: 700; font-size: 0.85rem; color: var(--brand-moss-dark);">${escapeNutritionHtml(e.tipo)}</div>
               <div style="font-size: 0.75rem; color: var(--text-muted); margin-top: 2px;">
-                📅 Data: ${e.data.split('-').reverse().join('/')} ${e.clinica ? `• ${e.clinica}` : ''} ${e.veterinario ? `• Dr(a). ${e.veterinario}` : ''}
+                📅 Data: ${escapeNutritionHtml(e.data.split('-').reverse().join('/'))} ${e.clinica ? `• ${escapeNutritionHtml(e.clinica)}` : ''} ${e.veterinario ? `• Dr(a). ${escapeNutritionHtml(e.veterinario)}` : ''}
               </div>
-              ${e.descricao ? `<div style="font-size: 0.78rem; color: var(--text-primary); margin-top: 4px;">${e.descricao}</div>` : ''}
+              ${e.descricao ? `<div style="font-size: 0.78rem; color: var(--text-primary); margin-top: 4px;">${escapeNutritionHtml(e.descricao)}</div>` : ''}
               ${e.pendencias ? `
                 <div style="margin-top: 4px; font-size: 0.75rem; color: #b45309; background: #fef3c7; border: 1px solid #fde68a; border-radius: var(--radius-sm); padding: 0.2rem 0.4rem;">
-                  <strong>Pendência:</strong> ${e.pendencias}
+                  <strong>Pendência:</strong> ${escapeNutritionHtml(e.pendencias)}
                 </div>
               ` : ''}
               ${(e.fotos && e.fotos.length > 0) ? `
@@ -3745,7 +3745,7 @@ export function renderPetFolderModal(state, petId, activeFolderTab = 'racao') {
           return `
           <div class="pet-sub-entry-card">
             <div style="flex: 1; min-width: 0;">
-              <div style="font-weight: 700; font-size: 0.85rem; color: var(--brand-moss-dark);">${it.nome}</div>
+              <div style="font-weight: 700; font-size: 0.85rem; color: var(--brand-moss-dark);">${escapeNutritionHtml(it.nome)}</div>
               <div style="font-size: 0.75rem; color: var(--text-muted); margin-top: 2px;">
                 ${tipoInfo.icon} ${tipoInfo.label} • 📅 Compra: ${(it.dataCompra || '').split('-').reverse().join('/')}
                 ${it.valor ? ` • Valor: ${formatCurrencyWithSymbol(it.valor)}` : ''}
@@ -3767,10 +3767,10 @@ export function renderPetFolderModal(state, petId, activeFolderTab = 'racao') {
       <div style="display: flex; flex-direction: column; gap: 0.85rem;">
         <div style="display: flex; gap: 1rem; align-items: center; background: var(--bg-secondary); padding: 0.85rem; border-radius: var(--radius-md);">
           <div class="pet-avatar-wrapper" style="width: 64px; height: 64px;">
-            ${photoSrc ? `<img src="${photoSrc}" alt="${pet.nome}" class="pet-avatar-img" />` : `<div class="pet-avatar-placeholder" style="font-size: 1.8rem;">${speciesEmoji}</div>`}
+            ${photoSrc ? `<img src="${photoSrc}" alt="${escapeNutritionHtml(pet.nome)}" class="pet-avatar-img" />` : `<div class="pet-avatar-placeholder" style="font-size: 1.8rem;">${speciesEmoji}</div>`}
           </div>
           <div style="flex: 1;">
-            <div style="font-weight: 800; font-size: 1.15rem; color: var(--brand-moss-dark);">${pet.nome}</div>
+            <div style="font-weight: 800; font-size: 1.15rem; color: var(--brand-moss-dark);">${escapeNutritionHtml(pet.nome)}</div>
             <div style="font-size: 0.8rem; color: var(--text-secondary); margin-top: 2px;">
               Idade atual: <strong>${idade}</strong>
             </div>
@@ -3988,7 +3988,7 @@ export function renderShoppingTab(
         <!-- Foto / Capa do Produto se houver -->
         ${hasPhoto ? `
           <div style="position: relative; margin: -1rem -1rem 0.75rem -1rem; height: 160px; overflow: hidden; border-radius: var(--radius-lg) var(--radius-lg) 0 0; background: #000; cursor: pointer;" data-shopping-view-photo="${it.id}">
-            <img src="${firstPhoto}" alt="${it.title}" style="width: 100%; height: 100%; object-fit: cover;" />
+            <img src="${firstPhoto}" alt="${escapeNutritionHtml(it.title)}" style="width: 100%; height: 100%; object-fit: cover;" />
             <div style="position: absolute; bottom: 8px; right: 8px; background: rgba(0, 0, 0, 0.65); color: #fff; font-size: 0.72rem; padding: 2px 8px; border-radius: 12px; backdrop-filter: blur(4px);">
               📷 ${it.photos.length} ${it.photos.length === 1 ? 'foto' : 'fotos'}
             </div>
@@ -4011,7 +4011,7 @@ export function renderShoppingTab(
 
         <!-- Título e Loja -->
         <h3 style="font-size: 1.05rem; font-weight: 700; line-height: 1.3; margin-bottom: 0.25rem; color: var(--text-primary); word-break: break-word; overflow-wrap: anywhere; ${isBought ? 'text-decoration: line-through;' : ''}">
-          ${it.title}
+          ${escapeNutritionHtml(it.title)}
         </h3>
 
         ${it.store ? `
@@ -4924,7 +4924,7 @@ export function renderMarmitasTab(state, activePerson = 'casal', period = 7, sco
                 <div class="marmitas-preset-row">
                   ${hortiSaladas.map(it => `
                     <button type="button" class="btn btn-xs ${it.selected ? 'btn-primary' : 'btn-secondary'}" data-marmitas-horti-toggle="${it.id}">
-                      ${it.icon} ${it.name} (${it.qtyText})
+                      ${it.icon} ${escapeNutritionHtml(it.name)} (${it.qtyText})
                     </button>
                   `).join('')}
                 </div>
@@ -4935,7 +4935,7 @@ export function renderMarmitasTab(state, activePerson = 'casal', period = 7, sco
                 <div class="marmitas-preset-row">
                   ${hortiLegumes.map(it => `
                     <button type="button" class="btn btn-xs ${it.selected ? 'btn-primary' : 'btn-secondary'}" data-marmitas-horti-toggle="${it.id}">
-                      ${it.icon} ${it.name.replace(' para cozinhar', '')} (${it.qtyText})
+                      ${escapeNutritionHtml(it.icon)} ${escapeNutritionHtml(it.name.replace(' para cozinhar', ''))} (${escapeNutritionHtml(it.qtyText)})
                     </button>
                   `).join('')}
                 </div>
@@ -4946,7 +4946,7 @@ export function renderMarmitasTab(state, activePerson = 'casal', period = 7, sco
                 <div class="marmitas-preset-row">
                   ${hortiFrutas.map(it => `
                     <button type="button" class="btn btn-xs ${it.selected ? 'btn-primary' : 'btn-secondary'}" data-marmitas-horti-toggle="${it.id}" style="${it.optional && !it.selected ? 'border-style: dashed;' : ''}" title="${escapeNutritionHtml(it.notes)}">
-                      ${it.icon} ${it.name} (${it.qtyText})
+                      ${it.icon} ${escapeNutritionHtml(it.name)} (${it.qtyText})
                     </button>
                   `).join('')}
                 </div>
@@ -5100,7 +5100,7 @@ export function renderMarmitasTab(state, activePerson = 'casal', period = 7, sco
               <input type="checkbox" data-marmitas-prep-check="${step.id}" ${done ? 'checked' : ''} style="width: 18px; height: 18px; margin-top: 2px; accent-color: var(--brand-forest); flex-shrink: 0;" />
               <div style="min-width: 0; flex: 1;">
                 <div style="font-size: 0.8rem; font-weight: 700; line-height: 1.3; ${done ? 'text-decoration: line-through; color: var(--text-muted);' : 'color: var(--text-primary);'}">
-                  ${step.icon} ${step.title}
+                  ${step.icon} ${escapeNutritionHtml(step.title)}
                 </div>
                 <div style="font-size: 0.73rem; color: var(--text-muted); margin-top: 0.15rem; line-height: 1.35;">
                   ${step.detail}

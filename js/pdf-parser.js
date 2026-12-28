@@ -670,21 +670,27 @@ export function reconstructSpatialLines(items) {
  * Lê o arquivo PDF no navegador usando pdf.js e extrai todo o texto com reconstrução espacial.
  */
 export async function extractTextFromPdfFile(fileOrBlob) {
-  if (typeof window === 'undefined' || !window.pdfjsLib) {
+  if (typeof window === 'undefined') {
+    throw new Error('A biblioteca de leitura de PDF (PDF.js) não está carregada no navegador.');
+  }
+  if (!window.pdfjsLib && window.pdfjsLibReady) {
+    try { await window.pdfjsLibReady; } catch (e) {}
+  }
+  if (!window.pdfjsLib) {
     throw new Error('A biblioteca de leitura de PDF (PDF.js) não está carregada no navegador.');
   }
 
   // Garante que o worker do PDF.js esteja configurado com URL absoluta compatível com PWA
   if (!window.pdfjsLib.GlobalWorkerOptions.workerSrc) {
     try {
-      window.pdfjsLib.GlobalWorkerOptions.workerSrc = new URL('js/vendor/pdf.worker.min.js', window.location.href).href;
+      window.pdfjsLib.GlobalWorkerOptions.workerSrc = new URL('js/vendor/pdf.worker.min.mjs', window.location.href).href;
     } catch {
-      window.pdfjsLib.GlobalWorkerOptions.workerSrc = './js/vendor/pdf.worker.min.js';
+      window.pdfjsLib.GlobalWorkerOptions.workerSrc = './js/vendor/pdf.worker.min.mjs';
     }
   }
 
   const arrayBuffer = await fileOrBlob.arrayBuffer();
-  const pdf = await window.pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+  const pdf = await window.pdfjsLib.getDocument({ data: arrayBuffer, isEvalSupported: false }).promise;
   const numPages = pdf.numPages;
   let fullText = '';
   let rawText = '';

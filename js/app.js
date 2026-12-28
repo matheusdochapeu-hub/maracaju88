@@ -4203,7 +4203,7 @@ function initComprasModule() {
           qty: `${it.qty} ${it.unit || 'un'}`,
           unitPrice: it.unitPrice,
           price: it.unitPrice,
-          notes: `Importado de ${currentPendingPdfInvoice.marketName || 'Supermercado'}`
+          notes: `Importado de ${escapeHtmlText(currentPendingPdfInvoice.marketName || 'Supermercado')}`
         });
       });
 
@@ -5862,9 +5862,9 @@ function initQrCodeScanner() {
         const hasDetailed = Array.isArray(pendingPurchase.items) && pendingPurchase.items.length > 0 && pendingPurchase.items.some(i => i.code !== 'COMPRA');
         if (!hasDetailed && val > 0) {
           pendingPurchase.items = [{
-            name: `Compra ${pendingPurchase.marketName || 'Mercado'}`,
-            rawName: `Compra ${pendingPurchase.marketName || 'Mercado'}`,
-            alias: `Compra ${pendingPurchase.marketName || 'Mercado'}`,
+            name: `Compra ${escapeHtmlText(pendingPurchase.marketName || 'Mercado')}`,
+            rawName: `Compra ${escapeHtmlText(pendingPurchase.marketName || 'Mercado')}`,
+            alias: `Compra ${escapeHtmlText(pendingPurchase.marketName || 'Mercado')}`,
             code: 'COMPRA',
             quantity: 1,
             unit: 'UN',
@@ -5878,7 +5878,7 @@ function initQrCodeScanner() {
             if (itemsCountEl) itemsCountEl.textContent = '1';
             itemsListEl.innerHTML = `
               <div style="display: flex; justify-content: space-between; align-items: center; padding: 0.35rem 0.2rem;">
-                <div><strong style="color: var(--text-primary);">1. Compra ${pendingPurchase.marketName || 'Mercado'}</strong></div>
+                <div><strong style="color: var(--text-primary);">1. Compra ${escapeHtmlText(pendingPurchase.marketName || 'Mercado')}</strong></div>
                 <div style="font-weight: 700; color: var(--success);">${formatCurrencyWithSymbol(val)}</div>
               </div>
             `;
@@ -6865,7 +6865,7 @@ function initPetsModule() {
       selects.forEach(sel => {
         sel.innerHTML = (state.pets || []).map(p => `
           <option value="${p.id}" ${p.id === targetPetId ? 'selected' : ''}>
-            ${p.especie === 'gato' ? '🐱' : '🐶'} ${p.nome}
+            ${p.especie === 'gato' ? '🐱' : '🐶'} ${escapeHtmlText(p.nome)}
           </option>
         `).join('');
         if (targetPetId) sel.value = targetPetId;
@@ -7223,7 +7223,7 @@ function initPetsModule() {
     if (!selectEl) return;
     selectEl.innerHTML = (state.pets || []).map(p => `
       <option value="${p.id}" ${p.id === selectedPetId ? 'selected' : ''}>
-        ${p.especie === 'gato' ? '🐱' : '🐶'} ${p.nome}
+        ${p.especie === 'gato' ? '🐱' : '🐶'} ${escapeHtmlText(p.nome)}
       </option>
     `).join('');
     if (selectedPetId) selectEl.value = selectedPetId;
