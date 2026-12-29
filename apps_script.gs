@@ -29,6 +29,95 @@
 // Token antigo, já vazado em commits públicos: nunca mais deve ser aceito.
 var REVOKED_SECRET_HASHES = ["d7cd5badf3ef5a34c8f7a73f5496cc0b2b0d5606d32af56da852819abd87f1e0"];
 
+var MAX_BODY_CHARS = 900000;
+var INVALID_TOKEN_LIMIT_PER_MIN = 20;
+var EXPENSIVE_ACTION_LIMIT_PER_MIN = 30;
+var ALLOWED_POST_KEYS = {
+  action: 1, token: 1, data: 1, url: 1, fast: 1,
+  version: 1, lastUpdated: 1, activeUserId: 1, deletedIds: 1,
+  users: 1, gamification: 1, tasks: 1, history: 1,
+  carro: 1, reformas: 1, sonhos: 1, shoppingWishlist: 1,
+  compras: 1, comprasRegistros: 1, deletedPetIds: 1, pets: 1,
+  catalog: 1, nutrition: 1, categories: 1, rotinaMatheus: 1,
+  userPasswords: 1, settings: 1
+};
+var ALLOWED_STATE_KEYS = {
+  version: 1, lastUpdated: 1, activeUserId: 1, deletedIds: 1,
+  users: 1, gamification: 1, tasks: 1, history: 1,
+  carro: 1, reformas: 1, sonhos: 1, shoppingWishlist: 1,
+  compras: 1, comprasRegistros: 1, deletedPetIds: 1, pets: 1,
+  catalog: 1, nutrition: 1, categories: 1, rotinaMatheus: 1,
+  userPasswords: 1, settings: 1
+};
+
+function stripProto_(value, depth) {
+  if (!value || typeof value !== "object") return value;
+  if ((depth || 0) > 16) return null;
+  if (Array.isArray(value)) {
+    var arr = [];
+    for (var i = 0; i < value.length; i++) arr.push(stripProto_(value[i], (depth || 0) + 1));
+    return arr;
+  }
+  var out = {};
+  for (var k in value) {
+    if (!Object.prototype.hasOwnProperty.call(value, k)) continue;
+    if (k === "__proto__" || k === "constructor" || k === "prototype") continue;
+    out[k] = stripProto_(value[k], (depth || 0) + 1);
+  }
+  return out;
+}
+
+function whitelistObject_(obj, allowedMap) {
+  if (!obj || typeof obj !== "object" || Array.isArray(obj)) return {};
+  var out = {};
+  for (var k in obj) {
+    if (!Object.prototype.hasOwnProperty.call(obj, k)) continue;
+    if (!allowedMap[k]) continue;
+    out[k] = obj[k];
+  }
+  return out;
+}
+
+function sanitizeCell_(val) {
+  if (typeof val !== "string") return val;
+  if (/^[\t\r\n ]*[=+\-@]/.test(val)) return "'" + val;
+  return val;
+}
+
+function checkPreAuthRateLimit_() {
+  try {
+    var cache = CacheService.getScriptCache();
+    var minute = Math.floor(Date.now() / 60000);
+    var badCount = Number(cache.get("rl_bad_" + minute) || 0);
+    return badCount < INVALID_TOKEN_LIMIT_PER_MIN;
+  } catch (e) {
+    return true;
+  }
+}
+
+function recordFailedAuth_() {
+  try {
+    var cache = CacheService.getScriptCache();
+    var minute = Math.floor(Date.now() / 60000);
+    var key = "rl_bad_" + minute;
+    var count = Number(cache.get(key) || 0) + 1;
+    cache.put(key, String(count), 120);
+  } catch (e) {}
+}
+
+function checkExpensiveRateLimit_(action) {
+  try {
+    var cache = CacheService.getScriptCache();
+    var minute = Math.floor(Date.now() / 60000);
+    var key = "rl_exp_" + String(action || "") + "_" + minute;
+    var count = Number(cache.get(key) || 0) + 1;
+    cache.put(key, String(count), 120);
+    return count <= EXPENSIVE_ACTION_LIMIT_PER_MIN;
+  } catch (e) {
+    return true;
+  }
+}
+
 function sha256Hex_(value) {
   try {
     var digest = Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, String(value), Utilities.Charset.UTF_8);
@@ -183,15 +272,22 @@ function testarNfce() {
 // -------------------------------------------------------------
 function doGet(e) {
   try {
+    if (!checkPreAuthRateLimit_()) {
+      return createJsonResponse({ status: "error", message: "Muitas tentativas inválidas. Aguarde 1 minuto." });
+    }
     if (!isAuthorized(e)) {
+      recordFailedAuth_();
       return createJsonResponse({ status: "error", message: "Token de autorização inválido ou ausente." });
     }
 
     var action = (e && e.parameter && e.parameter.action) || "restore";
     var ss = SpreadsheetApp.getActiveSpreadsheet();
 
-        // Ação "fetchNfce": busca o HTML da SEFAZ para contornar bloqueios de CORS do PWA
+    // Ação "fetchNfce": busca o HTML da SEFAZ para contornar bloqueios de CORS do PWA
     if (action === "fetchNfce") {
+      if (!checkExpensiveRateLimit_("fetchNfce")) {
+        return createJsonResponse({ status: "error", message: "Muitas consultas em pouco tempo. Aguarde 1 minuto." });
+      }
       var targetUrl = (e && e.parameter && e.parameter.url) || "";
       try {
         return createJsonResponse({
@@ -199,9 +295,10 @@ function doGet(e) {
           html: fetchNfcePageHtml(targetUrl)
         });
       } catch (errFetch) {
+        try { Logger.log("fetchNfce error: " + (errFetch && errFetch.message ? errFetch.message : errFetch)); } catch (_) {}
         return createJsonResponse({
           status: "error",
-          message: "Erro ao buscar NFC-e na SEFAZ: " + errFetch.message
+          message: "Não foi possível buscar a NFC-e na SEFAZ no momento."
         });
       }
     }
@@ -210,7 +307,7 @@ function doGet(e) {
       return createJsonResponse({
         status: "success",
         message: "Conexão com Google Sheets estabelecida com sucesso!",
-        spreadsheetTitle: ss.getName(),
+        postSupported: true,
         serverTime: new Date().toISOString()
       });
     }
@@ -221,6 +318,12 @@ function doGet(e) {
       var sheetRawM = ss.getSheetByName("Backup_JSON");
       var jsonStrM = readChunkedJsonRow(sheetRawM);
       var parsedM = jsonStrM ? JSON.parse(jsonStrM) : {};
+      if (parsedM && typeof parsedM === "object") {
+        delete parsedM.userPasswords;
+        if (parsedM.settings && typeof parsedM.settings === "object") {
+          delete parsedM.settings.sheetsToken;
+        }
+      }
       var benefitsM = (parsedM.settings && (parsedM.settings.matrixBenefits || parsedM.settings.benefitsSummary)) || null;
       return createJsonResponse({
         status: "success",
@@ -280,16 +383,37 @@ function doGet(e) {
 // -------------------------------------------------------------
 function doPost(e) {
   try {
+    if (!checkPreAuthRateLimit_()) {
+      return createJsonResponse({ status: "error", message: "Muitas tentativas inválidas. Aguarde 1 minuto." });
+    }
+    var rawBody = (e && e.postData && e.postData.contents) ? String(e.postData.contents) : "";
+    if (!rawBody) {
+      return createJsonResponse({ status: "error", message: "Conteúdo do POST vazio." });
+    }
+    if (rawBody.length > MAX_BODY_CHARS) {
+      return createJsonResponse({ status: "error", message: "Corpo da requisição excede o limite permitido." });
+    }
     if (!isAuthorized(e)) {
+      recordFailedAuth_();
       return createJsonResponse({ status: "error", message: "Token de autorização inválido." });
     }
 
-    if (!e || !e.postData || !e.postData.contents) {
-      return createJsonResponse({ status: "error", message: "Conteúdo do POST vazio." });
+    var parsedPayload = JSON.parse(rawBody);
+    if (!parsedPayload || typeof parsedPayload !== "object" || Array.isArray(parsedPayload)) {
+      return createJsonResponse({ status: "error", message: "Payload inválido." });
+    }
+    var payload = whitelistObject_(stripProto_(parsedPayload, 0), ALLOWED_POST_KEYS);
+
+    if (payload.action === "ping" || payload.action === "restore" ||
+        payload.action === "matrix" || payload.action === "beneficios") {
+      var mergedParams = Object.assign({}, (e && e.parameter) || {}, payload);
+      return doGet({ parameter: mergedParams, postData: e && e.postData });
     }
 
-    var payload = JSON.parse(e.postData.contents);
-        if (payload.action === "fetchNfce") {
+    if (payload.action === "fetchNfce") {
+      if (!checkExpensiveRateLimit_("fetchNfce")) {
+        return createJsonResponse({ status: "error", message: "Muitas consultas em pouco tempo. Aguarde 1 minuto." });
+      }
       var targetUrl = payload.url || "";
       try {
         return createJsonResponse({
@@ -297,14 +421,30 @@ function doPost(e) {
           html: fetchNfcePageHtml(targetUrl)
         });
       } catch (errFetchPost) {
+        try { Logger.log("fetchNfce POST error: " + (errFetchPost && errFetchPost.message ? errFetchPost.message : errFetchPost)); } catch (_) {}
         return createJsonResponse({
           status: "error",
-          message: "Erro ao buscar NFC-e na SEFAZ: " + errFetchPost.message
+          message: "Não foi possível buscar a NFC-e na SEFAZ no momento."
         });
       }
     }
 
-    var data = payload.data || payload;
+    if (payload.action && payload.action !== "backup") {
+      return createJsonResponse({ status: "error", message: "Ação inválida no POST." });
+    }
+
+    if (!checkExpensiveRateLimit_("backup")) {
+      return createJsonResponse({ status: "error", message: "Muitas gravações em pouco tempo. Aguarde 1 minuto." });
+    }
+
+    var rawData = payload.data || payload;
+    if (!rawData || typeof rawData !== "object" || Array.isArray(rawData)) {
+      return createJsonResponse({ status: "error", message: "Dados de backup inválidos." });
+    }
+    var data = whitelistObject_(stripProto_(rawData, 0), ALLOWED_STATE_KEYS);
+    if (data.settings && typeof data.settings === "object") {
+      delete data.settings.sheetsToken;
+    }
     var ss = SpreadsheetApp.getActiveSpreadsheet();
     var now = new Date();
 
@@ -407,11 +547,11 @@ function syncResumoSheet(ss, data, now) {
   var rows = [
     ["Métrica", "Valor"],
     ["Última Sincronização", now.toLocaleString("pt-BR")],
-    ["Nível do Lar", gamif.levelName || "Iniciantes"],
+    ["Nível do Lar", sanitizeCell_(gamif.levelName || "Iniciantes")],
     ["Nível Numérico", gamif.level || 1],
     ["XP Total do Casal", (user1.xp || 0) + (user2.xp || 0)],
-    ["XP " + user1.name, user1.xp || 0],
-    ["XP " + user2.name, user2.xp || 0],
+    [sanitizeCell_("XP " + user1.name), user1.xp || 0],
+    [sanitizeCell_("XP " + user2.name), user2.xp || 0],
     ["Sequência Atual (Dias)", gamif.streak || 0],
     ["Recorde de Sequência", gamif.bestStreak || 0],
     ["Total de Tarefas Cadastradas", (data.tasks || []).length],
@@ -435,14 +575,14 @@ function syncTarefasSheet(ss, tasks) {
 
   tasks.forEach(function(t) {
     rows.push([
-      t.id || "",
-      t.title || "",
-      t.frequency || "diaria",
-      t.room || "",
-      t.effort || "",
+      sanitizeCell_(t.id || ""),
+      sanitizeCell_(t.title || ""),
+      sanitizeCell_(t.frequency || "diaria"),
+      sanitizeCell_(t.room || ""),
+      sanitizeCell_(t.effort || ""),
       t.xp || 10,
-      t.assignedTo || "ambos",
-      t.notes || ""
+      sanitizeCell_(t.assignedTo || "ambos"),
+      sanitizeCell_(t.notes || "")
     ]);
   });
 
@@ -467,13 +607,13 @@ function syncHistoricoSheet(ss, history) {
       var entry = dayEntries[taskId];
       if (entry && entry.done) {
         rows.push([
-          d,
-          taskId,
-          entry.title || taskId,
-          entry.frequency || "diaria",
-          entry.doneBy || "Casal",
+          sanitizeCell_(d),
+          sanitizeCell_(taskId),
+          sanitizeCell_(entry.title || taskId),
+          sanitizeCell_(entry.frequency || "diaria"),
+          sanitizeCell_(entry.doneBy || "Casal"),
           entry.xp || 0,
-          entry.completedAt || ""
+          sanitizeCell_(entry.completedAt || "")
         ]);
       }
     });
@@ -500,17 +640,17 @@ function syncCarroSheet(ss, carro) {
   carro.forEach(function(c) {
     var linksStr = (c.links || []).map(function(l){ return l.title + ": " + l.url; }).join(" | ");
     rows.push([
-      c.id || "",
-      c.title || "",
-      c.category || "mecanica",
-      c.status || "pendente",
-      c.priority || "media",
+      sanitizeCell_(c.id || ""),
+      sanitizeCell_(c.title || ""),
+      sanitizeCell_(c.category || "mecanica"),
+      sanitizeCell_(c.status || "pendente"),
+      sanitizeCell_(c.priority || "media"),
       c.estimatedCost || 0,
       c.actualCost || 0,
-      c.targetKm || "",
-      c.targetDate || "",
-      linksStr,
-      c.notes || ""
+      sanitizeCell_(c.targetKm || ""),
+      sanitizeCell_(c.targetDate || ""),
+      sanitizeCell_(linksStr),
+      sanitizeCell_(c.notes || "")
     ]);
   });
 
@@ -540,17 +680,17 @@ function syncReformasSheet(ss, reformas) {
     var photosCount = (r.photos && r.photos.length) ? r.photos.length : 0;
 
     rows.push([
-      r.id || "",
-      r.title || "",
-      r.room || "",
-      r.priority || "media",
-      r.status || "ideia",
+      sanitizeCell_(r.id || ""),
+      sanitizeCell_(r.title || ""),
+      sanitizeCell_(r.room || ""),
+      sanitizeCell_(r.priority || "media"),
+      sanitizeCell_(r.status || "ideia"),
       r.estimatedCost || 0,
       r.actualCost || 0,
-      r.targetDate || "",
-      linksStr,
+      sanitizeCell_(r.targetDate || ""),
+      sanitizeCell_(linksStr),
       photosCount,
-      r.description || ""
+      sanitizeCell_(r.description || "")
     ]);
   });
 
@@ -574,13 +714,13 @@ function syncSonhosSheet(ss, sonhos) {
 
   sonhos.forEach(function(s) {
     rows.push([
-      s.id || "",
-      s.title || "",
-      s.category || "viagem",
-      s.status || "sonhando",
+      sanitizeCell_(s.id || ""),
+      sanitizeCell_(s.title || ""),
+      sanitizeCell_(s.category || "viagem"),
+      sanitizeCell_(s.status || "sonhando"),
       s.targetAmount || 0,
-      s.targetDate || "",
-      s.description || ""
+      sanitizeCell_(s.targetDate || ""),
+      sanitizeCell_(s.description || "")
     ]);
   });
 
@@ -608,30 +748,30 @@ function syncComprasSheet(ss, compras, registros) {
     var tot = c.totalPrice !== undefined ? c.totalPrice : (c.price || 0);
     rows.push([
       "Item da Lista",
-      c.name || "",
-      c.qty || "1",
-      c.category || "geral",
+      sanitizeCell_(c.name || ""),
+      sanitizeCell_(c.qty || "1"),
+      sanitizeCell_(c.category || "geral"),
       c.bought ? "SIM" : "NÃO",
-      c.bought ? (c.boughtBy || "") : (c.addedBy || ""),
+      sanitizeCell_(c.bought ? (c.boughtBy || "") : (c.addedBy || "")),
       unit,
       tot,
-      c.createdAt ? c.createdAt.substring(0, 10) : "",
-      c.notes || ""
+      sanitizeCell_(c.createdAt ? c.createdAt.substring(0, 10) : ""),
+      sanitizeCell_(c.notes || "")
     ]);
   });
 
   registros.forEach(function(r) {
     rows.push([
       "Nota Fiscal (NFC-e)",
-      r.marketName || "Supermercado",
-      r.nfeKey || "-",
+      sanitizeCell_(r.marketName || "Supermercado"),
+      sanitizeCell_(r.nfeKey || "-"),
       "Mercado",
       "SIM",
-      r.registeredBy || "",
-      "-",
+      sanitizeCell_(r.registeredBy || ""),
+      sanitizeCell_("-"),
       r.total || 0,
-      r.date || "",
-      r.notes || (r.items && r.items.length ? (r.items.length + " itens extraídos") : "")
+      sanitizeCell_(r.date || ""),
+      sanitizeCell_(r.notes || (r.items && r.items.length ? (r.items.length + " itens extraídos") : ""))
     ]);
   });
 
@@ -658,10 +798,10 @@ function syncCategoriasSheet(ss, categories) {
     var list = categories[mod] || [];
     list.forEach(function(cat) {
       rows.push([
-        mod,
-        cat.id || "",
-        cat.label || "",
-        cat.icon || ""
+        sanitizeCell_(mod),
+        sanitizeCell_(cat.id || ""),
+        sanitizeCell_(cat.label || ""),
+        sanitizeCell_(cat.icon || "")
       ]);
     });
   });
@@ -687,14 +827,14 @@ function syncCatalogoSheet(ss, catalog) {
 
   catalog.forEach(function(p) {
     rows.push([
-      p.code || "",
-      p.alias || "",
-      p.rawName || "",
-      p.category || "geral",
+      sanitizeCell_(p.code || ""),
+      sanitizeCell_(p.alias || ""),
+      sanitizeCell_(p.rawName || ""),
+      sanitizeCell_(p.category || "geral"),
       p.lastPrice || 0,
       p.minPrice || 0,
-      p.lastMarket || "",
-      p.lastDate || "",
+      sanitizeCell_(p.lastMarket || ""),
+      sanitizeCell_(p.lastDate || ""),
       p.timesBought || 1
     ]);
   });

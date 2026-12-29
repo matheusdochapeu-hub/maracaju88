@@ -129,9 +129,39 @@ export function setAnalyticsPeriod(period) {
   currentAnalyticsPeriod = period;
 }
 
-// -------------------------------------------------------------
-// FORMATADOR DEFENSIVO DE TEXTO / LINKS (EVITA ESTICAR CARDS)
-// -------------------------------------------------------------
+// ============================================================
+// FORMATADOR DEFENSIVO DE TEXTO / LINKS / URLS SEGURAS
+// ============================================================
+export function sanitizeHttpUrl(rawUrl) {
+  if (!rawUrl) return '';
+  let candidate = String(rawUrl).trim();
+  if (!candidate) return '';
+  if (!/^[a-zA-Z][a-zA-Z0-9+.-]*:/.test(candidate)) {
+    candidate = 'https://' + candidate;
+  }
+  try {
+    const parsed = new URL(candidate);
+    if (parsed.protocol === 'https:') return parsed.href;
+    if (parsed.protocol === 'http:' && /(^|\.)gov\.br$/i.test(parsed.hostname)) {
+      return parsed.href;
+    }
+  } catch (_) {}
+  return '';
+}
+
+export function sanitizeMediaSrc(rawSrc) {
+  if (!rawSrc) return '';
+  const s = String(rawSrc).trim();
+  if (!s) return '';
+  if (/^data:image\/(?:png|jpeg|jpg|webp|gif);base64,[A-Za-z0-9+/=]+$/i.test(s)) return s;
+  if (/^blob:/i.test(s) || s.startsWith('./') || s.startsWith('icons/')) return s;
+  try {
+    const parsed = new URL(s);
+    if (parsed.protocol === 'https:') return parsed.href;
+  } catch (_) {}
+  return '';
+}
+
 export function formatDescriptionWithLinks(text) {
   if (!text) return '';
   const str = String(text);
@@ -147,13 +177,12 @@ export function formatDescriptionWithLinks(text) {
   const urlPattern = /(https?:\/\/[^\s<]+|(?:www\.|(?:[a-zA-Z0-9-]+\.)?(?:amazon|mercadolivre|shopee|aliexpress|magazineluiza|globo|google|youtube)\.[a-z]{2,}(?:\.[a-z]{2})?)(?:\/[^\s<]*)?)/gi;
 
   return safe.replace(urlPattern, (matched) => {
-    let href = matched;
-    if (!href.startsWith('http://') && !href.startsWith('https://')) {
-      href = 'https://' + href;
-    }
+    const decoded = matched.replace(/&amp;/g, '&');
+    const safeHref = sanitizeHttpUrl(decoded);
+    if (!safeHref) return matched;
     let label = matched;
     try {
-      const parsed = new URL(href);
+      const parsed = new URL(safeHref);
       const host = parsed.hostname.replace(/^www\./, '');
       const path = parsed.pathname && parsed.pathname !== '/' ? parsed.pathname : '';
       label = `${host}${path}`;
@@ -165,7 +194,8 @@ export function formatDescriptionWithLinks(text) {
         label = label.substring(0, 33) + '...';
       }
     }
-    return `<a href="${href}" target="_blank" rel="noopener noreferrer" style="color: var(--brand-forest); text-decoration: underline; font-weight: 600; word-break: break-all;" title="${href}">🔗 ${label} ↗</a>`;
+    const attrHref = escapeNutritionHtml(safeHref);
+    return `<a href="${attrHref}" target="_blank" rel="noopener noreferrer" style="color: var(--brand-forest); text-decoration: underline; font-weight: 600; word-break: break-all;" title="${attrHref}">🔗 ${escapeNutritionHtml(label)} ↗</a>`;
   });
 }
 
@@ -738,9 +768,9 @@ export function renderCarroTab(state, categoryFilter = 'todas', statusFilter = '
       ...userCarCats
     ];
     catContainer.innerHTML = allChips.map(c => `
-      <button class="chip ${c.id === categoryFilter ? 'active' : ''}" data-carro-cat="${c.id}">
-        <span>${c.icon}</span>
-        <span>${c.label}</span>
+      <button class="chip ${c.id === categoryFilter ? 'active' : ''}" data-carro-cat="${escapeNutritionHtml(c.id)}">
+        <span>${escapeNutritionHtml(c.icon)}</span>
+        <span>${escapeNutritionHtml(c.label)}</span>
       </button>
     `).join('') + `
       <button type="button" class="chip chip-add-category" data-open-category-modal="carro" style="border-style: dashed; border-color: rgba(46, 89, 51, 0.45); background: rgba(46, 89, 51, 0.05);" title="Adicionar ou personalizar categorias">
@@ -781,11 +811,11 @@ export function renderCarroTab(state, categoryFilter = 'todas', statusFilter = '
     const links = item.links || [];
 
     return `
-      <div class="project-card" data-carro-id="${item.id}">
+      <div class="project-card" data-carro-id="${escapeNutritionHtml(item.id)}">
         <div>
           <div style="display: flex; align-items: flex-start; justify-content: space-between; gap: 0.5rem; margin-bottom: 0.4rem; flex-wrap: wrap;">
-            <span class="project-status-badge status-${item.status}">${item.status}</span>
-            <span class="tag-room">${catObj.icon} ${catObj.label}</span>
+            <span class="project-status-badge status-${escapeNutritionHtml(item.status)}">${escapeNutritionHtml(item.status)}</span>
+            <span class="tag-room">${escapeNutritionHtml(catObj.icon)} ${escapeNutritionHtml(catObj.label)}</span>
           </div>
 
           <h3 style="font-size: 1.05rem; font-weight: 700; line-height: 1.3; margin-bottom: 0.35rem; word-break: break-word; overflow-wrap: anywhere;">${escapeNutritionHtml(item.title)}</h3>
@@ -827,12 +857,15 @@ export function renderCarroTab(state, categoryFilter = 'todas', statusFilter = '
             </div>
             ${photos.length > 0 ? `
               <div class="carro-photos-container">
-                ${photos.map((src, pIdx) => `
-                  <div class="carro-thumb-wrapper" data-view-photo="${src}">
-                    <img src="${src}" alt="Foto ${escapeNutritionHtml(item.title)}" class="carro-thumb-img" />
-                    <button class="carro-thumb-delete" data-del-photo="${item.id}" data-photo-idx="${pIdx}" title="Excluir foto">✕</button>
-                  </div>
-                `).join('')}
+                ${photos.map((src, pIdx) => {
+                  const safeSrc = sanitizeMediaSrc(src);
+                  if (!safeSrc) return '';
+                  return `
+                  <div class="carro-thumb-wrapper" data-view-photo="${escapeNutritionHtml(safeSrc)}">
+                    <img src="${escapeNutritionHtml(safeSrc)}" alt="Foto ${escapeNutritionHtml(item.title)}" class="carro-thumb-img" />
+                    <button class="carro-thumb-delete" data-del-photo="${escapeNutritionHtml(item.id)}" data-photo-idx="${pIdx}" title="Excluir foto">✕</button>
+                  </div>`;
+                }).join('')}
               </div>
             ` : `
               <div style="font-size: 0.75rem; color: var(--text-muted); font-style: italic;">Nenhuma foto anexada. Tire uma foto ou escolha da galeria.</div>
@@ -847,14 +880,16 @@ export function renderCarroTab(state, categoryFilter = 'todas', statusFilter = '
             </div>
             ${links.length > 0 ? `
               <div class="carro-links-list">
-                ${links.map(l => `
+                ${links.map(l => {
+                  const safeUrl = sanitizeHttpUrl(l.url);
+                  return `
                   <span class="carro-link-chip">
-                    <a href="${l.url}" target="_blank" rel="noopener noreferrer" style="color: inherit; text-decoration: none;">
-                      🔗 ${escapeNutritionHtml(l.title)}
-                    </a>
-                    <button class="carro-link-delete" data-del-link="${item.id}" data-link-id="${l.id}" title="Remover link">✕</button>
-                  </span>
-                `).join('')}
+                    ${safeUrl
+                      ? `<a href="${escapeNutritionHtml(safeUrl)}" target="_blank" rel="noopener noreferrer" style="color: inherit; text-decoration: none;">🔗 ${escapeNutritionHtml(l.title)}</a>`
+                      : `<span>🔗 ${escapeNutritionHtml(l.title)}</span>`}
+                    <button class="carro-link-delete" data-del-link="${escapeNutritionHtml(item.id)}" data-link-id="${escapeNutritionHtml(l.id)}" title="Remover link">✕</button>
+                  </span>`;
+                }).join('')}
               </div>
             ` : `
               <div style="font-size: 0.75rem; color: var(--text-muted); font-style: italic;">Nenhum link adicionado.</div>
@@ -926,9 +961,9 @@ export function renderReformasTab(state, statusFilter = 'todas', categoryFilter 
       ...userRefCats
     ];
     catContainer.innerHTML = allChips.map(c => `
-      <button class="chip ${c.id === categoryFilter ? 'active' : ''}" data-reforma-cat="${c.id}">
-        <span>${c.icon}</span>
-        <span>${c.label}</span>
+      <button class="chip ${c.id === categoryFilter ? 'active' : ''}" data-reforma-cat="${escapeNutritionHtml(c.id)}">
+        <span>${escapeNutritionHtml(c.icon)}</span>
+        <span>${escapeNutritionHtml(c.label)}</span>
       </button>
     `).join('') + `
       <button type="button" class="chip chip-add-category" data-open-category-modal="reformas" style="border-style: dashed; border-color: rgba(46, 89, 51, 0.45); background: rgba(46, 89, 51, 0.05);" title="Adicionar ou personalizar categorias">
@@ -969,11 +1004,11 @@ export function renderReformasTab(state, statusFilter = 'todas', categoryFilter 
     const roomObj = findCategory(state, 'reformas', ref.room);
 
     return `
-      <div class="project-card" data-reforma-id="${ref.id}">
+      <div class="project-card" data-reforma-id="${escapeNutritionHtml(ref.id)}">
         <div>
           <div style="display: flex; align-items: flex-start; justify-content: space-between; gap: 0.5rem; margin-bottom: 0.5rem; flex-wrap: wrap;">
-            <span class="project-status-badge status-${ref.status}">${ref.status}</span>
-            <span class="tag-room">${roomObj.icon} ${roomObj.label}</span>
+            <span class="project-status-badge status-${escapeNutritionHtml(ref.status)}">${escapeNutritionHtml(ref.status)}</span>
+            <span class="tag-room">${escapeNutritionHtml(roomObj.icon)} ${escapeNutritionHtml(roomObj.label)}</span>
           </div>
           <h3 style="font-size: 1.05rem; font-weight: 700; line-height: 1.3; margin-bottom: 0.4rem; word-break: break-word; overflow-wrap: anywhere;">${escapeNutritionHtml(ref.title)}</h3>
           ${ref.description ? `<p style="font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 0.75rem; word-break: break-word; overflow-wrap: anywhere; line-height: 1.45;">${formatDescriptionWithLinks(ref.description)}</p>` : ''}
@@ -1006,12 +1041,15 @@ export function renderReformasTab(state, statusFilter = 'todas', categoryFilter 
             </div>
             ${photos.length > 0 ? `
               <div class="carro-photos-container">
-                ${photos.map((src, pIdx) => `
-                  <div class="carro-thumb-wrapper" data-view-photo="${src}">
-                    <img src="${src}" alt="Foto ${escapeNutritionHtml(ref.title)}" class="carro-thumb-img" />
-                    <button class="carro-thumb-delete" data-del-reforma-photo="${ref.id}" data-photo-idx="${pIdx}" title="Excluir foto">✕</button>
-                  </div>
-                `).join('')}
+                ${photos.map((src, pIdx) => {
+                  const safeSrc = sanitizeMediaSrc(src);
+                  if (!safeSrc) return '';
+                  return `
+                  <div class="carro-thumb-wrapper" data-view-photo="${escapeNutritionHtml(safeSrc)}">
+                    <img src="${escapeNutritionHtml(safeSrc)}" alt="Foto ${escapeNutritionHtml(ref.title)}" class="carro-thumb-img" />
+                    <button class="carro-thumb-delete" data-del-reforma-photo="${escapeNutritionHtml(ref.id)}" data-photo-idx="${pIdx}" title="Excluir foto">✕</button>
+                  </div>`;
+                }).join('')}
               </div>
             ` : `
               <div style="font-size: 0.75rem; color: var(--text-muted); font-style: italic;">Nenhuma foto anexada. Tire uma foto ou escolha da galeria.</div>
@@ -1026,14 +1064,16 @@ export function renderReformasTab(state, statusFilter = 'todas', categoryFilter 
             </div>
             ${links.length > 0 ? `
               <div class="carro-links-list">
-                ${links.map(l => `
+                ${links.map(l => {
+                  const safeUrl = sanitizeHttpUrl(l.url);
+                  return `
                   <span class="carro-link-chip">
-                    <a href="${l.url}" target="_blank" rel="noopener noreferrer" style="color: inherit; text-decoration: none;">
-                      🔗 ${escapeNutritionHtml(l.title)}
-                    </a>
-                    <button class="carro-link-delete" data-del-reforma-link="${ref.id}" data-link-id="${l.id}" title="Remover link">✕</button>
-                  </span>
-                `).join('')}
+                    ${safeUrl
+                      ? `<a href="${escapeNutritionHtml(safeUrl)}" target="_blank" rel="noopener noreferrer" style="color: inherit; text-decoration: none;">🔗 ${escapeNutritionHtml(l.title)}</a>`
+                      : `<span>🔗 ${escapeNutritionHtml(l.title)}</span>`}
+                    <button class="carro-link-delete" data-del-reforma-link="${escapeNutritionHtml(ref.id)}" data-link-id="${escapeNutritionHtml(l.id)}" title="Remover link">✕</button>
+                  </span>`;
+                }).join('')}
               </div>
             ` : `
               <div style="font-size: 0.75rem; color: var(--text-muted); font-style: italic;">Nenhum link adicionado.</div>
@@ -1138,11 +1178,11 @@ export function renderSonhosTab(state, categoryFilter = 'todas') {
     const catObj = findCategory(state, 'sonhos', sonho.category);
 
     return `
-      <div class="project-card" data-sonho-id="${sonho.id}">
+      <div class="project-card" data-sonho-id="${escapeNutritionHtml(sonho.id)}">
         <div>
           <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.5rem; flex-wrap: wrap; gap: 0.35rem;">
-            <span class="project-status-badge status-andamento">${sonho.status}</span>
-            <span class="tag-room">${catObj.icon} ${catObj.label}</span>
+            <span class="project-status-badge status-andamento">${escapeNutritionHtml(sonho.status)}</span>
+            <span class="tag-room">${escapeNutritionHtml(catObj.icon)} ${escapeNutritionHtml(catObj.label)}</span>
           </div>
           <h3 style="font-size: 1.1rem; font-weight: 700; line-height: 1.3; margin-bottom: 0.4rem; word-break: break-word; overflow-wrap: anywhere;">${escapeNutritionHtml(sonho.title)}</h3>
           ${sonho.description ? `<p style="font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 0.75rem; word-break: break-word; overflow-wrap: anywhere; line-height: 1.45;">${formatDescriptionWithLinks(sonho.description)}</p>` : ''}
@@ -1183,12 +1223,15 @@ export function renderSonhosTab(state, categoryFilter = 'todas') {
             </div>
             ${(sonho.photos && sonho.photos.length > 0) ? `
               <div class="carro-photos-container">
-                ${sonho.photos.map((src, pIdx) => `
-                  <div class="carro-thumb-wrapper" data-view-photo="${src}">
-                    <img src="${src}" alt="Foto ${escapeNutritionHtml(sonho.title)}" class="carro-thumb-img" />
-                    <button class="carro-thumb-delete" data-del-sonho-photo="${sonho.id}" data-photo-idx="${pIdx}" title="Excluir foto">✕</button>
-                  </div>
-                `).join('')}
+                ${sonho.photos.map((src, pIdx) => {
+                  const safeSrc = sanitizeMediaSrc(src);
+                  if (!safeSrc) return '';
+                  return `
+                  <div class="carro-thumb-wrapper" data-view-photo="${escapeNutritionHtml(safeSrc)}">
+                    <img src="${escapeNutritionHtml(safeSrc)}" alt="Foto ${escapeNutritionHtml(sonho.title)}" class="carro-thumb-img" />
+                    <button class="carro-thumb-delete" data-del-sonho-photo="${escapeNutritionHtml(sonho.id)}" data-photo-idx="${pIdx}" title="Excluir foto">✕</button>
+                  </div>`;
+                }).join('')}
               </div>
             ` : `
               <div style="font-size: 0.75rem; color: var(--text-muted); font-style: italic;">Nenhuma foto anexada. Adicione fotos de lugares, referências ou metas!</div>
@@ -1968,8 +2011,8 @@ export function renderComprasTab(state, activeCategory = 'todas', activeView = '
               ${(p.photos && p.photos.length > 0) ? `
                 <div class="carro-photos-container" style="margin-top: 0.35rem;">
                   ${p.photos.map((src, pIdx) => `
-                    <div class="carro-thumb-wrapper" style="width: 58px; height: 58px;" data-view-photo="${src}">
-                      <img src="${src}" alt="Cupom ${escapeNutritionHtml(p.marketName)}" class="carro-thumb-img" />
+                    <div class="carro-thumb-wrapper" style="width: 58px; height: 58px;" data-view-photo="${escapeNutritionHtml(sanitizeMediaSrc(src))}">
+                      <img src="${escapeNutritionHtml(sanitizeMediaSrc(src))}" alt="Cupom ${escapeNutritionHtml(p.marketName)}" class="carro-thumb-img" />
                       <button class="carro-thumb-delete" data-del-purchase-photo="${p.id}" data-photo-idx="${pIdx}" title="Excluir foto">✕</button>
                     </div>
                   `).join('')}
@@ -2262,9 +2305,9 @@ export function renderCatalogModal(state, query = '', categoryFilter = 'todos', 
       ...cats
     ];
     chipsContainer.innerHTML = allChips.map(c => `
-      <button class="chip ${c.id === categoryFilter ? 'active' : ''}" data-catalog-cat="${c.id}">
-        <span>${c.icon}</span>
-        <span>${c.label}</span>
+      <button class="chip ${c.id === categoryFilter ? 'active' : ''}" data-catalog-cat="${escapeNutritionHtml(c.id)}">
+        <span>${escapeNutritionHtml(c.icon)}</span>
+        <span>${escapeNutritionHtml(c.label)}</span>
       </button>
     `).join('');
   }
@@ -2324,8 +2367,8 @@ export function renderCatalogModal(state, query = '', categoryFilter = 'todos', 
         <div class="comparator-card" data-catalog-id="${prod.id}">
           <div class="comparator-card-top">
             <div style="display: flex; gap: 0.65rem; align-items: flex-start; flex: 1; min-width: 0;">
-              ${thumbSrc ? `
-                <img src="${thumbSrc}" alt="${escapeNutritionHtml(prod.alias)}" class="product-photo-preview-sm" data-view-photo="${thumbSrc}" />
+              ${thumbSrc && sanitizeMediaSrc(thumbSrc) ? `
+                <img src="${escapeNutritionHtml(sanitizeMediaSrc(thumbSrc))}" alt="${escapeNutritionHtml(prod.alias)}" class="product-photo-preview-sm" data-view-photo="${escapeNutritionHtml(sanitizeMediaSrc(thumbSrc))}" />
               ` : `
                 <div style="width: 44px; height: 44px; border-radius: var(--radius-sm); background: rgba(46, 89, 51, 0.08); display: flex; align-items: center; justify-content: center; font-size: 1.4rem; flex-shrink: 0;">
                   ${catObj.icon}
@@ -2827,8 +2870,8 @@ function renderPetsMainListView(container, state, pets, speciesFilter, searchQue
       <div class="pet-card" id="pet-card-${pet.id}" data-pet-id="${pet.id}">
         <div class="pet-card-main" data-toggle-pet-cascade="${pet.id}">
           <div class="pet-avatar-wrapper">
-            ${photoSrc ? `
-              <img src="${photoSrc}" alt="${escapeNutritionHtml(pet.nome)}" class="pet-avatar-img" />
+            ${photoSrc && sanitizeMediaSrc(photoSrc) ? `
+              <img src="${escapeNutritionHtml(sanitizeMediaSrc(photoSrc))}" alt="${escapeNutritionHtml(pet.nome)}" class="pet-avatar-img" />
             ` : `
               <div class="pet-avatar-placeholder">${speciesEmoji}</div>
             `}
@@ -3709,7 +3752,10 @@ export function renderPetFolderModal(state, petId, activeFolderTab = 'racao') {
               ` : ''}
               ${(e.fotos && e.fotos.length > 0) ? `
                 <div style="display: flex; gap: 0.4rem; margin-top: 6px; overflow-x: auto;">
-                  ${e.fotos.map(src => `<img src="${src}" alt="Laudo" style="width: 50px; height: 50px; border-radius: 6px; object-fit: cover; cursor: pointer;" data-view-photo="${src}" />`).join('')}
+                  ${e.fotos.map(src => {
+                    const safeSrc = sanitizeMediaSrc(src);
+                    return safeSrc ? `<img src="${escapeNutritionHtml(safeSrc)}" alt="Laudo" style="width: 50px; height: 50px; border-radius: 6px; object-fit: cover; cursor: pointer;" data-view-photo="${escapeNutritionHtml(safeSrc)}" />` : '';
+                  }).join('')}
                 </div>
               ` : ''}
             </div>
@@ -3751,8 +3797,11 @@ export function renderPetFolderModal(state, petId, activeFolderTab = 'racao') {
                 ${it.valor ? ` • Valor: ${formatCurrencyWithSymbol(it.valor)}` : ''}
                 ${it.loja ? ` • Loja: ${it.loja}` : ''}
               </div>
-              ${it.observacoes ? `<div style="font-size: 0.72rem; color: var(--text-muted); margin-top: 2px;">${it.observacoes}</div>` : ''}
-              ${fotos.length ? `<div style="display: flex; gap: 0.4rem; margin-top: 6px; overflow-x: auto;">${fotos.map(src => `<img src="${src}" alt="Item" style="width: 50px; height: 50px; border-radius: 6px; object-fit: cover; cursor: pointer;" data-view-photo="${src}" />`).join('')}</div>` : ''}
+              ${it.observacoes ? `<div style="font-size: 0.72rem; color: var(--text-muted); margin-top: 2px;">${escapeNutritionHtml(it.observacoes)}</div>` : ''}
+              ${fotos.length ? `<div style="display: flex; gap: 0.4rem; margin-top: 6px; overflow-x: auto;">${fotos.map(src => {
+                const safeSrc = sanitizeMediaSrc(src);
+                return safeSrc ? `<img src="${escapeNutritionHtml(safeSrc)}" alt="Item" style="width: 50px; height: 50px; border-radius: 6px; object-fit: cover; cursor: pointer;" data-view-photo="${escapeNutritionHtml(safeSrc)}" />` : '';
+              }).join('')}</div>` : ''}
             </div>
             <div style="display: flex; gap: 0.25rem; align-items: center;">
               <button type="button" class="btn btn-icon btn-sm" data-edit-pet-item="${it.id}" data-pet-id="${pet.id}" title="Editar">✏️</button>
@@ -3882,9 +3931,9 @@ export function renderShoppingTab(
       ...cats
     ];
     chipsContainer.innerHTML = allChips.map(c => `
-      <button class="chip ${c.id === categoryFilter ? 'active' : ''}" data-shopping-category="${c.id}">
-        <span>${c.icon}</span>
-        <span>${c.label}</span>
+      <button class="chip ${c.id === categoryFilter ? 'active' : ''}" data-shopping-category="${escapeNutritionHtml(c.id)}">
+        <span>${escapeNutritionHtml(c.icon)}</span>
+        <span>${escapeNutritionHtml(c.label)}</span>
       </button>
     `).join('') + `
       <button type="button" class="chip chip-add-category" data-open-category-modal="shopping" style="border-style: dashed; border-color: rgba(46, 89, 51, 0.45); background: rgba(46, 89, 51, 0.05);" title="Personalizar categorias de shopping">
@@ -3986,9 +4035,9 @@ export function renderShoppingTab(
     return `
       <div class="project-card ${isBought ? 'bought-item' : ''}" data-shopping-id="${it.id}" style="${isBought ? 'opacity: 0.88; border-color: var(--success);' : ''}">
         <!-- Foto / Capa do Produto se houver -->
-        ${hasPhoto ? `
-          <div style="position: relative; margin: -1rem -1rem 0.75rem -1rem; height: 160px; overflow: hidden; border-radius: var(--radius-lg) var(--radius-lg) 0 0; background: #000; cursor: pointer;" data-shopping-view-photo="${it.id}">
-            <img src="${firstPhoto}" alt="${escapeNutritionHtml(it.title)}" style="width: 100%; height: 100%; object-fit: cover;" />
+        ${hasPhoto && sanitizeMediaSrc(firstPhoto) ? `
+          <div style="position: relative; margin: -1rem -1rem 0.75rem -1rem; height: 160px; overflow: hidden; border-radius: var(--radius-lg) var(--radius-lg) 0 0; background: #000; cursor: pointer;" data-shopping-view-photo="${escapeNutritionHtml(it.id)}">
+            <img src="${escapeNutritionHtml(sanitizeMediaSrc(firstPhoto))}" alt="${escapeNutritionHtml(it.title)}" style="width: 100%; height: 100%; object-fit: cover;" />
             <div style="position: absolute; bottom: 8px; right: 8px; background: rgba(0, 0, 0, 0.65); color: #fff; font-size: 0.72rem; padding: 2px 8px; border-radius: 12px; backdrop-filter: blur(4px);">
               📷 ${it.photos.length} ${it.photos.length === 1 ? 'foto' : 'fotos'}
             </div>
@@ -4002,10 +4051,10 @@ export function renderShoppingTab(
 
         <!-- Cabeçalho do Card: Badges -->
         <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0.35rem; margin-bottom: 0.5rem;">
-          <div style="display: flex; gap: 0.35rem; align-items: center; flex-wrap: wrap;">
-            <span class="tag-room" style="font-size: 0.75rem;">${catObj.icon} ${catObj.label}</span>
-            <span class="badge" style="background: var(--bg-surface); font-size: 0.72rem; border: 1px solid var(--border-subtle);">${person.icon} ${person.label}</span>
-          </div>
+        <div style="display: flex; gap: 0.35rem; align-items: center; flex-wrap: wrap;">
+          <span class="tag-room" style="font-size: 0.75rem;">${escapeNutritionHtml(catObj.icon)} ${escapeNutritionHtml(catObj.label)}</span>
+          <span class="badge" style="background: var(--bg-surface); font-size: 0.72rem; border: 1px solid var(--border-subtle);">${escapeNutritionHtml(person.icon)} ${escapeNutritionHtml(person.label)}</span>
+        </div>
           <span class="project-status-badge ${prio.class}" style="font-size: 0.72rem;">${prio.icon} ${prio.label}</span>
         </div>
 
@@ -4016,14 +4065,20 @@ export function renderShoppingTab(
 
         ${it.store ? `
           <div style="font-size: 0.8rem; color: var(--text-muted); margin-bottom: 0.4rem; display: flex; align-items: center; gap: 0.3rem; flex-wrap: wrap;">
-            <span>🏷️</span> <strong>${it.store}</strong>
-            ${it.link ? `<a href="${it.link}" target="_blank" rel="noopener noreferrer" style="color: var(--brand-moss); font-size: 0.75rem; margin-left: 0.25rem; text-decoration: underline; word-break: break-all;" title="Abrir link da loja">🔗 Ver Loja</a>` : ''}
+            <span>🏷️</span> <strong>${escapeNutritionHtml(it.store)}</strong>
+            ${(() => {
+              const safeLink = sanitizeHttpUrl(it.link);
+              return safeLink ? `<a href="${escapeNutritionHtml(safeLink)}" target="_blank" rel="noopener noreferrer" style="color: var(--brand-moss); font-size: 0.75rem; margin-left: 0.25rem; text-decoration: underline; word-break: break-all;" title="Abrir link da loja">🔗 Ver Loja</a>` : '';
+            })()}
           </div>
-        ` : (it.link ? `
+        ` : ((() => {
+          const safeLink = sanitizeHttpUrl(it.link);
+          return safeLink ? `
           <div style="font-size: 0.75rem; margin-bottom: 0.4rem; word-break: break-all;">
-            <a href="${it.link}" target="_blank" rel="noopener noreferrer" style="color: var(--brand-moss); text-decoration: underline; word-break: break-all;">🔗 Abrir link da loja</a>
+            <a href="${escapeNutritionHtml(safeLink)}" target="_blank" rel="noopener noreferrer" style="color: var(--brand-moss); text-decoration: underline; word-break: break-all;">🔗 Abrir link da loja</a>
           </div>
-        ` : '')}
+        ` : '';
+        })())}
 
         <!-- Preço e Detalhes Financeiros -->
         <div style="background: var(--bg-surface); padding: 0.5rem 0.75rem; border-radius: var(--radius-md); border: 1px solid var(--border-subtle); margin: 0.5rem 0; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.4rem;">
@@ -4148,9 +4203,9 @@ function renderPersonDiaryCard(personKey, personData, theme, expandedRaw = {}) {
         </div>
       </div>
 
-      ${personData.photo ? `
-        <button type="button" data-marmitas-view-photo="${personKey}" style="display: flex; align-items: center; gap: 0.65rem; background: var(--bg-surface); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); padding: 0.45rem 0.65rem; cursor: pointer; text-align: left; width: 100%;">
-          <img src="${personData.photo}" alt="Foto do diário de ${theme.label}" style="width: 42px; height: 42px; object-fit: cover; border-radius: var(--radius-sm); border: 1px solid var(--border-subtle); flex-shrink: 0;" />
+      ${personData.photo && sanitizeMediaSrc(personData.photo) ? `
+        <button type="button" data-marmitas-view-photo="${escapeNutritionHtml(personKey)}" style="display: flex; align-items: center; gap: 0.65rem; background: var(--bg-surface); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); padding: 0.45rem 0.65rem; cursor: pointer; text-align: left; width: 100%;">
+          <img src="${escapeNutritionHtml(sanitizeMediaSrc(personData.photo))}" alt="Foto do diário de ${escapeNutritionHtml(theme.label)}" style="width: 42px; height: 42px; object-fit: cover; border-radius: var(--radius-sm); border: 1px solid var(--border-subtle); flex-shrink: 0;" />
           <div style="min-width: 0;">
             <div style="font-size: 0.78rem; font-weight: 700; color: ${theme.accent};">📷 Foto do diário anexada</div>
             <div style="font-size: 0.72rem; color: var(--text-muted);">Toque para ampliar</div>

@@ -581,8 +581,32 @@ export function saveState(state) {
   }
 }
 
+const MAX_BACKUP_UPLOAD_BYTES = 15 * 1024 * 1024;
+
+function stripProto_(value, depth = 0) {
+  if (!value || typeof value !== 'object') return value;
+  if (depth > 16) return null;
+  if (Array.isArray(value)) return value.map(v => stripProto_(v, depth + 1));
+  const out = {};
+  for (const k of Object.keys(value)) {
+    if (k === '__proto__' || k === 'constructor' || k === 'prototype') continue;
+    out[k] = stripProto_(value[k], depth + 1);
+  }
+  return out;
+}
+
+export function sanitizeBackupExport(state) {
+  const clone = stripProto_(state || {}, 0) || {};
+  if (clone.settings && typeof clone.settings === 'object') {
+    clone.settings = { ...clone.settings };
+    delete clone.settings.sheetsToken;
+  }
+  return clone;
+}
+
 export function exportBackupJson(state) {
-  const jsonStr = JSON.stringify(state, null, 2);
+  const safeState = sanitizeBackupExport(state);
+  const jsonStr = JSON.stringify(safeState, null, 2);
   const blob = new Blob([jsonStr], { type: "application/json" });
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
@@ -594,26 +618,98 @@ export function exportBackupJson(state) {
   URL.revokeObjectURL(url);
 }
 
-export function importBackupJson(file, currentState, callback) {
-  const reader = new FileReader();
-  reader.onload = (e) => {
-    try {
-      const parsed = JSON.parse(e.target.result);
-      if (!parsed || (!parsed.tasks && !parsed.history)) {
-        throw new Error("Arquivo de backup inválido.");
-      }
-      const merged = {
-        ...getInitialState(),
-        ...parsed,
-        users: { ...DEFAULT_USERS, ...(parsed.users || {}) },
-        gamification: { ...getInitialState().gamification, ...(parsed.gamification || {}) },
-        settings: { ...currentState.settings, ...(parsed.settings || {}) }
-      };
-      saveState(merged);
-      callback(null, merged);
-    } catch (err) {
-      callback(err, null);
+export function parseAndValidateBackupJson(rawText, currentState) {
+  const text = String(rawText || '');
+  if (text.includes('\u0000') || /^%PDF-|^GIF8[79]a|^\x89PNG|^MZ|^PK\x03\x04/.test(text)) {
+    throw new Error("Arquivo inválido (conteúdo binário não permitido).");
+  }
+  const trimmed = text.replace(/^\uFEFF/, '').trim();
+  if (!trimmed || (trimmed.charAt(0) !== '{' && trimmed.charAt(0) !== '[')) {
+    throw new Error("Arquivo de backup JSON inválido.");
+  }
+  const parsed = stripProto_(JSON.parse(trimmed), 0);
+  if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed) || (!parsed.tasks && !parsed.history)) {
+    throw new Error("Arquivo de backup inválido.");
+  }
+  const arrayKeys = ['tasks', 'carro', 'reformas', 'sonhos', 'shoppingWishlist', 'compras', 'comprasRegistros', 'pets', 'catalog'];
+  for (const ak of arrayKeys) {
+    if (parsed[ak] !== undefined && !Array.isArray(parsed[ak])) {
+      throw new Error(`Campo "${ak}" inválido no backup.`);
     }
+  }
+  if (parsed.history !== undefined && (!parsed.history || typeof parsed.history !== 'object' || Array.isArray(parsed.history))) {
+    throw new Error('Campo "history" inválido no backup.');
+  }
+  const safeParsedSettings = (parsed.settings && typeof parsed.settings === 'object' && !Array.isArray(parsed.settings))
+    ? { ...parsed.settings }
+    : {};
+  delete safeParsedSettings.sheetsToken;
+
+  return {
+    ...getInitialState(),
+    ...parsed,
+    users: { ...DEFAULT_USERS, ...(parsed.users || {}) },
+    gamification: { ...getInitialState().gamification, ...(parsed.gamification || {}) },
+    settings: { ...(currentState && currentState.settings ? currentState.settings : {}), ...safeParsedSettings }
   };
-  reader.readAsText(file);
+}
+
+export function importBackupJson(file, currentState, callback) {
+  if (!file) {
+    callback(new Error("Nenhum arquivo selecionado."), null);
+    return;
+  }
+  if (typeof file.size === 'number') {
+    if (file.size <= 0) {
+      callback(new Error("Arquivo de backup vazio."), null);
+      return;
+    }
+    if (file.size > MAX_BACKUP_UPLOAD_BYTES) {
+      callback(new Error("Arquivo excede o limite de 15 MB."), null);
+      return;
+    }
+  }
+
+  const runTextRead = () => {
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      try {
+        const merged = parseAndValidateBackupJson(e.target.result, currentState);
+        saveState(merged);
+        callback(null, merged);
+      } catch (err) {
+        callback(err, null);
+      }
+    };
+    reader.onerror = () => callback(new Error("Erro ao ler o arquivo de backup."), null);
+    reader.readAsText(file);
+  };
+
+  if (typeof file.slice === 'function' && typeof FileReader === 'function') {
+    try {
+      const headReader = new FileReader();
+      headReader.onload = () => {
+        const buf = headReader.result;
+        if (buf && typeof ArrayBuffer !== 'undefined' && buf instanceof ArrayBuffer) {
+          const b = new Uint8Array(buf);
+          const isBinary = (b.length >= 5 && b[0] === 0x25 && b[1] === 0x50 && b[2] === 0x44 && b[3] === 0x46 && b[4] === 0x2D)
+            || (b.length >= 3 && b[0] === 0xFF && b[1] === 0xD8 && b[2] === 0xFF)
+            || (b.length >= 4 && b[0] === 0x89 && b[1] === 0x50 && b[2] === 0x4E && b[3] === 0x47)
+            || (b.length >= 2 && ((b[0] === 0x50 && b[1] === 0x4B) || (b[0] === 0x4D && b[1] === 0x5A)))
+            || Array.from(b.slice(0, 64)).some(x => x === 0x00);
+          if (isBinary) {
+            callback(new Error("Arquivo inválido (conteúdo binário não permitido)."), null);
+            return;
+          }
+        }
+        runTextRead();
+      };
+      headReader.onerror = () => callback(new Error("Erro ao validar o arquivo."), null);
+      if (typeof headReader.readAsArrayBuffer === 'function') {
+        headReader.readAsArrayBuffer(file.slice(0, 64));
+        return;
+      }
+    } catch (_) {}
+  }
+  runTextRead();
 }

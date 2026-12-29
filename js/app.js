@@ -28,6 +28,7 @@ import {
 import { loadState, saveState, exportBackupJson, importBackupJson, getInitialState, ensureRecoveredPurchases, setOnStateSavedListener, setOnStateSaveErrorListener, markDeleted, markPurchaseDeleted } from './storage.js';
 import {
   getAuthSession,
+  touchAuthSession,
   loginWithEmail,
   loginWithCredentials,
   clearAuthSession,
@@ -545,8 +546,24 @@ function initAuthModule() {
     });
   }
 
-  // Verifica sessão na inicialização
+  // Verifica sessão na inicialização e renova/expira conforme autoLockMinutes
   checkSession();
+
+  let _lastTouchAt = 0;
+  const markUserActivity = () => {
+    const now = Date.now();
+    if (now - _lastTouchAt > 15000) {
+      _lastTouchAt = now;
+      touchAuthSession();
+    }
+  };
+  ['click', 'keydown', 'touchstart'].forEach(evt => {
+    document.addEventListener(evt, markUserActivity, { passive: true });
+  });
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) checkSession();
+  });
+  setInterval(() => { checkSession(); }, 60000);
 
   // Seleção de perfil e suporte a 1 toque quando não há senha
   function selectProfile(uId) {
@@ -4745,7 +4762,9 @@ async function loadTesseractOcr() {
         };
         script.onerror = () => {
           const cdnScript = document.createElement('script');
-          cdnScript.src = 'https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js';
+          cdnScript.src = 'https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js';
+          cdnScript.integrity = 'sha384-GJqSu7vueQ9qN0E9yLPb3Wtpd7OrgK8KmYzC8T1IysG1bcvxvIO4qtYR/D3A991F';
+          cdnScript.crossOrigin = 'anonymous';
           cdnScript.onload = () => {
             if (window.Tesseract) resolve(window.Tesseract);
             else reject(new Error('Falha ao inicializar OCR.'));
@@ -5789,6 +5808,12 @@ function initQrCodeScanner() {
       if (!file) return;
 
       const fileName = file.name.toLowerCase();
+      const maxBytes = file.type.startsWith('image/') ? 10 * 1024 * 1024 : 15 * 1024 * 1024;
+      if (typeof file.size === 'number' && (file.size <= 0 || file.size > maxBytes)) {
+        showToast(file.size <= 0 ? 'Arquivo vazio.' : 'Arquivo excede o limite permitido.', 'error');
+        e.target.value = '';
+        return;
+      }
       if (statusMsg) statusMsg.textContent = `Lendo arquivo ${file.name}...`;
 
       if (fileName.endsWith('.pdf')) {
@@ -5797,15 +5822,20 @@ function initQrCodeScanner() {
           const pdfData = await extractTextFromPdfFile(file);
           processAnyNfceInput(pdfData.fullText || pdfData.rawText || '');
         } catch (errPdf) {
-          showToast('Erro ao ler PDF da nota fiscal.', 'error');
+          showToast(errPdf && errPdf.message ? errPdf.message : 'Erro ao ler PDF da nota fiscal.', 'error');
         }
       } else if (file.type.startsWith('image/')) {
         await processReceiptImageHybrid(file);
       } else {
-        // Arquivo de texto ou HTML
+        // Arquivo de texto ou HTML: bloqueia magic bytes binários
         const reader = new FileReader();
         reader.onload = () => {
-          processAnyNfceInput(reader.result);
+          const txt = String(reader.result || '');
+          if (txt.includes('\u0000') || /^%PDF-|^GIF8[79]a|^\x89PNG|^MZ|^PK\x03\x04/.test(txt)) {
+            showToast('Arquivo inválido (conteúdo binário não permitido para HTML/TXT).', 'error');
+            return;
+          }
+          processAnyNfceInput(txt);
         };
         reader.readAsText(file);
       }

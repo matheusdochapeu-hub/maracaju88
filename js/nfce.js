@@ -589,11 +589,24 @@ export function parseNfceQrCodeText(rawText) {
  *   4. Proxy allorigins como último recurso.
  * Retorna `needsManualPaste: true` apenas quando TODAS as tentativas falham.
  */
+export function isAllowedNfceFetchUrl(rawUrl) {
+  try {
+    const parsed = new URL(String(rawUrl || '').trim());
+    if (parsed.protocol === 'https:') return true;
+    if (parsed.protocol === 'http:') {
+      return /(^|\.)gov\.br$/i.test(parsed.hostname);
+    }
+    return false;
+  } catch (_) {
+    return false;
+  }
+}
+
 export async function fetchNfceDetailsOnline(url, options = {}) {
   const baseInfo = options.baseInfo || (url && url.startsWith('http') ? parseNfceQrCodeText(url) : {});
 
-  if (!url || !url.startsWith('http')) {
-    return { success: false, ...baseInfo };
+  if (!url || !isAllowedNfceFetchUrl(url)) {
+    return { ...baseInfo, success: false };
   }
 
   const fetchErrors = [];

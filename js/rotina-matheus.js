@@ -921,41 +921,107 @@ export function filterScarletGifts(state, { status = 'todos', occasion = 'todas'
     });
 }
 
+const MAX_ROTINA_PHOTO_BYTES = 10 * 1024 * 1024;
+
+function hasAllowedPhotoMagicBytes(bytes) {
+  if (!bytes || bytes.length < 4) return false;
+  if (bytes[0] === 0xFF && bytes[1] === 0xD8 && bytes[2] === 0xFF) return true; // JPEG
+  if (bytes[0] === 0x89 && bytes[1] === 0x50 && bytes[2] === 0x4E && bytes[3] === 0x47) return true; // PNG
+  if (bytes.length >= 12 && bytes[0] === 0x52 && bytes[1] === 0x49 && bytes[2] === 0x46 && bytes[3] === 0x46 &&
+      bytes[8] === 0x57 && bytes[9] === 0x45 && bytes[10] === 0x42 && bytes[11] === 0x50) return true; // WEBP
+  if (bytes[0] === 0x47 && bytes[1] === 0x49 && bytes[2] === 0x46 && bytes[3] === 0x38) return true; // GIF8
+  return false;
+}
+
+async function assertValidPhotoFile(file) {
+  if (!file || !String(file.type || '').startsWith('image/')) {
+    throw new Error('Selecione um arquivo de imagem válido.');
+  }
+  if (typeof file.size === 'number') {
+    if (file.size <= 0) throw new Error('Arquivo de imagem vazio.');
+    if (file.size > MAX_ROTINA_PHOTO_BYTES) throw new Error('A imagem excede o limite de 10 MB.');
+  }
+  if (typeof file.slice === 'function') {
+    let buf = null;
+    if (typeof file.slice(0, 16).arrayBuffer === 'function') {
+      buf = await file.slice(0, 16).arrayBuffer();
+    } else if (typeof FileReader === 'function') {
+      buf = await new Promise((resolve, reject) => {
+        const r = new FileReader();
+        r.onload = () => resolve(r.result);
+        r.onerror = () => reject(new Error('Falha ao validar imagem.'));
+        r.readAsArrayBuffer(file.slice(0, 16));
+      });
+    }
+    if (buf && typeof ArrayBuffer !== 'undefined' && buf instanceof ArrayBuffer) {
+      if (!hasAllowedPhotoMagicBytes(new Uint8Array(buf))) {
+        throw new Error('Formato de imagem inválido (magic bytes não reconhecidos).');
+      }
+    }
+  }
+}
+
+export function sanitizeGiftLinkUrl(rawUrl) {
+  if (!rawUrl) return '';
+  let candidate = String(rawUrl).trim();
+  if (!candidate) return '';
+  if (!/^[a-zA-Z][a-zA-Z0-9+.-]*:/.test(candidate)) {
+    candidate = 'https://' + candidate;
+  }
+  try {
+    const parsed = new URL(candidate);
+    if (parsed.protocol === 'https:') return parsed.href;
+    if (parsed.protocol === 'http:' && /(^|\.)gov\.br$/i.test(parsed.hostname)) return parsed.href;
+  } catch (_) {}
+  return '';
+}
+
+export function sanitizeGiftMediaSrc(rawSrc) {
+  if (!rawSrc) return '';
+  const s = String(rawSrc).trim();
+  if (!s) return '';
+  if (/^data:image\/(?:png|jpeg|jpg|webp|gif);base64,[A-Za-z0-9+/=]+$/i.test(s)) return s;
+  if (/^blob:/i.test(s)) return s;
+  try {
+    const parsed = new URL(s);
+    if (parsed.protocol === 'https:') return parsed.href;
+  } catch (_) {}
+  return '';
+}
+
 function compressGiftPhotoFile(file, maxWidth = 840, quality = 0.74) {
   return new Promise((resolve, reject) => {
-    if (!file || !String(file.type || '').startsWith('image/')) {
-      reject(new Error('Selecione um arquivo de imagem válido.'));
-      return;
-    }
-    const reader = new FileReader();
-    reader.onerror = () => reject(new Error('Falha ao ler a foto.'));
-    reader.onload = (ev) => {
-      const img = new Image();
-      img.onerror = () => reject(new Error('Não foi possível decodificar a foto.'));
-      img.onload = () => {
-        let w = img.naturalWidth || img.width;
-        let h = img.naturalHeight || img.height;
-        if (w > maxWidth || h > maxWidth) {
-          if (w >= h) {
-            h = Math.round((h * maxWidth) / w);
-            w = maxWidth;
-          } else {
-            w = Math.round((w * maxWidth) / h);
-            h = maxWidth;
+    assertValidPhotoFile(file).then(() => {
+      const reader = new FileReader();
+      reader.onerror = () => reject(new Error('Falha ao ler a foto.'));
+      reader.onload = (ev) => {
+        const img = new Image();
+        img.onerror = () => reject(new Error('Não foi possível decodificar a foto.'));
+        img.onload = () => {
+          let w = img.naturalWidth || img.width;
+          let h = img.naturalHeight || img.height;
+          if (w > maxWidth || h > maxWidth) {
+            if (w >= h) {
+              h = Math.round((h * maxWidth) / w);
+              w = maxWidth;
+            } else {
+              w = Math.round((w * maxWidth) / h);
+              h = maxWidth;
+            }
           }
-        }
-        const canvas = document.createElement('canvas');
-        canvas.width = w;
-        canvas.height = h;
-        const ctx = canvas.getContext('2d');
-        ctx.fillStyle = '#ffffff';
-        ctx.fillRect(0, 0, w, h);
-        ctx.drawImage(img, 0, 0, w, h);
-        resolve(canvas.toDataURL('image/jpeg', quality));
+          const canvas = document.createElement('canvas');
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext('2d');
+          ctx.fillStyle = '#ffffff';
+          ctx.fillRect(0, 0, w, h);
+          ctx.drawImage(img, 0, 0, w, h);
+          resolve(canvas.toDataURL('image/jpeg', quality));
+        };
+        img.src = ev.target.result;
       };
-      img.src = ev.target.result;
-    };
-    reader.readAsDataURL(file);
+      reader.readAsDataURL(file);
+    }).catch(reject);
   });
 }
 
@@ -1304,6 +1370,7 @@ function carregarImgElemento(file) {
 }
 
 async function comprimirParFoto(file) {
+  await assertValidPhotoFile(file);
   let src;
   try { src = await createImageBitmap(file); } catch (e) { src = await carregarImgElemento(file); }
   const w = src.width || src.naturalWidth;
@@ -1533,9 +1600,10 @@ async function baixarFotoGitHub(foto) {
 function abrirFotoTelaCheia(url, legenda = '') {
   const ov = document.createElement('div');
   ov.style.cssText = 'position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,0.92);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:1rem;cursor:zoom-out;';
+  const safeUrl = sanitizeGiftMediaSrc(url);
   ov.innerHTML = `
-    <img src="${url}" alt="" style="max-width:100%;max-height:85vh;object-fit:contain;border-radius:8px;" />
-    <div style="color:#fff;font-size:0.8rem;margin-top:0.6rem;opacity:0.85;">${legenda} · toque para fechar</div>
+    <img src="${escapeGiftHtml(safeUrl)}" alt="" style="max-width:100%;max-height:85vh;object-fit:contain;border-radius:8px;" />
+    <div style="color:#fff;font-size:0.8rem;margin-top:0.6rem;opacity:0.85;">${escapeGiftHtml(legenda)} · toque para fechar</div>
   `;
   ov.addEventListener('click', () => ov.remove());
   document.body.appendChild(ov);
@@ -1807,12 +1875,12 @@ export function renderRotinaMatheusTab(state, callbacks = {}) {
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.75rem;">
           <div>
             <label style="font-size:0.78rem;color:var(--text-muted);display:block;margin-bottom:0.25rem;">Última descoloração · ciclo 90d</label>
-            <input type="date" id="rm-date-desc" class="form-control" value="${rm.ds.desc || ''}" />
+            <input type="date" id="rm-date-desc" class="form-control" value="${escapeGiftHtml(rm.ds.desc || '')}" />
             <small style="font-size:0.76rem;color:var(--brand-moss);">${dDesc === null ? 'Sem registro' : `Há ${dDesc} dias · ${90 - dDesc > 0 ? `faltam ${90 - dDesc}d` : 'janela atingida'}`}</small>
           </div>
           <div>
             <label style="font-size:0.78rem;color:var(--text-muted);display:block;margin-bottom:0.25rem;">Último barbeiro · ciclo 18d</label>
-            <input type="date" id="rm-date-corte" class="form-control" value="${rm.ds.corte || ''}" />
+            <input type="date" id="rm-date-corte" class="form-control" value="${escapeGiftHtml(rm.ds.corte || '')}" />
             <small style="font-size:0.76rem;color:var(--brand-moss);">${dCorte === null ? 'Sem registro' : `Há ${dCorte} dias · ${18 - dCorte > 0 ? `faltam ${18 - dCorte}d` : 'janela atingida'}`}</small>
           </div>
         </div>
@@ -2047,8 +2115,8 @@ export function renderRotinaMatheusTab(state, callbacks = {}) {
         <details id="rm-det-cfg" ${!okCfg ? 'open' : ''}>
           <summary style="cursor:pointer;font-weight:700;">⚙️ Conexão com o GitHub Privado de Fotos</summary>
           <p style="font-size:0.78rem;color:var(--text-muted);margin:0.4rem 0 0.6rem;">Repositório privado só para fotos + token fine-grained com permissão <b>Contents: Read and write</b>.</p>
-          <input type="text" id="rm-g-repo" class="form-control" placeholder="dono/repositorio" value="${repoInit}" style="margin-bottom:0.5rem;" />
-          <input type="password" id="rm-g-tok" class="form-control" placeholder="Token github_pat_..." value="${tokInit}" style="margin-bottom:0.6rem;" />
+          <input type="text" id="rm-g-repo" class="form-control" placeholder="dono/repositorio" value="${escapeGiftHtml(repoInit)}" style="margin-bottom:0.5rem;" />
+          <input type="password" id="rm-g-tok" class="form-control" placeholder="Token github_pat_..." style="margin-bottom:0.6rem;" />
           <div style="display:flex;gap:0.5rem;">
             <button type="button" class="btn btn-secondary" id="rm-btn-save-cfg" style="flex:1;justify-content:center;">Salvar</button>
             <button type="button" class="btn btn-primary" id="rm-btn-test-cfg" style="flex:1;justify-content:center;">🔌 Testar conexão</button>
@@ -2056,6 +2124,9 @@ export function renderRotinaMatheusTab(state, callbacks = {}) {
         </details>
       </div>
     `;
+
+    const tokInput = document.getElementById('rm-g-tok');
+    if (tokInput) tokInput.value = tokInit;
 
     const selFiltro = document.getElementById('rm-f-filtro');
     if (selFiltro) selFiltro.value = fFiltroAtual;
@@ -2113,8 +2184,8 @@ export function renderRotinaMatheusTab(state, callbacks = {}) {
         activeUrls.push(u);
         const localTag = f.productLabel || (identificarProdutoPorTextoOuId({ id: f.id, cat: f.cat, ocrText: f.ocrText || rm.ocrMap[f.id] || '' }) || {}).curto || f.cat;
         d.innerHTML = `
-          <img src="${u}" loading="lazy" alt="" style="width:100%;aspect-ratio:1;object-fit:cover;border-radius:8px;display:block;" />
-          <span style="position:absolute;left:4px;right:4px;bottom:4px;font-size:0.63rem;background:rgba(0,0,0,0.78);color:#fff;border-radius:6px;padding:2px 5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${f.sent ? '✅' : '⏳'} ${localTag}</span>
+          <img src="${escapeGiftHtml(sanitizeGiftMediaSrc(u))}" loading="lazy" alt="" style="width:100%;aspect-ratio:1;object-fit:cover;border-radius:8px;display:block;" />
+          <span style="position:absolute;left:4px;right:4px;bottom:4px;font-size:0.63rem;background:rgba(0,0,0,0.78);color:#fff;border-radius:6px;padding:2px 5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${f.sent ? '✅' : '⏳'} ${escapeGiftHtml(localTag)}</span>
           <button type="button" style="position:absolute;right:4px;top:4px;background:rgba(0,0,0,0.75);color:#fff;border:0;border-radius:50%;width:26px;height:26px;cursor:pointer;">×</button>
         `;
         d.querySelector('button').addEventListener('click', async () => {
@@ -2778,9 +2849,9 @@ export function renderRotinaMatheusTab(state, callbacks = {}) {
                 ` : ''}
                 <span id="rm-gift-photo-status" style="font-size:0.75rem;color:var(--text-muted);"></span>
               </div>
-              ${activePhotoPreview ? `
+              ${activePhotoPreview && sanitizeGiftMediaSrc(activePhotoPreview) ? `
                 <div class="rm-gifts-photo-preview-box">
-                  <img src="${activePhotoPreview}" alt="Preview do presente" id="rm-gift-photo-preview-img" />
+                  <img src="${escapeGiftHtml(sanitizeGiftMediaSrc(activePhotoPreview))}" alt="Preview do presente" id="rm-gift-photo-preview-img" />
                 </div>
               ` : ''}
             </div>
@@ -2856,10 +2927,10 @@ export function renderRotinaMatheusTab(state, callbacks = {}) {
               : (g.status === 'entregue' ? '↩️ Voltar p/ Ideia' : '✅ Marcar Comprado');
             return `
               <article class="rm-gift-card ${isDone ? 'is-done' : ''}" data-rm-gift-card="${escapeGiftHtml(g.id)}">
-                ${g.photo ? `
+                ${g.photo && sanitizeGiftMediaSrc(g.photo) ? `
                   <div class="rm-gift-card-cover" data-rm-gift-zoom="${escapeGiftHtml(g.id)}" title="Toque para ampliar a foto">
-                    <img src="${g.photo}" alt="${escapeGiftHtml(g.title)}" />
-                    <span class="rm-gift-cover-status status-${g.status}">${st.icon} ${st.label}</span>
+                    <img src="${escapeGiftHtml(sanitizeGiftMediaSrc(g.photo))}" alt="${escapeGiftHtml(g.title)}" />
+                    <span class="rm-gift-cover-status status-${escapeGiftHtml(g.status)}">${st.icon} ${st.label}</span>
                   </div>
                 ` : ''}
 
@@ -2891,11 +2962,14 @@ export function renderRotinaMatheusTab(state, callbacks = {}) {
                     ` : ''}
                   </div>
 
-                  ${g.link ? `
-                    <a href="${escapeGiftHtml(g.link)}" target="_blank" rel="noopener noreferrer" class="rm-gift-link-btn">
+                  ${(() => {
+                    const safeGiftLink = sanitizeGiftLinkUrl(g.link);
+                    return safeGiftLink ? `
+                    <a href="${escapeGiftHtml(safeGiftLink)}" target="_blank" rel="noopener noreferrer" class="rm-gift-link-btn">
                       🔗 Abrir Link da Loja / Produto
                     </a>
-                  ` : ''}
+                  ` : '';
+                  })()}
 
                   ${g.notes ? `
                     <div class="rm-gift-notes">💬 ${escapeGiftHtml(g.notes)}</div>

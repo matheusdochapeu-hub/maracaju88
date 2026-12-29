@@ -34,37 +34,70 @@ function mergeRecordByTimestamp(baseItem, incomingItem) {
 //  MARACAJU - GOOGLE SHEETS SYNC & BACKUP CLIENT
 // ============================================================
 
+export function assertSecureSheetsUrl(url) {
+  if (!url || !String(url).trim()) {
+    throw new Error("URL do Google Apps Script não configurada.");
+  }
+  let parsed;
+  try {
+    parsed = new URL(String(url).trim());
+  } catch (_) {
+    throw new Error("URL do Google Apps Script inválida.");
+  }
+  if (parsed.protocol !== "https:") {
+    throw new Error("Por segurança, a URL do Google Apps Script deve usar HTTPS (https://).");
+  }
+  return parsed.toString();
+}
+
 export async function testSheetsConnection(url, token, timeoutMs = 10000) {
   if (!url || !url.trim()) {
     throw new Error("Por favor, informe a URL do Google Apps Script.");
   }
-
-  const endpoint = new URL(url.trim());
-  endpoint.searchParams.set("action", "ping");
-  if (token) {
-    endpoint.searchParams.set("token", token.trim());
-  }
+  const safeUrl = assertSecureSheetsUrl(url);
+  const cleanToken = token ? String(token).trim() : "";
 
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
 
   try {
-    const res = await fetch(endpoint.toString(), {
-      method: "GET",
-      headers: { "Accept": "application/json" },
-      signal: controller.signal
-    });
-    clearTimeout(timer);
+    // Preferência por POST com token no corpo quando apps_script.gs suportar
+    let json = null;
+    try {
+      const resPost = await fetch(safeUrl, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8", "Accept": "application/json" },
+        body: JSON.stringify({ action: "ping", token: cleanToken }),
+        signal: controller.signal
+      });
+      if (resPost.ok) {
+        const parsedPost = await resPost.json();
+        if (parsedPost && (parsedPost.postSupported || parsedPost.status === "error" || /Conexão|sucesso/i.test(parsedPost.message || ""))) {
+          json = parsedPost;
+        }
+      }
+    } catch (_) {}
 
-    if (!res.ok) {
-      throw new Error(`Erro na conexão HTTP: ${res.status} ${res.statusText}`);
+    if (!json) {
+      const endpoint = new URL(safeUrl);
+      endpoint.searchParams.set("action", "ping");
+      if (cleanToken) endpoint.searchParams.set("token", cleanToken);
+
+      const res = await fetch(endpoint.toString(), {
+        method: "GET",
+        headers: { "Accept": "application/json" },
+        signal: controller.signal
+      });
+      if (!res.ok) {
+        throw new Error(`Erro na conexão HTTP: ${res.status} ${res.statusText}`);
+      }
+      json = await res.json();
     }
 
-    const json = await res.json();
+    clearTimeout(timer);
     if (json.status !== "success") {
       throw new Error(json.message || "Falha ao validar token do Google Sheets.");
     }
-
     return json;
   } catch (err) {
     clearTimeout(timer);
@@ -79,9 +112,7 @@ export async function backupToSheets(state, overrideUrl = null, overrideToken = 
   const url = overrideUrl || (state && state.settings && state.settings.sheetsUrl);
   const token = overrideToken !== null ? overrideToken : (state && state.settings && state.settings.sheetsToken);
 
-  if (!url || !url.trim()) {
-    throw new Error("URL do Google Apps Script não configurada.");
-  }
+  const safeUrl = assertSecureSheetsUrl(url);
   if (!token || !String(token).trim()) {
     throw new Error("Token do Google Apps Script não configurado. Configure em Ajustes & Backup.");
   }
@@ -321,7 +352,7 @@ export async function backupToSheets(state, overrideUrl = null, overrideToken = 
     if (options && options.keepalive && payloadStr.length < 60000) {
       fetchOpts.keepalive = true;
     }
-    const response = await fetch(url.trim(), fetchOpts);
+    const response = await fetch(safeUrl, fetchOpts);
 
     clearTimeout(timer);
 
@@ -354,43 +385,56 @@ export async function restoreFromSheets(state, overrideUrl = null, overrideToken
   const url = overrideUrl || (state && state.settings && state.settings.sheetsUrl);
   const token = overrideToken !== null ? overrideToken : (state && state.settings && state.settings.sheetsToken);
 
-  if (!url || !url.trim()) {
-    throw new Error("URL do Google Apps Script não configurada.");
-  }
+  const safeUrl = assertSecureSheetsUrl(url);
   if (!token || !String(token).trim()) {
     throw new Error("Token do Google Apps Script não configurado. Configure em Ajustes & Backup.");
   }
-
-  const endpoint = new URL(url.trim());
-  endpoint.searchParams.set("action", "restore");
-  if (token) {
-    endpoint.searchParams.set("token", token.trim());
-  }
+  const cleanToken = String(token).trim();
 
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
 
   try {
-    const res = await fetch(endpoint.toString(), {
-      method: "GET",
-      headers: { "Accept": "application/json" },
-      signal: controller.signal
-    });
+    let json = null;
+    try {
+      const resPost = await fetch(safeUrl, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8", "Accept": "application/json" },
+        body: JSON.stringify({ action: "restore", token: cleanToken }),
+        signal: controller.signal
+      });
+      if (resPost.ok) {
+        const parsedPost = await resPost.json();
+        if (parsedPost && (parsedPost.data !== undefined || parsedPost.status === "error")) {
+          json = parsedPost;
+        }
+      }
+    } catch (_) {}
+
+    if (!json) {
+      const endpoint = new URL(safeUrl);
+      endpoint.searchParams.set("action", "restore");
+      if (cleanToken) endpoint.searchParams.set("token", cleanToken);
+
+      const res = await fetch(endpoint.toString(), {
+        method: "GET",
+        headers: { "Accept": "application/json" },
+        signal: controller.signal
+      });
+
+      if (!res.ok) {
+        throw new Error(`Erro ao conectar: ${res.status}`);
+      }
+
+      const text = await res.text();
+      try {
+        json = JSON.parse(text);
+      } catch (parseErr) {
+        throw new Error("Resposta da planilha inválida (esperava JSON). Verifique se o Apps Script está publicado corretamente.");
+      }
+    }
 
     clearTimeout(timer);
-
-    if (!res.ok) {
-      throw new Error(`Erro ao conectar: ${res.status}`);
-    }
-
-    const text = await res.text();
-    let json;
-    try {
-      json = JSON.parse(text);
-    } catch (parseErr) {
-      throw new Error("Resposta da planilha inválida (esperava JSON). Verifique se o Apps Script está publicado corretamente.");
-    }
-
     if (json.status !== "success" || !json.data) {
       throw new Error(json.message || "Nenhum dado encontrado para restaurar.");
     }
@@ -974,10 +1018,11 @@ export function mergeCloudWithLocalPriority(localState, cloudData) {
  * Metodo POST evita o limite de tamanho da query string (a URL do QR Code carrega
  * a chave + hash e pode ser longa). Retorna o HTML ou lança erro explicativo.
  */
-export async function fetchNfceHtmlViaAppsScript(url, token, nfceUrl, timeoutMs = 15000, method = 'GET') {
+export async function fetchNfceHtmlViaAppsScript(url, token, nfceUrl, timeoutMs = 15000, method = 'POST') {
   if (!url || !url.trim() || !nfceUrl) {
     throw new Error("URL do Google Apps Script ou link da NFC-e não fornecido.");
   }
+  const safeSheetsUrl = assertSecureSheetsUrl(url);
 
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
@@ -990,14 +1035,14 @@ export async function fetchNfceHtmlViaAppsScript(url, token, nfceUrl, timeoutMs 
   try {
     let res;
     if (String(method).toUpperCase() === 'POST') {
-      res = await fetch(url.trim(), {
+      res = await fetch(safeSheetsUrl, {
         method: "POST",
         headers: { "Content-Type": "text/plain;charset=utf-8", "Accept": "application/json" },
         body: JSON.stringify({ action: "fetchNfce", url: safeNfceUrl, token: token ? token.trim() : "" }),
         signal: controller.signal
       });
     } else {
-      const endpoint = new URL(url.trim());
+      const endpoint = new URL(safeSheetsUrl);
       endpoint.searchParams.set("action", "fetchNfce");
       endpoint.searchParams.set("url", safeNfceUrl);
       if (token) endpoint.searchParams.set("token", token.trim());

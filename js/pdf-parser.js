@@ -669,7 +669,25 @@ export function reconstructSpatialLines(items) {
 /**
  * Lê o arquivo PDF no navegador usando pdf.js e extrai todo o texto com reconstrução espacial.
  */
+const MAX_PDF_BYTES = 15 * 1024 * 1024;
+
+export function hasPdfMagicBytes(arrayBuffer) {
+  if (!arrayBuffer || arrayBuffer.byteLength < 5) return false;
+  const b = new Uint8Array(arrayBuffer, 0, 5);
+  return b[0] === 0x25 && b[1] === 0x50 && b[2] === 0x44 && b[3] === 0x46 && b[4] === 0x2D; // %PDF-
+}
+
 export async function extractTextFromPdfFile(fileOrBlob) {
+  if (!fileOrBlob) throw new Error('Arquivo PDF não fornecido.');
+  if (typeof fileOrBlob.size === 'number') {
+    if (fileOrBlob.size <= 0) throw new Error('Arquivo PDF vazio.');
+    if (fileOrBlob.size > MAX_PDF_BYTES) throw new Error('Arquivo PDF excede o limite de 15 MB.');
+  }
+  const arrayBuffer = await fileOrBlob.arrayBuffer();
+  if (!hasPdfMagicBytes(arrayBuffer)) {
+    throw new Error('Arquivo inválido: o conteúdo não corresponde a um PDF (%PDF-).');
+  }
+
   if (typeof window === 'undefined') {
     throw new Error('A biblioteca de leitura de PDF (PDF.js) não está carregada no navegador.');
   }
@@ -689,7 +707,6 @@ export async function extractTextFromPdfFile(fileOrBlob) {
     }
   }
 
-  const arrayBuffer = await fileOrBlob.arrayBuffer();
   const pdf = await window.pdfjsLib.getDocument({ data: arrayBuffer, isEvalSupported: false }).promise;
   const numPages = pdf.numPages;
   let fullText = '';
