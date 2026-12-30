@@ -218,7 +218,7 @@ import {
 
 // Estado global em memória
 let state = null;
-let currentTab = 'compras';
+let currentTab = 'lista';
 
 // Aba ativa persistida: o app não pode "voltar para Tarefas" quando a tela
 // recarrega (atualização do Service Worker, retorno do segundo plano etc.).
@@ -293,14 +293,12 @@ let currentMarmitasCalcOpts = {
 document.addEventListener('DOMContentLoaded', () => {
   try {
     state = loadState();
-    ensureRecoveredPurchases(state);
     syncPurchasesIntoCatalog(state);
     deduplicatePets(state);
     saveState(state);
   } catch (err) {
     console.error('[Maracaju] Erro ao carregar estado inicial:', err);
     state = getInitialState();
-    ensureRecoveredPurchases(state);
     syncPurchasesIntoCatalog(state);
     saveState(state);
   }
@@ -370,7 +368,7 @@ document.addEventListener('DOMContentLoaded', () => {
   // "Gastos & Notas" e não numa seção oculta (a barra não teria item ativo).
   try {
     let savedTab = getSavedActiveTab();
-    if (savedTab === 'tarefas') savedTab = 'compras';
+    if (savedTab === 'tarefas' || savedTab === 'compras') savedTab = 'lista';
     if (savedTab && (ACTIVE_TAB_ORDER.includes(savedTab) || savedTab === 'historico' || (savedTab === 'rotina' && state.activeUserId === 'matheus')) && savedTab !== currentTab) {
       applyTabVisibility(savedTab, null, false);
     }
@@ -826,8 +824,8 @@ function handleActiveCalendarDayChange(detail) {
 // ============================================================
 // CARROSSEL & NAVEGAÇÃO DE ABAS
 // ============================================================
-const TAB_ORDER = ['tarefas', 'pets', 'compras', 'shopping', 'carro', 'reformas', 'sonhos', 'ajustes'];
-const ACTIVE_TAB_ORDER = ['compras', 'lista', 'marmitas', 'pets', 'shopping', 'carro', 'reformas', 'sonhos', 'ajustes'];
+const TAB_ORDER = ['tarefas', 'pets', 'lista', 'shopping', 'carro', 'reformas', 'sonhos', 'ajustes'];
+const ACTIVE_TAB_ORDER = ['lista', 'marmitas', 'pets', 'shopping', 'carro', 'reformas', 'sonhos', 'ajustes'];
 
 function applyTabVisibility(targetTab, dir = null, animate = true) {
   // Atualiza pílulas da barra de navegação
@@ -3231,7 +3229,6 @@ function initSettingsModule() {
       const cloudRegCount = Array.isArray(cloudData.comprasRegistros) ? cloudData.comprasRegistros.length : 0;
       const cloudSummary = cloudData.settings && cloudData.settings.benefitsSummary;
       state = applyCloudBackup(state, cloudData);
-      ensureRecoveredPurchases(state);
       syncPurchasesIntoCatalog(state);
       saveState(state);
       populateCategorySelects(state);
@@ -3522,7 +3519,6 @@ async function syncPullFromSheets(silent = false) {
         state = hasPendingCloudPush()
           ? mergeCloudWithLocalPriority(state, cloudData)
           : applyCloudBackup(state, cloudData);
-        ensureRecoveredPurchases(state);
         syncPurchasesIntoCatalog(state);
         if (!state.settings) state.settings = {};
         state.settings.lastCloudUpdatedAt = cloudStamp || new Date().toISOString();

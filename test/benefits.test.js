@@ -207,21 +207,17 @@ test('Benefícios: closeBenefitCycleEarly encerra ciclo antecipadamente e transf
   assert.equal(novDetails.vrRollover, 0.16);
 });
 
-test('HTML: Modais de Compra, Ajuste e Histórico de Benefícios com Rollover', async () => {
+test('HTML: Modais de VA/VR migrados para o app Finanças (ausentes no Maracaju)', async () => {
   const fs = await import('fs');
   const path = await import('path');
   const { fileURLToPath } = await import('url');
   const __dirname = path.dirname(fileURLToPath(import.meta.url));
   const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
 
-  assert.ok(html.includes('id="modal-edit-purchase"'));
-  assert.ok(html.includes('id="purchase-edit-payment-method"'));
-  assert.ok(html.includes('id="manual-purchase-payment-method"'));
-  assert.ok(html.includes('id="modal-adjust-benefits"'));
-  assert.ok(html.includes('id="benefits-input-va-rollover"'));
-  assert.ok(html.includes('id="benefits-input-vr-rollover"'));
-  assert.ok(html.includes('id="modal-benefits-history"'));
-  assert.ok(html.includes('id="benefits-history-content"'));
+  assert.equal(html.includes('id="modal-adjust-benefits"'), false);
+  assert.equal(html.includes('id="modal-benefits-history"'), false);
+  assert.equal(html.includes('id="tab-compras"'), false);
+  assert.ok(html.includes('id="tab-lista"'));
 });
 
 test('Saldo Livre no ciclo ativo: sempre calcula Total − Gastos mesmo se houver endingBalance residual', () => {

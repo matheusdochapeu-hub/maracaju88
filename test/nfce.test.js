@@ -200,23 +200,8 @@ test('NFC-e OCR & Cupom: Extrai cupom impresso em papel com itens, valores e for
   assert.equal(parsed.items[3].totalPrice, 13.18);
 });
 
-test('NFC-e UI: Leitor Universal possui jsQR embutido, abas de câmera, OCR e colar da área de transferência', () => {
+test('NFC-e UI: Tesseract permanece carregado no Maracaju e leitor QR migrou para Finanças', () => {
   const indexHtml = fs.readFileSync(path.join(rootDir, 'index.html'), 'utf-8');
-  const appJs = fs.readFileSync(path.join(rootDir, 'js', 'app.js'), 'utf-8');
-
-  // 1. Script do jsQR e Tesseract presentes no head
-  assert.ok(indexHtml.includes('js/vendor/jsqr.min.js'), 'index.html deve carregar jsqr.min.js');
-  assert.ok(indexHtml.includes('js/vendor/tesseract.min.js'), 'index.html deve carregar tesseract.min.js');
-
-  // 2. Abas presentes no modal
-  assert.ok(indexHtml.includes('id="tab-btn-qr-cam"'), 'Aba Câmera QR deve existir');
-  assert.ok(indexHtml.includes('id="tab-btn-qr-ocr"'), 'Aba OCR Foto Cupom deve existir');
-  assert.ok(indexHtml.includes('id="tab-btn-qr-paste"'), 'Aba Colar/Arquivo deve existir');
-
-  // 3. Botão de colar automático presente
-  assert.ok(indexHtml.includes('id="btn-qr-clipboard-paste"'), 'Botão de colar automático da área de transferência deve existir');
-
-  // 4. Integração do fallback jsQR em app.js
-  assert.ok(appJs.includes('window.jsQR'), 'app.js deve utilizar fallback universal jsQR');
-  assert.ok(appJs.includes('navigator.clipboard.readText'), 'app.js deve ler a área de transferência');
+  assert.ok(indexHtml.includes('js/vendor/tesseract.min.js'), 'index.html deve manter tesseract.min.js para Marmitas/Meu Espaço');
+  assert.equal(indexHtml.includes('js/vendor/jsqr.min.js'), false, 'jsqr.min.js migrou para o app Finanças');
 });

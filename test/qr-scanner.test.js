@@ -56,10 +56,8 @@ test('QR: URL do QR com pipes codificados (%7C) captura chave, CNPJ e URL', () =
   assert.ok(parsed.rawUrl.startsWith('https://'));
 });
 
-test('QR: botões do leitor continuam no HTML e o modal não usa handler genérico', () => {
-  assert.match(html, /id="btn-scan-nfce-qr"/);
-  assert.match(html, /id="btn-scan-nfce-qr-fab"/);
-  assert.match(html, /id="modal-qr-scanner"/);
-  assert.match(html, /id="qr-video"/);
-  assert.match(html, /id="btn-qr-retry-fetch"/);
+test('QR: modal migrado para o app Finanças e removido da interface do Maracaju', () => {
+  assert.equal(html.includes('id="modal-qr-scanner"'), false);
+  assert.equal(html.includes('id="btn-scan-nfce-qr"'), false);
+  assert.equal(html.includes('id="btn-scan-nfce-qr-fab"'), false);
 });

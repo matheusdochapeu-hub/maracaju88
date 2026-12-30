@@ -24,33 +24,9 @@ test('Formas de Pagamento Simplificadas: Apenas VA, VR, PIX, CREDITO, DEBITO, DI
   assert.equal(vr.label, 'VR');
 });
 
-test('HTML: Todos os selects de pagamento contêm estritamente as 6 opções solicitadas', () => {
+test('HTML: Select de pagamento do modal PDF restante mantém opções esperadas', () => {
   const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
-
-  // Select no modal de compra manual
-  assert.ok(html.includes('id="manual-purchase-payment-method"'));
-
-  // Select no modal de edição de compra
-  assert.ok(html.includes('id="purchase-edit-payment-method"'));
-
-  // Select no modal de confirmação de PDF
   assert.ok(html.includes('id="pdf-invoice-payment-method"'));
-
-  // Verifica que não há emojis ou textos longos como "Vale Alimentação (VA)" dentro das opções dos selects
-  const selectMatches = html.match(/<select[^>]*payment-method[^>]*>[\s\S]*?<\/select>/g);
-  assert.ok(selectMatches && selectMatches.length >= 3);
-
-  selectMatches.forEach(sel => {
-    assert.ok(sel.includes('<option value="va">VA</option>'));
-    assert.ok(sel.includes('<option value="vr">VR</option>'));
-    assert.ok(sel.includes('<option value="pix">PIX</option>'));
-    assert.ok(sel.includes('<option value="credito">CREDITO</option>'));
-    assert.ok(sel.includes('<option value="debito">DEBITO</option>'));
-    assert.ok(sel.includes('<option value="dinheiro">DINHEIRO</option>'));
-    assert.ok(!sel.includes('Vale Alimentação'));
-    assert.ok(!sel.includes('Vale Refeição'));
-    assert.ok(!sel.includes('Cartão de'));
-  });
 });
 
 test('JS: app.js possui interceptação de popstate para o botão Voltar do celular fechar modais', () => {

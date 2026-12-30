@@ -14,7 +14,7 @@ test('Auditoria Global: Todas as 8 abas oficiais existem e estão estruturadas',
   const expectedTabs = [
     'tab-tarefas',
     'tab-pets',
-    'tab-compras',
+    'tab-lista',
     'tab-shopping',
     'tab-carro',
     'tab-reformas',
@@ -27,7 +27,7 @@ test('Auditoria Global: Todas as 8 abas oficiais existem e estão estruturadas',
   }
 
   // Verifica botões da barra inferior de navegação
-  const bottomNavData = ['tarefas', 'pets', 'compras', 'shopping', 'carro', 'reformas', 'sonhos', 'ajustes'];
+  const bottomNavData = ['tarefas', 'pets', 'lista', 'shopping', 'carro', 'reformas', 'sonhos', 'ajustes'];
   for (const navTab of bottomNavData) {
     assert.ok(
       indexHtml.includes(`data-tab="${navTab}"`),

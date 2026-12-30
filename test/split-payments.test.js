@@ -308,30 +308,9 @@ test('Split Payments: applyCloudBackup preserva splitPayment e pagamentos parcia
   assert.equal(p.payments[1].method, 'debito');
 });
 
-test('Split Payments: Estrutura nos Modais em index.html íntegra e sem conflitos de acessibilidade', () => {
+test('Split Payments: Modais de compras removidos do Maracaju após migração para Finanças', () => {
   const html = fs.readFileSync(path.join(__dirname, '../index.html'), 'utf8');
-
-  // Modal Compra Manual
-  assert.ok(html.includes('id="manual-purchase-split-toggle"'));
-  assert.ok(html.includes('id="manual-purchase-split-container"'));
-  assert.ok(html.includes('id="manual-purchase-split-method-1"'));
-  assert.ok(html.includes('id="manual-purchase-split-amount-1"'));
-  assert.ok(html.includes('id="manual-purchase-split-method-2"'));
-  assert.ok(html.includes('id="manual-purchase-split-amount-2"'));
-
-  // Modal Editar Compra
-  assert.ok(html.includes('id="purchase-edit-split-toggle"'));
-  assert.ok(html.includes('id="purchase-edit-split-container"'));
-  assert.ok(html.includes('id="purchase-edit-split-method-1"'));
-  assert.ok(html.includes('id="purchase-edit-split-amount-1"'));
-  assert.ok(html.includes('id="purchase-edit-split-method-2"'));
-  assert.ok(html.includes('id="purchase-edit-split-amount-2"'));
-
-  // Modal Leitor QR
-  assert.ok(html.includes('id="qr-split-toggle"'));
-  assert.ok(html.includes('id="qr-split-container"'));
-  assert.ok(html.includes('id="qr-split-method-1"'));
-  assert.ok(html.includes('id="qr-split-amount-1"'));
-  assert.ok(html.includes('id="qr-split-method-2"'));
-  assert.ok(html.includes('id="qr-split-amount-2"'));
+  assert.equal(html.includes('id="manual-purchase-split-toggle"'), false);
+  assert.equal(html.includes('id="purchase-edit-split-toggle"'), false);
+  assert.equal(html.includes('id="qr-split-toggle"'), false);
 });

@@ -11,11 +11,8 @@ const rootDir = path.resolve(__dirname, '..');
 test('Câmera vs Galeria: Todos os botões e inputs estão corretamente pareados e configurados', () => {
   const html = fs.readFileSync(path.join(rootDir, 'index.html'), 'utf8');
 
-  // Mapeamento dos pares oficiais
+  // Mapeamento dos pares oficiais ativos no Maracaju
   const pairs = [
-    { name: 'Compra Manual', camId: 'manual-purchase-camera', galId: 'manual-purchase-gallery' },
-    { name: 'OCR Cupom', camId: 'input-ocr-cupom-camera', galId: 'input-ocr-cupom-gallery' },
-    { name: 'QR Complementar OCR', camId: 'input-qr-complement-ocr', galId: 'input-qr-complement-gallery' },
     { name: 'Cadastrar Pet', camId: 'add-pet-camera', galId: 'add-pet-gallery' },
     { name: 'Editar Pet', camId: 'edit-pet-camera', galId: 'edit-pet-gallery' },
     { name: 'Exame Pet', camId: 'pet-exame-camera', galId: 'pet-exame-gallery' },

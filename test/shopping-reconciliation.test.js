@@ -115,19 +115,8 @@ test('Conciliação de Compras: removeShoppingItemsFromList exclui da lista os i
   assert.equal(state.compras[0].id, 'i3');
 });
 
-test('HTML: Modal de Conciliação e Botões Flutuantes atualizados', () => {
+test('HTML: Lista de Mercado mantida no Maracaju após migração de Gastos & Notas', () => {
   const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
-
-  // Verifica Modal de Conciliação
-  assert.ok(html.includes('id="modal-match-shopping-items"'));
-  assert.ok(html.includes('id="match-shopping-items-list"'));
-  assert.ok(html.includes('id="btn-match-mark-bought"'));
-  assert.ok(html.includes('id="btn-match-delete-items"'));
-
-  // Verifica Botões Flutuantes (FABs)
   assert.ok(html.includes('Novo Item na Lista de Mercado'));
-  assert.ok(html.includes('Lançar Compra'));
-  assert.ok(html.includes('Ler QR Code'));
-  assert.ok(html.includes('id="btn-scan-nfce-qr-fab"'));
-  assert.ok(html.includes('class="fab-stack"'));
+  assert.equal(html.includes('id="btn-scan-nfce-qr-fab"'), false);
 });

@@ -30,9 +30,7 @@ test('HTML Integridade: Todas as tags de index.html estão balanceadas e sem tru
     'modal-edit-sonho',
     'modal-edit-task',
     'modal-edit-carro',
-    'modal-edit-shopping-item',
-    'modal-edit-purchase',
-    'modal-add-manual-purchase'
+    'modal-edit-shopping-item'
   ];
   expectedModals.forEach(m => {
     assert.ok(modalMatches.includes(m), `Modal #${m} deve existir no index.html.`);

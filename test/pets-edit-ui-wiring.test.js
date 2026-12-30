@@ -58,8 +58,7 @@ test('Inputs monetários dos pets usam teclado decimal (inputmode="decimal")', (
     'pet-banho-valor',
     'edit-pet-racao-valor',
     'edit-pet-areia-valor',
-    'edit-pet-banho-valor',
-    'qr-res-total-input'
+    'edit-pet-banho-valor'
   ];
 
   requiredIds.forEach((id) => {

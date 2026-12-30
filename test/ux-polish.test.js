@@ -49,7 +49,7 @@ test('A11y: alternadores da calculadora expõem aria-pressed e o foco é devolvi
 });
 
 test('UX: trocar de aparelho/recarregar não cai na aba Tarefas arquivada', () => {
-  assert.match(appJs, /savedTab === 'tarefas'\) savedTab = 'compras'/);
+  assert.match(appJs, /savedTab === 'tarefas' \|\| savedTab === 'compras'\) savedTab = 'lista'/);
   assert.equal(/ACTIVE_TAB_ORDER\.includes\(savedTab\) \|\| TAB_ORDER\.includes\(savedTab\)/.test(appJs), false);
 });
 
